@@ -251,7 +251,8 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 self.showDialog(for: .unpublish, diaryId: diaryId)
 
             case .delete:
-                break
+                self.dismissMenu()
+                self.showDialog(for: .delete, diaryId: diaryId)
             }
         }
         
@@ -792,7 +793,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         homeView.selectedInfo.menu.snp.remakeConstraints {
             $0.top.equalTo(homeView.selectedInfo.moreImageView.snp.bottom).offset(4)
             $0.trailing.equalTo(homeView.selectedInfo.moreImageView.snp.trailing)
-            $0.height.equalTo(48)
+            $0.height.equalTo(96)
             $0.width.equalTo(182)
         }
 
@@ -892,13 +893,10 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             dialog.configure(
                 style: .normal,
                 title: "영어 일기를 삭제하시겠어요?",
-                content: "작성한 일기를 삭제한 날짜에는\n다시 일기를 작성할 수 없어요.",
-                leftButtonTitle: "아니요",
-                rightButtonTitle: "삭제하기",
-                leftAction: { [weak dialog] in
-                    dialog?.dismiss()
-                },
-                rightAction: { [weak self] in
+                content: "삭제한 일기를 다시 작성하기 위해서는\n기록 살리기권이 필요해요.",
+                leftButtonTitle: "삭제하기",
+                rightButtonTitle: "아니요",
+                leftAction: { [weak self] in
                     guard let self else { return }
                     
                     self.viewModel?.deleteDiary(diaryId: diaryId)
@@ -937,6 +935,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                             self.dialog.dismiss()
                         })
                         .store(in: &self.viewModel!.cancellables)
+                },
+                rightAction: { [weak dialog] in
+                    dialog?.dismiss()
                 }
             )
         }
