@@ -18,6 +18,7 @@ extension NSAttributedString {
 
         let kernPercentage: CGFloat? = {
             switch style {
+            case .wrapup_body_m_15: return 0
             case .head_sb_18: return 0.03
             case .body_m_15: return 0.01
             case .body_r_15: return 0.01
@@ -28,7 +29,7 @@ extension NSAttributedString {
         }()
 
         let lineHeightTargets: Set<UIFont.PretendardStyle> = [
-            .body_m_16, .body_r_16, .body_m_15, .body_r_15,
+            .body_m_16, .body_r_16, .body_m_15, .body_r_15, .wrapup_body_m_15,
             .number_en_64, .display_en_50, .display_en_40,
             .display_ko_eb_28, .label_sb_13
         ]
@@ -37,6 +38,7 @@ extension NSAttributedString {
 
             let multiple: CGFloat
             switch style {
+            case .wrapup_body_m_15: multiple = 1.5
             case .number_en_64: multiple = 0.95
             case .display_en_50: multiple = 1.02
             case .display_en_40: multiple = 1.05

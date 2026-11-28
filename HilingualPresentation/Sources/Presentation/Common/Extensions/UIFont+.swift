@@ -83,6 +83,7 @@ extension UIFont {
         case body_m_16
         case body_r_16
         case body_m_15
+        case wrapup_body_m_15
         case body_r_15
         case body_sb_14
         case body_m_14
@@ -117,6 +118,7 @@ extension UIFont {
         case .body_m_16: return .pretendard(weight: .Medium, size: 16)
         case .body_r_16: return .pretendard(weight: .Regular, size: 16)
         case .body_m_15: return .pretendard(weight: .Medium, size: 15)
+        case .wrapup_body_m_15: return .pretendard(weight: .Medium, size: 15)
         case .body_r_15: return .pretendard(weight: .Regular, size: 15)
         case .body_sb_14: return .pretendard(weight: .SemiBold, size: 14)
         case .body_m_14: return .pretendard(weight: .Medium, size: 14)
