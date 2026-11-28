@@ -91,7 +91,6 @@ final class WrapUpView: BaseUIView {
     override func layoutSubviews() {
         super.layoutSubviews()
 
-        // 피그마의 375 × 812 좌표계를 유지하면서 화면 크기에 맞춥니다.
         sceneView.bounds = CGRect(x: 0, y: 0, width: 375, height: 812)
         sceneView.center = CGPoint(x: bounds.midX, y: bounds.midY)
         let scale = min(bounds.width / 375, bounds.height / 812)
@@ -323,7 +322,6 @@ final class WrapUpView: BaseUIView {
     }
 }
 
-// CADisplayLink가 화면을 강하게 참조하지 않도록 중간 타깃을 둡니다.
 private final class WrapUpAnimationTarget: NSObject {
     weak var view: WrapUpView?
 
@@ -425,10 +423,8 @@ private final class WrapUpWindowView: UIControl {
             interiorView.transform = CGAffineTransform(translationX: 0, y: 15.3).scaledBy(x: 0.8, y: 0.8)
         }
         for shutter in shutters {
-            // HTML의 50% + 0.5px를 0.85 배율로 적용해 중앙 틈을 덮습니다.
             let width = spec.id == 6 ? bounds.width / 2 + 0.425 : bounds.width
             shutter.view.bounds = CGRect(x: 0, y: 0, width: width, height: bounds.height)
-            // 덧문 바깥쪽 가장자리를 힌지로 사용합니다.
             shutter.view.layer.anchorPoint = CGPoint(x: shutter.opensRight ? 1 : 0, y: 0.5)
             shutter.view.layer.position = CGPoint(x: shutter.opensRight ? bounds.width : 0, y: bounds.midY)
             var perspective = CATransform3DIdentity
@@ -454,7 +450,6 @@ private final class WrapUpWindowView: UIControl {
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let start = CACurrentMediaTime()
 
-        // 닫힌 상태에서는 배경과 내부 그림을 표시하지 않아 가장자리로 새지 않습니다.
         for contentLayer in [backgroundLayer, interiorContainer.layer] {
             let visibility = CABasicAnimation(keyPath: "opacity")
             visibility.fromValue = 1
@@ -470,7 +465,6 @@ private final class WrapUpWindowView: UIControl {
         for shutter in shutters {
             let animation: CAPropertyAnimation
             if reduceMotion {
-                // 회전 없이 내부 그림을 보여주고, 종료 시 원래 덧문으로 돌아옵니다.
                 let visibility = CABasicAnimation(keyPath: "opacity")
                 visibility.fromValue = 0
                 visibility.toValue = 0
@@ -480,14 +474,12 @@ private final class WrapUpWindowView: UIControl {
                 let angle: Double = (shutter.opensRight ? 1 : -1) * 105 * .pi / 180
                 rotation.values = [0, angle, angle, 0]
                 rotation.keyTimes = [0, NSNumber(value: openEnd), NSNumber(value: closeStart), 1]
-                // 기존 smoothstep과 같은 곡선으로 열기 → 유지 → 닫기를 연결합니다.
                 let easing = CAMediaTimingFunction(controlPoints: 1.0 / 3.0, 0, 2.0 / 3.0, 1)
                 rotation.timingFunctions = [easing, CAMediaTimingFunction(name: .linear), easing]
                 animation = rotation
             }
             animation.duration = duration
             animation.beginTime = shutter.view.layer.convertTime(start, from: nil)
-            // 모델 레이어는 닫힌 상태로 유지해 완료·취소 시 잔여 변형이 남지 않습니다.
             shutter.view.layer.add(animation, forKey: animationKey)
         }
     }
@@ -600,12 +592,3 @@ private final class WrapUpParticleView: UIView {
         return value - floor(value)
     }
 }
-
-#if DEBUG
-#Preview {
-    UIFont.registerFonts()
-    let viewController = UIViewController()
-    viewController.view = WrapUpView()
-    return viewController
-}
-#endif
