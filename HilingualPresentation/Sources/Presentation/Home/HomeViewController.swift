@@ -290,8 +290,16 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
-        // TODO: 연말결산 화면 이동 구현
-        print("WrapUpBanner Tapped")
+        let wrapUpVC = UIViewController()
+        let wrapUpView = WrapUpView()
+        wrapUpVC.view = wrapUpView
+        wrapUpVC.hidesBottomBarWhenPushed = true
+
+        wrapUpView.onClose = { [weak wrapUpVC] in
+            wrapUpVC?.navigationController?.popViewController(animated: true)
+        }
+
+        navigationController?.pushViewController(wrapUpVC, animated: true)
     }
 
     nonisolated private func fetchNotificationPermission() async -> Bool {

@@ -1,15 +1,12 @@
 {
   "images": [
     {
-      "filename": "img_cover_window_6.svg",
+      "filename": "img_cover_window_6.png",
       "idiom": "universal"
     }
   ],
   "info": {
     "author": "xcode",
     "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true
   }
 }
