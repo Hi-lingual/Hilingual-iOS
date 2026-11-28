@@ -39,6 +39,25 @@ enum HilingualColor: String {
     
     case alertRed = "AlertREd"
     case infoBlue = "InfoBlue"
+
+    case nightBase = "NightBase"
+    case nightCard = "NightCard"
+    case tagCard = "TagCard"
+    case lamp = "Lamp"
+    case mist = "Mist"
+    case dusk = "Dusk"
+    case nightSky0 = "NightSky0"
+    case nightSky34 = "NightSky34"
+    case nightSky72 = "NightSky72"
+    case nightSky100 = "NightSky100"
+    case nightCardGradientStart = "NightCardGradientStart"
+    case nightCardGradientEnd = "NightCardGradientEnd"
+    case earlyBirdStart = "EarlyBirdStart"
+    case earlyBirdEnd = "EarlyBirdEnd"
+    case daydreamerStart = "DaydreamerStart"
+    case daydreamerEnd = "DaydreamerEnd"
+    case goldenHourStart = "GoldenHourStart"
+    case goldenHourEnd = "GoldenHourEnd"
 }
 
 extension UIColor {
@@ -78,4 +97,23 @@ extension UIColor {
     
     static var alertRed: UIColor { .color(.alertRed) }
     static var infoBlue: UIColor { .color(.infoBlue) }
+
+    static var nightBase: UIColor { .color(.nightBase) }
+    static var nightCard: UIColor { .color(.nightCard) }
+    static var tagCard: UIColor { .color(.tagCard) }
+    static var lamp: UIColor { .color(.lamp) }
+    static var mist: UIColor { .color(.mist) }
+    static var dusk: UIColor { .color(.dusk) }
+    static var nightSky0: UIColor { .color(.nightSky0) }
+    static var nightSky34: UIColor { .color(.nightSky34) }
+    static var nightSky72: UIColor { .color(.nightSky72) }
+    static var nightSky100: UIColor { .color(.nightSky100) }
+    static var nightCardGradientStart: UIColor { .color(.nightCardGradientStart) }
+    static var nightCardGradientEnd: UIColor { .color(.nightCardGradientEnd) }
+    static var earlyBirdStart: UIColor { .color(.earlyBirdStart) }
+    static var earlyBirdEnd: UIColor { .color(.earlyBirdEnd) }
+    static var daydreamerStart: UIColor { .color(.daydreamerStart) }
+    static var daydreamerEnd: UIColor { .color(.daydreamerEnd) }
+    static var goldenHourStart: UIColor { .color(.goldenHourStart) }
+    static var goldenHourEnd: UIColor { .color(.goldenHourEnd) }
 }
