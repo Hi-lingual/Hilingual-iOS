@@ -191,6 +191,11 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     // MARK: - Action
 
     public override func addTarget() {
+        
+        // TODO: 연말결산 이벤트 종료 후 제거
+        homeView.calendarView.onWrapUpTapped = { [weak self] in
+            self?.goToWrapUpView()
+        }
 
         homeView.selectedInfo.cardTopicView.onTapWriteDiary = { [weak self] in
             guard let self else { return }
@@ -282,6 +287,12 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     }
     
     // MARK: - Private Methods
+    
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private func goToWrapUpView() {
+        // TODO: 연말결산 화면 이동 구현
+        print("WrapUpBanner Tapped")
+    }
 
     nonisolated private func fetchNotificationPermission() async -> Bool {
         await withCheckedContinuation { continuation in
