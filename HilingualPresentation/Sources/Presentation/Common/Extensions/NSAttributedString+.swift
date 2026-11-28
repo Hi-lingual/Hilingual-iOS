@@ -21,17 +21,29 @@ extension NSAttributedString {
             case .head_sb_18: return 0.03
             case .body_m_15: return 0.01
             case .body_r_15: return 0.01
+            case .number_en_64, .display_en_50, .display_en_40,
+                 .display_ko_eb_28, .label_sb_13: return 0
             default: return nil
             }
         }()
 
         let lineHeightTargets: Set<UIFont.PretendardStyle> = [
-            .body_m_16, .body_r_16, .body_m_15, .body_r_15
+            .body_m_16, .body_r_16, .body_m_15, .body_r_15,
+            .number_en_64, .display_en_50, .display_en_40,
+            .display_ko_eb_28, .label_sb_13
         ]
 
         if lineHeightTargets.contains(style) {
 
-            let multiple: CGFloat = 1.4
+            let multiple: CGFloat
+            switch style {
+            case .number_en_64: multiple = 0.95
+            case .display_en_50: multiple = 1.02
+            case .display_en_40: multiple = 1.05
+            case .display_ko_eb_28: multiple = 1.3
+            case .label_sb_13: multiple = 1.2
+            default: multiple = 1.4
+            }
             let lineHeight = font.pointSize * multiple
 
             let paragraph = NSMutableParagraphStyle()

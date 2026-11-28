@@ -13,11 +13,14 @@ extension UIFont {
         case Medium, Regular, SemiBold, Bold, ExtraBold
     }
     
-    public static func registerPretendardFonts() {
-        for weight in Family.allCases {
-            guard let fontURL = Bundle.module.url(forResource: "Pretendard-\(weight.rawValue)", withExtension: "ttf") else {
+    public static func registerFonts() {
+        let fontNames = Family.allCases.map { "Pretendard-\($0.rawValue)" }
+            + ["Anton-Regular", "Oswald-SemiBold"]
+
+        for fontName in fontNames {
+            guard let fontURL = Bundle.module.url(forResource: fontName, withExtension: "ttf") else {
     #if DEBUG
-                print("Pretendard-\(weight.rawValue).ttf 파일을 찾을 수 없습니다.")
+                print("\(fontName).ttf 파일을 찾을 수 없습니다.")
     #endif
                 continue
             }
@@ -25,14 +28,14 @@ extension UIFont {
             if !CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, &error) {
     #if DEBUG
                 if let cfError = error?.takeRetainedValue() {
-                    print("Pretendard-\(weight.rawValue).ttf 등록 실패: \(cfError)")
+                    print("\(fontName).ttf 등록 실패: \(cfError)")
                 } else {
-                    print("Pretendard-\(weight.rawValue).ttf 등록 실패 (원인 미상)")
+                    print("\(fontName).ttf 등록 실패 (원인 미상)")
                 }
     #endif
             } else {
     #if DEBUG
-                print("Pretendard-\(weight.rawValue).ttf 등록 성공")
+                print("\(fontName).ttf 등록 성공")
     #endif
             }
         }
@@ -43,6 +46,24 @@ extension UIFont {
             return font
         } else {
             print("Pretendard-\(weight.rawValue) loading failed, fallback to system font")
+            return .systemFont(ofSize: size)
+        }
+    }
+    
+    static func anton(weight: Family = .Regular, size: CGFloat) -> UIFont {
+        if let font = UIFont(name: "Anton-\(weight.rawValue)", size: size) {
+            return font
+        } else {
+            print("Anton-\(weight.rawValue) loading failed, fallback to system font")
+            return .systemFont(ofSize: size)
+        }
+    }
+    
+    static func oswald(weight: Family = .SemiBold, size: CGFloat) -> UIFont {
+        if let font = UIFont(name: "Oswald-\(weight.rawValue)", size: size) {
+            return font
+        } else {
+            print("Oswald-\(weight.rawValue) loading failed, fallback to system font")
             return .systemFont(ofSize: size)
         }
     }
@@ -69,6 +90,15 @@ extension UIFont {
         case body_m_12
         
         case cap_r_12
+        
+        case number_en_64
+        
+        case display_en_50
+        case display_en_40
+        
+        case display_ko_eb_28
+        
+        case label_sb_13
     }
     
     static func pretendard(_ style: PretendardStyle) -> UIFont {
@@ -94,6 +124,17 @@ extension UIFont {
         case .body_m_12: return .pretendard(weight: .Medium, size: 12)
             
         case .cap_r_12: return .pretendard(weight: .Regular, size: 12)
+            
+        case .number_en_64: return .anton(weight: .Regular, size: 64)
+            
+        case .display_en_50: return .anton(weight: .Regular, size: 50)
+        case .display_en_40: return .anton(weight: .Regular, size: 40)
+            
+        case .display_ko_eb_28: return .pretendard(weight: .Bold, size: 28)
+            
+        case .label_sb_13: return .oswald(weight: .SemiBold, size: 13)
+
+
         }
     }
 }
