@@ -57,7 +57,7 @@ final class CTAButton: UIButton {
     
     private func setupLayout() {
         snp.makeConstraints {
-            $0.height.equalTo(56)
+            $0.height.equalTo(58)
         }
     }
     
