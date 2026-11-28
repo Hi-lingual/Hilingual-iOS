@@ -8,11 +8,11 @@
 import UIKit
 
 extension UIFont {
-    
+
     enum Family: String, CaseIterable {
         case Medium, Regular, SemiBold, Bold, ExtraBold
     }
-    
+
     public static func registerFonts() {
         let fontNames = Family.allCases.map { "Pretendard-\($0.rawValue)" }
             + ["Anton-Regular", "Oswald-SemiBold"]
@@ -24,6 +24,7 @@ extension UIFont {
     #endif
                 continue
             }
+
             var error: Unmanaged<CFError>?
             if !CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, &error) {
     #if DEBUG
@@ -49,7 +50,7 @@ extension UIFont {
             return .systemFont(ofSize: size)
         }
     }
-    
+
     static func anton(weight: Family = .Regular, size: CGFloat) -> UIFont {
         if let font = UIFont(name: "Anton-\(weight.rawValue)", size: size) {
             return font
@@ -58,7 +59,7 @@ extension UIFont {
             return .systemFont(ofSize: size)
         }
     }
-    
+
     static func oswald(weight: Family = .SemiBold, size: CGFloat) -> UIFont {
         if let font = UIFont(name: "Oswald-\(weight.rawValue)", size: size) {
             return font
@@ -67,7 +68,9 @@ extension UIFont {
             return .systemFont(ofSize: size)
         }
     }
-    
+
+    // MARK: - Pretendard
+
     enum PretendardStyle {
         case head_eb_90
         case head_b_36
@@ -78,7 +81,7 @@ extension UIFont {
         case head_m_18
         case head_r_18
         case head_sb_16
-        
+
         case body_r_17
         case body_m_16
         case body_r_16
@@ -89,19 +92,12 @@ extension UIFont {
         case body_m_14
         case body_r_14
         case body_m_12
-        
+
         case cap_r_12
-        
-        case number_en_64
-        
-        case display_en_50
-        case display_en_40
-        
+
         case display_ko_eb_28
-        
-        case label_sb_13
     }
-    
+
     static func pretendard(_ style: PretendardStyle) -> UIFont {
         switch style {
         case .head_eb_90: return .pretendard(weight: .ExtraBold, size: 90)
@@ -113,7 +109,7 @@ extension UIFont {
         case .head_m_18: return .pretendard(weight: .Medium, size: 18)
         case .head_r_18: return .pretendard(weight: .Regular, size: 18)
         case .head_sb_16: return .pretendard(weight: .SemiBold, size: 16)
-            
+
         case .body_r_17: return .pretendard(weight: .Regular, size: 17)
         case .body_m_16: return .pretendard(weight: .Medium, size: 16)
         case .body_r_16: return .pretendard(weight: .Regular, size: 16)
@@ -124,19 +120,42 @@ extension UIFont {
         case .body_m_14: return .pretendard(weight: .Medium, size: 14)
         case .body_r_14: return .pretendard(weight: .Regular, size: 14)
         case .body_m_12: return .pretendard(weight: .Medium, size: 12)
-            
+
         case .cap_r_12: return .pretendard(weight: .Regular, size: 12)
-            
+
+        case .display_ko_eb_28: return .pretendard(weight: .Bold, size: 28)
+        }
+    }
+
+    // MARK: - Anton
+
+    enum AntonStyle {
+        case number_en_64
+
+        case display_en_50
+        case display_en_40
+        case display_en_18
+    }
+
+    static func anton(_ style: AntonStyle) -> UIFont {
+        switch style {
         case .number_en_64: return .anton(weight: .Regular, size: 64)
-            
+
         case .display_en_50: return .anton(weight: .Regular, size: 50)
         case .display_en_40: return .anton(weight: .Regular, size: 40)
-            
-        case .display_ko_eb_28: return .pretendard(weight: .Bold, size: 28)
-            
+        case .display_en_18: return .anton(weight: .Regular, size: 18)
+        }
+    }
+
+    // MARK: - Oswald
+
+    enum OswaldStyle {
+        case label_sb_13
+    }
+
+    static func oswald(_ style: OswaldStyle) -> UIFont {
+        switch style {
         case .label_sb_13: return .oswald(weight: .SemiBold, size: 13)
-
-
         }
     }
 }
