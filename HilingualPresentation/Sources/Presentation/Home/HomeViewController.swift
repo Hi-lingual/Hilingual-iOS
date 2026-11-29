@@ -24,6 +24,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private let notificationPermissionModal = NotificationReminderModalView()
     private let input = HomeViewModel.Input()
     private var currentDateRequestCancellable: AnyCancellable?
+    private var diaryDetailFetchCancellable: AnyCancellable?
     private var pendingDraftDate: Date?
     private var pendingDraftTopic: (String, String)?
     private var pendingDraftIsRecovery = false
@@ -217,13 +218,12 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             guard let self,
                   let date = self.homeView.calendarView.selectedDate else { return }
             
-            self.viewModel?.fetchDiary(for: date)
+            self.diaryDetailFetchCancellable = self.viewModel?.fetchDiary(for: date)
                 .receive(on: RunLoop.main)
                 .sink(receiveCompletion: { _ in }, receiveValue: { [weak self] diary in
                     guard let self, let diary else { return }
                     self.openDiaryDetail(diaryId: diary.diaryId, isAdWatched: diary.isAdWatched)
                 })
-                .store(in: &self.viewModel!.cancellables)
         }
 
         homeView.selectedInfo.onMoreButtonTapped = { [weak self] _ in
