@@ -24,8 +24,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
         FirebaseApp.configure()
         // 비치명(non-fatal) API 에러 리포팅은 RELEASE 빌드만. (한 프로젝트·프로젝트 단위 Slack이라 개발 중 에러가 Slack에 도배되는 것 방지 — Android ReleaseTree와 동일)
         // 크래시는 빌드 무관하게 Crashlytics가 자동 수집한다.
-        #if !DEBUG
-        CrashReporter.reporter = FirebaseCrashReporter()
+        #if DEBUG
+        ErrorReporter.reporter = DebugCrashReporter.shared
+        #else
+        ErrorReporter.reporter = FirebaseCrashReporter()
         #endif
         UIFont.registerPretendardFonts()
         
@@ -105,15 +107,15 @@ extension AppDelegate: @preconcurrency UNUserNotificationCenterDelegate {
 
 final class FirebaseCrashReporter: CrashReporting {
 
-    func record(_ error: Error, userInfo: [String: String]) {
-        let crashlytics = Crashlytics.crashlytics()
-        for (key, value) in userInfo {
-            crashlytics.setCustomValue(value, forKey: key)
-        }
-        crashlytics.record(error: error)
+    func record(_ error: NSError) {
+        Crashlytics.crashlytics().record(error: error)
     }
 
     func log(_ message: String) {
         Crashlytics.crashlytics().log(message)
+    }
+
+    func setUserID(_ userID: String?) {
+        Crashlytics.crashlytics().setUserID(userID ?? "")
     }
 }

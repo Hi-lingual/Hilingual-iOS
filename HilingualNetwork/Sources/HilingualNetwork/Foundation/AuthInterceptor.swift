@@ -8,6 +8,7 @@
 import Foundation
 import Moya
 import Alamofire
+import HilingualCore
 import Combine
 
 public final class AuthInterceptor: RequestInterceptor {
@@ -61,7 +62,7 @@ public final class AuthInterceptor: RequestInterceptor {
 
         let refreshToken = UserDefaultHandler.refreshToken
         if refreshToken.isEmpty {
-            completeAllWithFailure(NetworkError.refreshFailed)
+            completeAllWithFailure(HilingualError.unauthorized)
             return
         }
 

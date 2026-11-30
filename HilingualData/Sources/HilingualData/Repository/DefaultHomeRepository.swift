@@ -23,7 +23,7 @@ public final class DefaultHomeRepository: HomeRepository {
         return service.fetchUserInfo()
             .tryMap { dto in
                 guard let data = dto.data else {
-                    throw NetworkError.decoding
+                    throw NetworkError.missingData
                 }
 
                 return UserInfoEntity(
@@ -42,7 +42,7 @@ public final class DefaultHomeRepository: HomeRepository {
         return service.fetchMonthInfo(year: year, month: month)
             .tryMap { dto in
                 guard let data = dto.data else {
-                    throw NetworkError.decoding
+                    throw NetworkError.missingData
                 }
                 return data.toEntity()
             }
@@ -53,7 +53,7 @@ public final class DefaultHomeRepository: HomeRepository {
         return service.fetchDiaryInfo(date: date)
             .tryMap { dto in
                 guard let data = dto.data else {
-                    throw NetworkError.decoding
+                    throw NetworkError.missingData
                 }
                 return DiaryInfoMapper.map(from: data)
             }
@@ -64,7 +64,7 @@ public final class DefaultHomeRepository: HomeRepository {
         return service.fetchTopic(date: date)
             .tryMap { dto in
                 guard let data = dto.data else {
-                    throw NetworkError.decoding
+                    throw NetworkError.missingData
                 }
                 return TopicMapper.map(from: data)
             }
