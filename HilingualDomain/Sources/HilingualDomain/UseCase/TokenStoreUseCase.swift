@@ -10,4 +10,6 @@ public protocol TokenStoreUseCase {
     func clear()
     func loadAccessToken() -> String
     func loadRefreshToken() -> String
+    func saveUserId(_ userId: Int64)
+    func loadUserId() -> Int64?
 }
