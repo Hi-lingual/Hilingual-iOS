@@ -21,9 +21,7 @@ public final class DefaultDiaryDetailRepository: DiaryDetailRepository {
     public func fetchDiaryDetail(diaryId: Int) -> AnyPublisher<DiaryDetailEntity, Error> {
         return service.fetchDiaryDetail(diaryId: diaryId)
             .tryMap { dto -> DiaryDetailEntity in
-                guard let data = dto.data else {
-                    throw NetworkError.missingData
-                }
+                let data = dto.data
                 let diffRanges: [DiaryDetailEntity.DiffRange] = data.diffRanges.map {
                     DiaryDetailEntity.DiffRange(
                         start: $0.start,

@@ -22,10 +22,7 @@ public final class DefaultHomeRepository: HomeRepository {
     public func fetchUserInfo() -> AnyPublisher<UserInfoEntity, Error> {
         return service.fetchUserInfo()
             .tryMap { dto in
-                guard let data = dto.data else {
-                    throw NetworkError.missingData
-                }
-
+                let data = dto.data
                 return UserInfoEntity(
                     nickname: data.nickname,
                     profileImg: data.profileImg,
@@ -41,10 +38,7 @@ public final class DefaultHomeRepository: HomeRepository {
     public func fetchMonthInfo(year: Int, month: Int) -> AnyPublisher<MonthInfoEntity, Error> {
         return service.fetchMonthInfo(year: year, month: month)
             .tryMap { dto in
-                guard let data = dto.data else {
-                    throw NetworkError.missingData
-                }
-                return data.toEntity()
+                dto.data.toEntity()
             }
             .eraseToAnyPublisher()
     }
