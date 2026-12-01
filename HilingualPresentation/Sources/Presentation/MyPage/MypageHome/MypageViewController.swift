@@ -8,7 +8,6 @@
 import Combine
 import Foundation
 import SafariServices
-import GoogleMobileAds
 
 public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     
@@ -16,11 +15,6 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     
     private let mypageView = MypageView()
     private let logoutTappedSubject = PassthroughSubject<Void, Never>()
-    private var hasReceivedBannerOnce = false
-    private var didLoadBannerAd = false
-    private var bannerRetryCount = 0
-    private let maxBannerRetryCount = 3
-    private var bannerRetryToken: Int = 0
     
     // MARK: - Life Cycle
     
@@ -33,13 +27,7 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
-        guard !didLoadBannerAd else { return }
-        
-        let width = floor(view.bounds.width)
-        guard width > 0 else { return }
-        
-        didLoadBannerAd = true
-        loadBannerAd(width: width)
+        loadBannerAd(width: floor(view.bounds.width))
     }
     
     // MARK: - Custom Method
@@ -191,65 +179,16 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     }
     
     private func loadBannerAd(width: CGFloat) {
-        let adSize = adSizeFor(
-            cgSize: CGSize(width: width, height: 70)
-        )
-
-        mypageView.bannerView.delegate = self
-        mypageView.bannerView.adSize = adSize
-        mypageView.bannerView.rootViewController = self
-        mypageView.bannerView.adUnitID = Bundle.main.infoDictionary?["AD_BANNER_UNIT_ID"] as? String ?? ""
-
+        let bannerView = mypageView.bannerView
+        bannerView.onLoad = { [weak self, weak bannerView] height in
+            self?.mypageView.bannerPlaceholderImageView.removeFromSuperview()
+            bannerView?.alpha = 0
+            UIView.animate(withDuration: 1) {
+                bannerView?.alpha = 1
+            }
+            self?.mypageView.updateBannerHeight(height)
+        }
         mypageView.updateBannerHeight(70)
-
-        mypageView.bannerView.load(Request())
-    }
-}
-
-// MARK: - BannerViewDelegate
-
-extension MypageViewController: BannerViewDelegate {
-    
-    public func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-        bannerRetryCount = 0
-        bannerRetryToken &+= 1
-
-        mypageView.bannerPlaceholderImageView.removeFromSuperview()
-
-        hasReceivedBannerOnce = true
-        bannerView.alpha = 0
-
-        UIView.animate(withDuration: 1) {
-            bannerView.alpha = 1
-        }
-
-        mypageView.updateBannerHeight(bannerView.adSize.size.height)
-    }
-    
-    public func bannerView(
-        _ bannerView: BannerView,
-        didFailToReceiveAdWithError error: Error
-    ) {
-        print("AdMob error:", error)
-
-        didLoadBannerAd = false
-
-        guard bannerRetryCount < maxBannerRetryCount else { return }
-
-        bannerRetryCount += 1
-
-        bannerRetryToken &+= 1
-        let currentToken = bannerRetryToken
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
-            guard let self else { return }
-            guard currentToken == self.bannerRetryToken else { return }
-
-            let width = floor(self.view.bounds.width)
-            guard width > 0 else { return }
-
-            self.didLoadBannerAd = true
-            self.loadBannerAd(width: width)
-        }
+        bannerView.load(from: self, width: width)
     }
 }

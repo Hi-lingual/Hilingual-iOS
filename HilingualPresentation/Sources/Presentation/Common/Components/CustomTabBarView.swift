@@ -7,7 +7,7 @@
 
 import UIKit
 import SnapKit
-@preconcurrency import GoogleMobileAds
+import HilingualAds
 
 struct CustomTabBarItem {
     let title: String
@@ -23,7 +23,6 @@ final class CustomTabBarView: UIView {
     }
 
     private enum Ads {
-        static let nativeTestUnitID = Bundle.main.infoDictionary?["AD_NATIVE_UNIT_ID"] as? String ?? ""
         static let fallbackTitle = "광고 이름"
     }
 
@@ -53,8 +52,8 @@ final class CustomTabBarView: UIView {
         return view
     }()
 
-    private let nativeAdView: NativeAdView = {
-        let view = NativeAdView()
+    private let nativeAdView: AdNativeView = {
+        let view = AdNativeView(placement: .tabBarNative)
         view.backgroundColor = .white
         return view
     }()
@@ -80,17 +79,8 @@ final class CustomTabBarView: UIView {
         return label
     }()
 
-    private let adChoicesView: AdChoicesView = {
-        let view = AdChoicesView()
-        view.backgroundColor = .clear
-        return view
-    }()
-
     private var adHeightConstraint: Constraint?
-    private var adLoader: AdLoader?
-    private var nativeAd: NativeAd?
     private var isAdVisible = false
-    private lazy var adLoaderDelegate = CustomNativeAdLoaderDelegate(owner: self)
     
     private let itemViews: [CustomTabBarItemView]
 
@@ -117,7 +107,7 @@ final class CustomTabBarView: UIView {
     }
 
     func loadAd(rootViewController: UIViewController?) {
-        loadTestNativeAd(rootViewController: rootViewController)
+        nativeAdView.load(from: rootViewController)
     }
 
     // MARK: - Private
@@ -126,9 +116,14 @@ final class CustomTabBarView: UIView {
         backgroundColor = .white
         addSubviews(topDivider, stackView, adContainerView)
         adContainerView.addSubview(nativeAdView)
-        nativeAdView.addSubviews(adBadgeLabel, adTitleLabel, adChoicesView)
-        nativeAdView.headlineView = adTitleLabel
-        nativeAdView.adChoicesView = adChoicesView
+        nativeAdView.contentView.addSubviews(adBadgeLabel, adTitleLabel, nativeAdView.adChoicesView)
+        nativeAdView.setHeadlineLabel(adTitleLabel, fallback: Ads.fallbackTitle)
+        nativeAdView.onLoad = { [weak self] in
+            self?.setAdVisible(true)
+        }
+        nativeAdView.onFail = { [weak self] in
+            self?.setAdVisible(false)
+        }
         adContainerView.isHidden = true
         itemViews.forEach { stackView.addArrangedSubview($0) }
     }
@@ -165,11 +160,11 @@ final class CustomTabBarView: UIView {
 
         adTitleLabel.snp.makeConstraints {
             $0.leading.equalTo(adBadgeLabel.snp.trailing).offset(8)
-            $0.trailing.lessThanOrEqualTo(adChoicesView.snp.leading).offset(-8)
+            $0.trailing.lessThanOrEqualTo(nativeAdView.adChoicesView.snp.leading).offset(-8)
             $0.centerY.equalToSuperview()
         }
 
-        adChoicesView.snp.makeConstraints {
+        nativeAdView.adChoicesView.snp.makeConstraints {
             $0.trailing.equalToSuperview().inset(6)
             $0.centerY.equalToSuperview()
             $0.width.height.equalTo(14)
@@ -190,56 +185,6 @@ final class CustomTabBarView: UIView {
         adContainerView.isHidden = !visible
         adHeightConstraint?.update(offset: visible ? Layout.adHeight : 0)
         onAdVisibilityChanged?(visible)
-    }
-
-    private func loadTestNativeAd(rootViewController: UIViewController?) {
-        let adLoader = AdLoader(
-            adUnitID: Ads.nativeTestUnitID,
-            rootViewController: rootViewController,
-            adTypes: [.native],
-            options: nil
-        )
-        adLoader.delegate = adLoaderDelegate
-        self.adLoader = adLoader
-        adLoader.load(Request())
-    }
-
-    fileprivate func handleAdLoadSuccess(_ nativeAd: NativeAd) {
-        self.nativeAd = nativeAd
-        adTitleLabel.text = nativeAd.headline ?? Ads.fallbackTitle
-        nativeAdView.nativeAd = nativeAd
-        setAdVisible(true)
-    }
-
-    fileprivate func handleAdLoadFailure() {
-        nativeAd = nil
-        nativeAdView.nativeAd = nil
-        setAdVisible(false)
-    }
-}
-
-// MARK: - NativeAdLoaderDelegate
-
-private final class CustomNativeAdLoaderDelegate: NSObject, NativeAdLoaderDelegate {
-    
-    weak var owner: CustomTabBarView?
-
-    init(owner: CustomTabBarView) {
-        self.owner = owner
-    }
-
-    func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
-        let owner = self.owner
-        DispatchQueue.main.async {
-            owner?.handleAdLoadSuccess(nativeAd)
-        }
-    }
-
-    func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
-        let owner = self.owner
-        DispatchQueue.main.async {
-            owner?.handleAdLoadFailure()
-        }
     }
 }
 
