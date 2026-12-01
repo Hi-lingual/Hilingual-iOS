@@ -18,7 +18,8 @@ let package = Package(
         .package(url: "https://github.com/onevcat/Kingfisher.git", from: "8.4.0"),
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.2"),
         .package(name: "HilingualDomain", path: "../HilingualDomain"),
-        .package(name: "HilingualCore", path: "../HilingualCore")
+        .package(name: "HilingualCore", path: "../HilingualCore"),
+        .package(name: "HilingualAds", path: "../HilingualAds")
     ],
     targets: [
         .target(
@@ -26,6 +27,7 @@ let package = Package(
             dependencies: [
                 "HilingualCore",
                 "HilingualDomain",
+                "HilingualAds",
                 .product(name: "SnapKit", package: "SnapKit"),
                 .product(name: "Kingfisher", package: "Kingfisher"),
                 .product(name: "Lottie", package: "lottie-spm"),

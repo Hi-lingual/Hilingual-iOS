@@ -85,6 +85,7 @@
 		E51DB2002E1CF7AD000C2BEA /* Hilingual.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Hilingual.entitlements; sourceTree = "<group>"; };
 		E51DB2042E1D9E8B000C2BEA /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		E51DB2232E1E4407000C2BEA /* AppBaseURLProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBaseURLProvider.swift; sourceTree = "<group>"; };
+		E5A100062FCA000100000001 /* HilingualAds */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = HilingualAds; sourceTree = "<group>"; };
 		E5C2F3932E1709DC003DF6C4 /* HilingualNetwork */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = HilingualNetwork; sourceTree = "<group>"; };
 		E5C2F3972E171509003DF6C4 /* HilingualDomain */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = HilingualDomain; sourceTree = "<group>"; };
 		E5C79B0E2E15281900E461C3 /* Hilingual-Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Hilingual-Dev.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -191,6 +192,7 @@
 				E5C2F3972E171509003DF6C4 /* HilingualDomain */,
 				14D69FD3A8604888BF89423D /* HilingualCore */,
 				E5D5D0AA2E1727BB00DABE8D /* HilingualPresentation */,
+				E5A100062FCA000100000001 /* HilingualAds */,
 				E5C79B2F2E15282100E461C3 /* Hilingual */,
 				3ABC3EE03038B366002E0D08 /* HilingualWidget */,
 				E5151BFF2E15DEA700497996 /* Frameworks */,
