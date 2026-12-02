@@ -35,6 +35,7 @@
 		E5CBCFC42EC4B3E100475E81 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = E5CBCFC32EC4B3E100475E81 /* FirebaseAnalytics */; };
 		E5D5D0A92E171AC300DABE8D /* HilingualData in Frameworks */ = {isa = PBXBuildFile; productRef = E5D5D0A82E171AC300DABE8D /* HilingualData */; };
 		E5D5D0AC2E17289000DABE8D /* HilingualPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = E5D5D0AB2E17289000DABE8D /* HilingualPresentation */; };
+		E5D5D0AD2E17289000DABE8F /* HilingualDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = E5D5D0AC2E17289000DABE8E /* HilingualDesignSystem */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -129,6 +130,7 @@
 			files = (
 				3ABC3EDF3038B366002E0D08 /* SwiftUI.framework in Frameworks */,
 				3ABC3EDD3038B366002E0D08 /* WidgetKit.framework in Frameworks */,
+				E5D5D0AD2E17289000DABE8F /* HilingualDesignSystem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,6 +259,7 @@
 			);
 			name = HilingualWidgetExtension;
 			packageProductDependencies = (
+				E5D5D0AC2E17289000DABE8E /* HilingualDesignSystem */,
 			);
 			productName = HilingualWidgetExtension;
 			productReference = 3ABC3EDB3038B366002E0D08 /* HilingualWidgetExtension.appex */;
@@ -331,6 +334,7 @@
 				E5A100022FCA000100000001 /* XCLocalSwiftPackageReference "HilingualDomain" */,
 				E5A100032FCA000100000001 /* XCLocalSwiftPackageReference "HilingualData" */,
 				E5A100042FCA000100000001 /* XCLocalSwiftPackageReference "HilingualPresentation" */,
+				E5A100052FCA000100000001 /* XCLocalSwiftPackageReference "HilingualDesignSystem" */,
 				E5CBCFB22EC4B3E100475E81 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				3A1464172F59BD11001D047C /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				3AE5E5BB2FE69D010058F960 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-meta" */,
@@ -772,6 +776,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = HilingualPresentation;
 		};
+		E5A100052FCA000100000001 /* XCLocalSwiftPackageReference "HilingualDesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HilingualDesignSystem;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -861,6 +869,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E5A100042FCA000100000001 /* XCLocalSwiftPackageReference "HilingualPresentation" */;
 			productName = HilingualPresentation;
+		};
+		E5D5D0AC2E17289000DABE8E /* HilingualDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E5A100052FCA000100000001 /* XCLocalSwiftPackageReference "HilingualDesignSystem" */;
+			productName = HilingualDesignSystem;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
