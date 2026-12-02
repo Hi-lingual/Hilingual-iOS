@@ -7,13 +7,12 @@
 
 import UIKit
 import SnapKit
-import HilingualCore
 
-final class Dialog: UIView {
+public final class Dialog: UIView {
 
     // MARK: - enum
 
-    enum DialogStyle {
+    public enum DialogStyle {
         case normal
         case error
         case withImage
@@ -37,7 +36,6 @@ final class Dialog: UIView {
     private let dialogErrorImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
-        imageView.image = UIImage(resource: .imgErrorIos)
         imageView.isHidden = true
         return imageView
     }()
@@ -61,7 +59,7 @@ final class Dialog: UIView {
         return label
     }()
 
-    public let leftButton: UIButton = {
+    let leftButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitleColor(.gray400, for: .normal)
         button.titleLabel?.font = .pretendard(.body_m_16)
@@ -71,7 +69,7 @@ final class Dialog: UIView {
         return button
     }()
 
-    public let rightButton: UIButton = {
+    let rightButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitleColor(.white, for: .normal)
         button.titleLabel?.font = .pretendard(.body_m_16)
@@ -91,14 +89,14 @@ final class Dialog: UIView {
 
     // MARK: - LifeCycle
 
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setStyle()
         setUI()
         setLayout(for: .normal)
     }
 
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -240,7 +238,7 @@ final class Dialog: UIView {
 
     // MARK: - Public Methods
 
-    func showAnimation() {
+    public func showAnimation() {
         dialogContainerView.transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
         dialogContainerView.alpha = 0
         self.isHidden = false
@@ -251,11 +249,11 @@ final class Dialog: UIView {
         }
     }
 
-    func dismiss() {
+    public func dismiss() {
         performDismissAnimation()
     }
 
-    @objc func dismiss(_ sender: UITapGestureRecognizer) {
+    @objc public func dismiss(_ sender: UITapGestureRecognizer) {
         let location = sender.location(in: dialogContainerView)
         if !dialogContainerView.bounds.contains(location) {
             performDismissAnimation()
@@ -278,9 +276,8 @@ final class Dialog: UIView {
 // MARK: - Extensions
 
 extension Dialog {
-    func configure(style: DialogStyle = .normal, image: UIImage? = nil, title: String,
+    public func configure(style: DialogStyle = .normal, image: UIImage? = nil, title: String,
                    content: String? = nil, leftButtonTitle: String? = nil, rightButtonTitle: String,
-                   entryId: String? = nil,
                    leftAction: (() -> Void)? = nil, rightAction: (() -> Void)? = nil) {
 
         dialogTitleLabel.text = title
@@ -304,28 +301,12 @@ extension Dialog {
 
         if leftAction != nil {
             leftButton.addAction(UIAction { [weak self] _ in
-                if let entryId = entryId {
-                    AmplitudeManager.shared.send(
-                        .clickBackModal(
-                            entryId: entryId,
-                            action: .continueWriting
-                        )
-                    )
-                }
                 self?.leftAction?()
                 self?.dismiss()
             }, for: .touchUpInside)
         }
 
         rightButton.addAction(UIAction { [weak self] _ in
-            if let entryId = entryId {
-                AmplitudeManager.shared.send(
-                    .clickBackModal(
-                        entryId: entryId,
-                        action: .confirmExit
-                    )
-                )
-            }
             self?.rightAction?()
         }, for: .touchUpInside)
 
@@ -341,7 +322,7 @@ extension Dialog {
 
 
 extension Dialog {
-    func disableOutsideTapDismiss() {
+    public func disableOutsideTapDismiss() {
         self.gestureRecognizers?.forEach { self.removeGestureRecognizer($0) }
     }
 

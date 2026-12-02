@@ -1,5 +1,5 @@
 //
-//  Dropdown.swift
+//  TopicDropdown.swift
 //  HilingualPresentation
 //
 //  Created by 신혜연 on 7/9/25.
@@ -7,7 +7,7 @@
 
 import UIKit
 
-enum DropdownStyle {
+enum TopicDropdownStyle {
     case today
     case recoveryDate
     case selectedDate
@@ -37,7 +37,7 @@ enum DropdownStyle {
     }
 }
 
-final class Dropdown: UIView {
+final class TopicDropdown: UIView {
 
     // MARK: - Properties
 
@@ -133,7 +133,7 @@ final class Dropdown: UIView {
         setActions()
     }
 
-    init(frame: CGRect = .zero, style: DropdownStyle) {
+    init(frame: CGRect = .zero, style: TopicDropdownStyle) {
         super.init(frame: frame)
         setStyle()
         setUI()
@@ -227,9 +227,9 @@ final class Dropdown: UIView {
 
 // MARK: - Extension
 
-extension Dropdown {
+extension TopicDropdown {
 
-    func applyStyle(_ style: DropdownStyle) {
+    func applyStyle(_ style: TopicDropdownStyle) {
         backgroundColor = style.backgroundColor
         
         dropdownBackgroundStack.backgroundColor = style.backgroundColor

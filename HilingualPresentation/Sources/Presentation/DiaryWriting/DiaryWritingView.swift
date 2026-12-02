@@ -67,7 +67,7 @@ final class DiaryWritingView: BaseUIView {
         return stack
     }()
     
-    let textView = TextView()
+    let textView = DiaryTextView()
     
     let cameraButton: UIButton = {
         let button = UIButton(type: .system)
@@ -114,11 +114,11 @@ final class DiaryWritingView: BaseUIView {
         return label
     }()
     
-    let feedbackButton = CTAButton(style: .TextButton("피드백 요청하기"), autoBackground: true)
+    let feedbackButton = CTAButton(title: "피드백 요청하기", dimsWhenDisabled: true)
     
     let tooltip = Tooltip("10자 이상 작성해야 피드백 요청이 가능해요!")
     
-    let dropdown = Dropdown()
+    let dropdown = TopicDropdown()
     
     lazy var modal: Modal = {
         let modal = Modal()
@@ -126,10 +126,10 @@ final class DiaryWritingView: BaseUIView {
         modal.configure(
             title: "이미지 선택",
             items: [
-                ("카메라로 사진 찍기", UIImage(resource: .icCamera24Ios), { [weak self] in
+                Modal.Item(title: "카메라로 사진 찍기", image: DSImage.icCamera24Ios, handler: { [weak self] in
                     self?.delegate?.didTapCamera()
                 }),
-                ("갤러리에서 선택하기", UIImage(resource: .icGallary24Ios), { [weak self] in
+                Modal.Item(title: "갤러리에서 선택하기", image: DSImage.icGallary24Ios, handler: { [weak self] in
                     self?.delegate?.didTapOCRGallery()
                 })
             ]
@@ -252,7 +252,7 @@ final class DiaryWritingView: BaseUIView {
     
     // MARK: - Private Methods
     
-    func setTopic(kor: String, en: String, style: DropdownStyle = .today) {
+    func setTopic(kor: String, en: String, style: TopicDropdownStyle = .today) {
         dropdown.applyStyle(style)
         dropdown.configure(kor: kor, en: en)
     }

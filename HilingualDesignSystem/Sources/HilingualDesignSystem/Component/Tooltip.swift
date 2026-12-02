@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class Tooltip: UIView {
+public final class Tooltip: UIView {
     
     // MARK: - UI Components
 
@@ -35,7 +35,7 @@ final class Tooltip: UIView {
     
     // MARK: - LifeCycle
     
-    init(_ text: String) {
+    public init(_ text: String) {
         super.init(frame: .zero)
         tooltipLabel.attributedText = .pretendard(.body_r_16, text: text)
         setUI()
@@ -43,7 +43,7 @@ final class Tooltip: UIView {
         dismissTooltip()
     }
     
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 

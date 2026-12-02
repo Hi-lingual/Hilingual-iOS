@@ -37,7 +37,7 @@ final class FeedbackView: BaseUIView {
         return label
     }()
     
-    let dropdown = Dropdown(style: .selectedDate)
+    let dropdown = TopicDropdown(style: .selectedDate)
 
     lazy var segmentToggle: SegmentToggle = {
         let toggle = SegmentToggle(titles: ["교정본", "원본"])

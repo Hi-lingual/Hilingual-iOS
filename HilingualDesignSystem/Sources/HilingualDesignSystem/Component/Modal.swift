@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-final class Modal: UIView {
+public final class Modal: UIView {
     
     private var buttons: [UIButton] = []
     
@@ -25,7 +25,6 @@ final class Modal: UIView {
     
     private let modalLabel: UILabel = {
         let label = UILabel()
-        label.text = "이미지 선택하기"
         label.font = .pretendard(.head_sb_16)
         label.textColor = .black
         label.textAlignment = .center
@@ -56,14 +55,14 @@ final class Modal: UIView {
     
     // MARK: - LifeCycle
     
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setStyle()
         setUI()
         setLayout()
     }
 
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -110,7 +109,7 @@ final class Modal: UIView {
     
     // MARK: - Public Methods
     
-    public func setTitle(_ text: String?, subtitle: String? = nil) {
+    private func setTitle(_ text: String?, subtitle: String? = nil) {
         modalLabel.text = text
         modalLabel.isHidden = (text == nil)
         
@@ -135,88 +134,50 @@ final class Modal: UIView {
     }
 
     
-    public func configure(title: String?, items: [(String, UIImage?, () -> Void)]) {
-        setTitle(title)
-        stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        buttons.removeAll()
-        
-        items.forEach { (title, image, action) in
-            let button = UIButton(type: .system)
-            var config = UIButton.Configuration.plain()
-            
-            let attributedTitle = AttributedString(title, attributes: AttributeContainer([
-                .font: UIFont.pretendard(.body_m_14),
-                .foregroundColor: UIColor.gray700
-            ]))
-            
-            config.attributedTitle = attributedTitle
-            config.image = image
-            config.imagePadding = 8
-            config.baseForegroundColor = .black
-            config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
-            button.configuration = config
-            button.contentHorizontalAlignment = .leading
-            button.addAction(UIAction { _ in action() }, for: .touchUpInside)
-            stackView.addArrangedSubview(button)
-            buttons.append(button)
+    public struct Item {
+        public let title: String
+        public let image: UIImage?
+        public let titleColor: UIColor
+        public let handler: () -> Void
+
+        public init(
+            title: String,
+            image: UIImage?,
+            titleColor: UIColor = .gray700,
+            handler: @escaping () -> Void
+        ) {
+            self.title = title
+            self.image = image
+            self.titleColor = titleColor
+            self.handler = handler
         }
     }
-    
-    public func configure(
-        title: String?,
-        subtitle: String?,
-        items: [(String, UIImage?, () -> Void)]
-    ) {
+
+    public func configure(title: String?, subtitle: String? = nil, items: [Item]) {
         setTitle(title, subtitle: subtitle)
-        
         stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         buttons.removeAll()
-        
-        items.forEach { (title, image, action) in
+
+        items.forEach { item in
             let button = UIButton(type: .system)
             var config = UIButton.Configuration.plain()
-            
-            let attributedTitle = AttributedString(title, attributes: AttributeContainer([
+
+            let attributedTitle = AttributedString(item.title, attributes: AttributeContainer([
                 .font: UIFont.pretendard(.body_m_14),
-                .foregroundColor: UIColor.gray700
+                .foregroundColor: item.titleColor
             ]))
-            
+
             config.attributedTitle = attributedTitle
-            config.image = image
+            config.image = item.image
             config.imagePadding = 8
             config.baseForegroundColor = .black
             config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
             button.configuration = config
             button.contentHorizontalAlignment = .leading
-            button.addAction(UIAction { _ in action() }, for: .touchUpInside)
-            
+            button.addAction(UIAction { _ in item.handler() }, for: .touchUpInside)
             stackView.addArrangedSubview(button)
             buttons.append(button)
         }
-    }
-
-
-    public func applyStyle(to index: Int, titleColor: UIColor, font: UIFont = .pretendard(.body_m_14)) {
-        guard buttons.indices.contains(index) else { return }
-        let button = buttons[index]
-        
-        // AttributedString → String 변환
-        let plainTitle: String
-        if let attrTitle = button.configuration?.attributedTitle {
-            plainTitle = String(attrTitle.characters)   // CharacterView → String
-        } else {
-            plainTitle = button.currentTitle ?? ""      // fallback
-        }
-        
-        var container = AttributeContainer()
-        container.font = font
-        container.foregroundColor = titleColor
-        
-        let attributed = AttributedString(plainTitle, attributes: container)
-        
-        var config = button.configuration ?? .plain()
-        config.attributedTitle = attributed
-        button.configuration = config
     }
 
     // MARK: - Animation
@@ -237,52 +198,5 @@ final class Modal: UIView {
         }, completion: { _ in
             self.isHidden = true
         })
-    }
-}
-
-extension UIButton {
-    func applyStyle(titleColor: UIColor, font: UIFont = .pretendard(.body_m_14)) {
-        let title = self.currentTitle ?? ""
-        let attributed = NSAttributedString(
-            string: title,
-            attributes: [
-                .foregroundColor: titleColor,
-                .font: font
-            ]
-        )
-        self.setAttributedTitle(attributed, for: .normal)
-    }
-}
-
-// MARK: - Preview
-
-final class ModalPreviewViewController: UIViewController {
-    
-    private let modal = Modal()
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        
-        modal.configure(
-            title: nil,
-            items: [
-                ("카메라로 사진 찍기", UIImage(resource: .icCamera24Ios), {
-                    print("카메라 선택")
-                }),
-                ("갤러리에서 선택하기", UIImage(resource: .icGallary24Ios), {
-                    print("갤러리 선택")
-                })
-            ]
-        )
-        
-        modal.applyStyle(to: 1, titleColor: .orange)
-        
-        view.addSubview(modal)
-        modal.snp.makeConstraints { $0.edges.equalToSuperview() }
-    }
-    
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        modal.showAnimation()
     }
 }

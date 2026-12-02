@@ -43,7 +43,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
     }()
 
     private let button: CTAButton = {
-        let button = CTAButton(style: .TextButton("피드에 게시하기"), autoBackground: true)
+        let button = CTAButton(title: "피드에 게시하기", dimsWhenDisabled: true)
         button.isEnabled = true
         return button
     }()
@@ -266,7 +266,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
                 }
 
                 if isPublished {
-                    toast.configure(type: .withButton, message: "일기가 게시되었어요!")
+                    toast.configure(type: .withButton, message: "일기가 게시되었어요!", actionTitle: "보러가기")
                     toast.action = { [weak self] in
                         AmplitudeManager.shared.send(
                             .toastAction(
@@ -341,7 +341,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
         modal.configure(
             title: nil,
             items: [
-                ("AI 피드백 신고하기", UIImage(resource: .icReport24Ios), { [weak self] in
+                Modal.Item(title: "AI 피드백 신고하기", image: UIImage(resource: .icReport24Ios), handler: { [weak self] in
                     self?.modal.isHidden = true
                     self?.showReportDialog()
                 })
@@ -433,7 +433,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
     private func showErrorDialog(message: String) {
         dialog.configure(
             style: .error,
-            image: UIImage(resource: .imgErrorIos),
+            image: DSImage.imgErrorIos,
             title: "앗! 일시적인 오류가 발생했어요.",
             rightButtonTitle: "확인",
             rightAction: { [weak self] in

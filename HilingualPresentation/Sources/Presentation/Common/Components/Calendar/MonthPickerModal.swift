@@ -41,7 +41,7 @@ final class MonthPickerModal: UIView {
         return picker
     }()
 
-    private let applyButton = CTAButton(style: .TextButton("적용하기"), autoBackground: false)
+    private let applyButton = CTAButton(title: "적용하기")
 
     // MARK: - Init
 

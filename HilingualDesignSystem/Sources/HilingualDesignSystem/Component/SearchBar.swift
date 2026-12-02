@@ -35,20 +35,5 @@ public final class SearchBar: UISearchBar {
         self.searchTextField.autocorrectionType = .no
         self.searchTextField.autocapitalizationType = .none
         self.searchTextField.returnKeyType = .done
-        self.searchTextField.placeholder = "닉네임을 입력해주세요."
-    }
-
-    private func updatePlaceholder() {
-        guard let placeholderText = placeholder else { return }
-        
-        let attributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: UIColor.gray400,
-            .font: UIFont.pretendard(.body_r_16)
-        ]
-        
-        self.searchTextField.attributedPlaceholder = NSAttributedString(
-            string: placeholderText,
-            attributes: attributes
-        )
     }
 }

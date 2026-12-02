@@ -22,6 +22,7 @@ extension UIViewController {
 
         dialog.configure(
             style: .error,
+            image: DSImage.imgErrorIos,
             title: message,
             rightButtonTitle: "확인",
             rightAction: { [weak dialog, weak self] in

@@ -9,17 +9,17 @@ import UIKit
 import SnapKit
 
 @MainActor
-protocol ScrollControllable: AnyObject {
+public protocol ScrollControllable: AnyObject {
     func scrollToTop()
 }
 
-final class SegmentedControl: UIView {
+public final class SegmentedControl: UIView {
     
     // 외부에 탭 전환 알려주는 콜백
-    var onIndexChanged: ((Int) -> Void)?
+    public var onIndexChanged: ((Int) -> Void)?
     
     // 현재 선택된 인덱스
-    var setSelectedIndexWithAPI: Int {
+    public var selectedIndex: Int {
         get { segmentedControl.selectedIndex }
         set { segmentedControl.selectedIndex = newValue }
     }
@@ -28,7 +28,7 @@ final class SegmentedControl: UIView {
     private let pageViewController: UIPageViewController
     private let viewControllers: [UIViewController]
     private weak var parentViewController: UIViewController?
-    var onIndexChange: ((Int) -> Void)?
+    public var onIndexChange: ((Int) -> Void)?
 
     private var currentPage: Int = 0 {
         didSet {
@@ -48,7 +48,7 @@ final class SegmentedControl: UIView {
         }
     }
 
-    init(viewControllers: [UIViewController],
+    public init(viewControllers: [UIViewController],
          titles: [String],
          parentViewController: UIViewController) {
         self.viewControllers = viewControllers
@@ -67,7 +67,7 @@ final class SegmentedControl: UIView {
         bindSegmentControl()
     }
 
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
@@ -110,7 +110,7 @@ final class SegmentedControl: UIView {
 // MARK: - UIPageViewController Delegate & DataSource
 
 extension SegmentedControl: UIPageViewControllerDelegate, UIPageViewControllerDataSource {
-    func pageViewController(_ pageViewController: UIPageViewController,
+    public func pageViewController(_ pageViewController: UIPageViewController,
                             viewControllerBefore viewController: UIViewController) -> UIViewController? {
         guard let index = viewControllers.firstIndex(where: { $0 === viewController }), index > 0 else {
             return nil
@@ -118,7 +118,7 @@ extension SegmentedControl: UIPageViewControllerDelegate, UIPageViewControllerDa
         return viewControllers[index - 1]
     }
 
-    func pageViewController(_ pageViewController: UIPageViewController,
+    public func pageViewController(_ pageViewController: UIPageViewController,
                             viewControllerAfter viewController: UIViewController) -> UIViewController? {
         guard let index = viewControllers.firstIndex(where: { $0 === viewController }),
               index < viewControllers.count - 1 else {
@@ -127,7 +127,7 @@ extension SegmentedControl: UIPageViewControllerDelegate, UIPageViewControllerDa
         return viewControllers[index + 1]
     }
 
-    func pageViewController(_ pageViewController: UIPageViewController,
+    public func pageViewController(_ pageViewController: UIPageViewController,
                             didFinishAnimating finished: Bool,
                             previousViewControllers: [UIViewController],
                             transitionCompleted completed: Bool) {

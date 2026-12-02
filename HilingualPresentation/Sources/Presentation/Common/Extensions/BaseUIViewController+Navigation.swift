@@ -66,7 +66,9 @@ public extension BaseUIViewController {
                 action: #selector(backButtonTapped)
             )
 
-            navigationItem.titleView = SearchBar()
+            let searchBar = SearchBar()
+            searchBar.placeholder = "닉네임을 입력해주세요."
+            navigationItem.titleView = searchBar
             navigationItem.rightBarButtonItem = nil
 
         case .closeOnly:

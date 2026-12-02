@@ -42,7 +42,7 @@ final class LoginOnBoardingView: BaseUIView {
     private let indicatorView = OnBoardingIndicatorView()
 
     let nextButton: CTAButton = {
-        let button = CTAButton(style: .TextButton("다음"))
+        let button = CTAButton(title: "다음")
         return button
     }()
 

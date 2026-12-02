@@ -30,8 +30,8 @@ final class WordBookView: BaseUIView {
         searchBar.searchTextField.backgroundColor = .white
         searchBar.searchTextField.layer.cornerRadius = 8
         searchBar.searchTextField.clipsToBounds = true
-        searchBar.setImage(UIImage(named: "ic_search_20_ios", in: .module, compatibleWith: nil), for: .search, state: .normal)
-        searchBar.setImage(UIImage(named: "ic_close_20_ios", in: .module, compatibleWith: nil), for: .clear, state: .normal)
+        searchBar.setImage(DSImage.icSearch20Ios, for: .search, state: .normal)
+        searchBar.setImage(DSImage.icClose20Ios, for: .clear, state: .normal)
         searchBar.searchTextField.attributedText = .pretendard(.body_m_16, text: "")
         searchBar.searchTextField.defaultTextAttributes[.font] = UIFont.pretendard(.body_m_16)
         searchBar.updateHeight(height: 46)

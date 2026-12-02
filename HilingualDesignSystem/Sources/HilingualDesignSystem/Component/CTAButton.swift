@@ -8,16 +8,11 @@
 import UIKit
 import SnapKit
 
-enum CTAButtonStyle {
-    case TextButton(String)
-    case IconTextButton(iconName: String, text: String)
-}
-
-final class CTAButton: UIButton {
+public final class CTAButton: UIButton {
     
     // MARK: - Properties
     
-    private var autoBackground: Bool = false
+    private let dimsWhenDisabled: Bool
     
     // MARK: - UI Components
     
@@ -25,31 +20,31 @@ final class CTAButton: UIButton {
     
     // MARK: - Lifecycle
     
-    override var isEnabled: Bool {
+    public override var isEnabled: Bool {
         didSet {
-            if autoBackground, oldValue != isEnabled {
+            if dimsWhenDisabled, oldValue != isEnabled {
                 updateBackgroundColor(animated: window != nil)
             }
         }
     }
 
-    init(style: CTAButtonStyle, autoBackground: Bool = false, isEnabled: Bool? = nil) {
+    public init(title: String, image: UIImage? = nil, dimsWhenDisabled: Bool = false) {
+        self.dimsWhenDisabled = dimsWhenDisabled
         super.init(frame: .zero)
-        self.autoBackground = autoBackground
         setupStyle()
         setupLayout()
-        configure(with: style)
-                
-        self.isEnabled = autoBackground ? false : true
-        
-        if autoBackground {
+        configure(title: title, image: image)
+
+        self.isEnabled = !dimsWhenDisabled
+
+        if dimsWhenDisabled {
             updateBackgroundColor(animated: false)
         } else {
             backgroundColor = .hilingualBlack
         }
     }
 
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -73,26 +68,20 @@ final class CTAButton: UIButton {
             semanticContentAttribute = .forceLeftToRight
         }
 
-        private func configure(with style: CTAButtonStyle) {
-            switch style {
-            case .TextButton(let text):
-                setAttributedTitle(.pretendard(.body_m_16, text: text), for: .normal)
-                setImage(nil, for: .normal)
+    private func configure(title: String, image: UIImage?) {
+        setAttributedTitle(.pretendard(.body_m_16, text: title), for: .normal)
 
-            case .IconTextButton(let iconName, let text):
-                setAttributedTitle(.pretendard(.body_m_16, text: text), for: .normal)
-                titleEdgeInsets = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: -8)
-
-                //아이콘 터치 이벤트 무효화 위해서
-                guard let image = UIImage(named: iconName, in: .module, compatibleWith: nil) else { return }
-
-                setImage(image, for: .normal)
-                setImage(image, for: .highlighted)
-                setImage(image, for: .selected)
-                setImage(image, for: .disabled)
-            }
+        guard let image else {
+            setImage(nil, for: .normal)
+            return
         }
-    
+        titleEdgeInsets = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: -8)
+        setImage(image, for: .normal)
+        setImage(image, for: .highlighted)
+        setImage(image, for: .selected)
+        setImage(image, for: .disabled)
+    }
+
     // MARK: - Private Methods
     
     private func updateBackgroundColor(animated: Bool = false) {
@@ -113,15 +102,11 @@ final class CTAButton: UIButton {
     
     // MARK: - Public Methods
     
-    override func setTitle(_ title: String?, for state: UIControl.State) {
+    public override func setTitle(_ title: String?, for state: UIControl.State) {
         guard let title else {
             super.setTitle(nil, for: state)
             return
         }
         super.setAttributedTitle(.pretendard(.body_m_16, text: title), for: state)
-    }
-    
-    func updateText(_ text: String) {
-        setAttributedTitle(.pretendard(.body_m_16, text: text), for: .normal)
     }
 }

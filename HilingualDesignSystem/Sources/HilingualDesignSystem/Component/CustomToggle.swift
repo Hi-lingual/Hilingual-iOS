@@ -7,11 +7,11 @@
 
 import UIKit
 
-final class CustomToggle: UIControl {
+public final class CustomToggle: UIControl {
 
     // MARK: - Properties
 
-    private(set) var isOn: Bool = true {
+    public private(set) var isOn: Bool = true {
         didSet {
             updateUI(animated: true)
         }
@@ -24,13 +24,13 @@ final class CustomToggle: UIControl {
 
     // MARK: - Init
 
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setupUI()
         setupGesture()
     }
 
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         super.init(coder: coder)
         setupUI()
         setupGesture()
@@ -60,7 +60,7 @@ final class CustomToggle: UIControl {
         self.addGestureRecognizer(tap)
     }
 
-    override func layoutSubviews() {
+    public override func layoutSubviews() {
         super.layoutSubviews()
 
         backgroundView.frame = bounds
@@ -99,7 +99,7 @@ final class CustomToggle: UIControl {
 
     // MARK: - Public API
 
-    func setOn(_ on: Bool, animated: Bool) {
+    public func setOn(_ on: Bool, animated: Bool) {
         self.isOn = on
         updateUI(animated: animated)
     }

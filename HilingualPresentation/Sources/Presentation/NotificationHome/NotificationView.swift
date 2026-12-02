@@ -63,7 +63,7 @@ final class NotificationView: BaseUIView {
         let items = notificationListModel.items
         let message = "아직 알림이 없어요."
         
-        emptyView.configure(message: message)
+        emptyView.configure(message: message, image: UIImage(named: "img_diary_empty_ios", in: .module, compatibleWith: nil))
         
         tableView.isHidden = items.isEmpty
         emptyView.isHidden = !items.isEmpty

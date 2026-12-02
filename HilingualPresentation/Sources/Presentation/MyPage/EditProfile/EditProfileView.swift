@@ -97,11 +97,11 @@ final class EditProfileView: BaseUIView {
             modal.configure(
                 title: "이미지 선택하기",
                 items: [
-                    ("기본 이미지로 변경하기", UIImage(resource: .icImage24Ios), { [weak self] in
+                    Modal.Item(title: "기본 이미지로 변경하기", image: UIImage(resource: .icImage24Ios), handler: { [weak self] in
                         self?.onSelectDefaultImage?()
                         self?.modal.dismissModal()
                     }),
-                    ("갤러리에서 선택하기", UIImage(resource: .icGallary24Ios), { [weak self] in
+                    Modal.Item(title: "갤러리에서 선택하기", image: DSImage.icGallary24Ios, handler: { [weak self] in
                         self?.onSelectGallery?()
                         self?.modal.dismissModal()
                     })

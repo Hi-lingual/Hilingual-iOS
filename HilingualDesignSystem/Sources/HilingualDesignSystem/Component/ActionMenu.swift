@@ -11,15 +11,15 @@ import SnapKit
 // MARK: - Protocol
 
 @MainActor
-protocol ActionMenuDelegate: AnyObject {
+public protocol ActionMenuDelegate: AnyObject {
     func actionMenu(_ menu: ActionMenu, didSelectItemAt index: Int)
 }
 
-final class ActionMenu: UIView {
+public final class ActionMenu: UIView {
     
     // MARK: - Properties
     
-    weak var delegate: ActionMenuDelegate?
+    public weak var delegate: ActionMenuDelegate?
    
     // MARK: - UI Components
     
@@ -33,13 +33,13 @@ final class ActionMenu: UIView {
     
     // MARK: - Lifecycle
     
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setUI()
         setLayout()
     }
     
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -65,14 +65,26 @@ final class ActionMenu: UIView {
     
     // MARK: - Public Methods
     
-    func configure(items: [(title: String, icon: UIImage?, titleColor: UIColor)]) {
+    public struct Item {
+        public let title: String
+        public let image: UIImage?
+        public let titleColor: UIColor
+
+        public init(title: String, image: UIImage?, titleColor: UIColor) {
+            self.title = title
+            self.image = image
+            self.titleColor = titleColor
+        }
+    }
+
+    public func configure(items: [Item]) {
         
         stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         
         for (index, item) in items.enumerated() {
             let row = createMenuRow(
                 title: item.title,
-                icon: item.icon,
+                icon: item.image,
                 titleColor: item.titleColor
             )
             row.tag = index

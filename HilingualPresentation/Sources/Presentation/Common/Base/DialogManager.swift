@@ -34,6 +34,7 @@ final class DialogManager {
 
         dialog.configure(
             style: style,
+            image: DSImage.imgErrorIos,
             title: message,
             rightButtonTitle: confirmTitle,
             rightAction: { [weak self, weak dialog] in
@@ -74,6 +75,7 @@ final class DialogManager {
 
         dialog.configure(
             style: .error,
+            image: DSImage.imgErrorIos,
             title: "네트워크 연결을 확인해주세요",
             rightButtonTitle: "확인",
             rightAction: { [weak self, weak dialog] in

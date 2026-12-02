@@ -236,11 +236,11 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
     // MARK: - Actions
     
     @objc private func showModal() {
-            let items: [(String, UIImage?, () -> Void)]
+            let items: [Modal.Item]
 
             if isMine {
                     items = [
-                        ("비공개하기", UIImage(resource: .icHide24Ios), { [weak self] in
+                        Modal.Item(title: "비공개하기", image: UIImage(resource: .icHide24Ios), handler: { [weak self] in
                             guard let self else { return }
                             self.modal.isHidden = true
                             showPrivateDialog()
@@ -248,11 +248,11 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
                     ]
             } else {
                 items = [
-                    ("계정 차단하기", UIImage(resource: .icBlockGray24Ios), { [weak self] in
+                    Modal.Item(title: "계정 차단하기", image: UIImage(resource: .icBlockGray24Ios), handler: { [weak self] in
                         self?.modal.isHidden = true
                         self?.showBlockModal()
                     }),
-                    ("게시글 신고하기", UIImage(resource: .icReport24Ios), { [weak self] in
+                    Modal.Item(title: "게시글 신고하기", image: UIImage(resource: .icReport24Ios), handler: { [weak self] in
                         self?.modal.isHidden = true
                         self?.showReportDialog()
                     })
@@ -309,7 +309,7 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
     private func showErrorDialog(message: String) {
         dialog.configure(
             style: .error,
-            image: UIImage(resource: .imgErrorIos),
+            image: DSImage.imgErrorIos,
             title: "앗! 일시적인 오류가 발생했어요.",
             rightButtonTitle: "확인",
             rightAction: { [weak self] in
@@ -322,7 +322,7 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
     private func showReportDialog() {
         dialog.configure(
             style: .normal,
-            image: UIImage(resource: .imgErrorIos),
+            image: DSImage.imgErrorIos,
             title: "게시글을 신고하시겠어요?",
             content: "신고된 게시글은 확인 후\n서비스의 운영원칙에 따라 처리돼요.",
             leftButtonTitle: "아니요",

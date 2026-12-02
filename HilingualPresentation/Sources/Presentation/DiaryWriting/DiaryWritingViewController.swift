@@ -13,7 +13,7 @@ import HilingualAds
 import PhotosUI
 import HilingualDomain
 
-public final class DiaryWritingViewController: BaseUIViewController<DiaryWritingViewModel>, TextViewDelegate {
+public final class DiaryWritingViewController: BaseUIViewController<DiaryWritingViewModel>, DiaryTextViewDelegate {
 
     // MARK: - PickerMode
     enum PickerMode {
@@ -91,7 +91,7 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
         diaryWritingView.updateView(for: selectedDate)
 
         if let topic = topicData {
-            let dropdownStyle: DropdownStyle = isRecoveryWriting ? .recoveryDate : .today
+            let dropdownStyle: TopicDropdownStyle = isRecoveryWriting ? .recoveryDate : .today
             diaryWritingView.setTopic(kor: topic.0, en: topic.1, style: dropdownStyle)
         }
     }
@@ -116,7 +116,7 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
     func showErrorDialog() {
         dialog.configure(
             style: .error,
-            image: UIImage(resource: .imgErrorIos),
+            image: DSImage.imgErrorIos,
             title: "앗! 일시적인 오류가 발생했어요.",
             rightButtonTitle: "확인",
             rightAction: { [weak self] in
@@ -234,12 +234,12 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
     // 2️⃣ [Amplitude] 뒤로가기 버튼 클릭 (click_back_diary)
     private func showModal() {
         diaryWritingView.endEditing(true)
-        let items: [(String, UIImage, () -> Void)] = [
-            ("작성취소", UIImage(resource: .icCancel24Ios), { [weak self] in
+        let items: [Modal.Item] = [
+            Modal.Item(title: "작성취소", image: UIImage(resource: .icCancel24Ios), titleColor: .alertRed, handler: { [weak self] in
                 self?.saveModal.dismissModal()
                 self?.navigationController?.popViewController(animated: true)
             }),
-            ("임시저장", UIImage(resource: .icSave24Ios), { [weak self] in
+            Modal.Item(title: "임시저장", image: UIImage(resource: .icSave24Ios), handler: { [weak self] in
                 if self?.shouldLoadDraft == false {
                     let image = self?.diaryWritingView.selectedImageView.image
                     let imageData = image?.jpegData(compressionQuality: 0.8)
@@ -267,7 +267,6 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
             items: items
         )
         
-        saveModal.applyStyle(to: 0, titleColor: .alertRed)
         saveModal.isHidden = false
         saveModal.showAnimation()
     }
@@ -372,7 +371,7 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
         return current != initialImageData
     }
 
-    func textView(_ textView: TextView, didChangeTextCount count: Int) {
+    func textView(_ textView: DiaryTextView, didChangeTextCount count: Int) {
         textCountSubject.send(count)
     }
 }

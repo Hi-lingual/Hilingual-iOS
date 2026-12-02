@@ -36,7 +36,7 @@ final class SelectedInfo: UIView {
         let view = EmptyView()
         view.configure(
             message: "아직 작성 가능한 시간이 아니에요.\n오늘의 일기를 작성해주세요!",
-            imageName: "img_diary_lock_ios",
+            image: UIImage(named: "img_diary_lock_ios", in: .module, compatibleWith: nil),
             font: .pretendard(.body_m_14)
         )
         return view
@@ -46,7 +46,7 @@ final class SelectedInfo: UIView {
         let view = EmptyView()
         view.configure(
             message: "이번 달 기록 살리기를 다 사용했어요.\n다음 달에 또 만나요!",
-            imageName: "img_diary_empty_ios",
+            image: UIImage(named: "img_diary_empty_ios", in: .module, compatibleWith: nil),
             font: .pretendard(.body_m_14)
         )
         return view
@@ -337,7 +337,7 @@ final class SelectedInfo: UIView {
                 notWrittenLabel.text = "게시된 일기"
                 notWrittenLabel.textColor = .hilingualBlue
                 menu.configure(items: [
-                    ("비공개하기", UIImage(named: "ic_hide_24_ios", in: .module, compatibleWith: nil), .gray700)
+                    ActionMenu.Item(title: "비공개하기", image: UIImage(named: "ic_hide_24_ios", in: .module, compatibleWith: nil), titleColor: .gray700)
                     // TODO: 일기 삭제 기능 재오픈 시 삭제 메뉴 항목 복구
 //                    ("삭제하기", UIImage(named: "ic_delete_24_ios", in: .module, compatibleWith: nil), .alertRed)
                 ])
@@ -345,7 +345,7 @@ final class SelectedInfo: UIView {
                 notWrittenLabel.text = "비공개 일기"
                 notWrittenLabel.textColor = .gray400
                 menu.configure(items: [
-                    ("피드에 게시하기", UIImage(named: "ic_upload_24_ios", in: .module, compatibleWith: nil), .gray700)
+                    ActionMenu.Item(title: "피드에 게시하기", image: UIImage(named: "ic_upload_24_ios", in: .module, compatibleWith: nil), titleColor: .gray700)
                     // TODO: 일기 삭제 기능 재오픈 시 삭제 메뉴 항목 복구
 //                    ("삭제하기", UIImage(named: "ic_delete_24_ios", in: .module, compatibleWith: nil), .alertRed)
                 ])

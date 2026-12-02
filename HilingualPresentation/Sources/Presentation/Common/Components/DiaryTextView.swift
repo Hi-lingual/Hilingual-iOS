@@ -1,5 +1,5 @@
 //
-//  TextView.swift
+//  DiaryTextView.swift
 //  HilingualPresentation
 //
 //  Created by 신혜연 on 7/5/25.
@@ -9,17 +9,17 @@ import UIKit
 import SnapKit
 
 @MainActor
-protocol TextViewDelegate: AnyObject {
-    func textView(_ textView: TextView, didChangeTextCount count: Int)
+protocol DiaryTextViewDelegate: AnyObject {
+    func textView(_ textView: DiaryTextView, didChangeTextCount count: Int)
 }
 
-final class TextView: UIView {
+final class DiaryTextView: UIView {
     
     // MARK: - Properties
     
     var maxCharacterCount: Int = 1000
     
-    weak var delegate: TextViewDelegate?
+    weak var delegate: DiaryTextViewDelegate?
     
     var text: String {
         get { textView.text }
@@ -176,7 +176,7 @@ final class TextView: UIView {
 
 // MARK: - Extensions
 
-extension TextView: UITextViewDelegate {
+extension DiaryTextView: UITextViewDelegate {
     func textViewDidChange(_ textView: UITextView) {
         updateUI()
     }

@@ -172,12 +172,12 @@ final class UserFeedProfileView: BaseUIView {
         modal.configure(
             title: nil,
             items: [
-                ("계정 차단하기",
-                 UIImage(named: "ic_block_24_2_ios", in: .module, compatibleWith: nil),
-                 { [weak self] in self?.onBlockTapped?() }),
-                ("계정 신고하기",
-                 UIImage(named: "ic_report_24_ios", in: .module, compatibleWith: nil),
-                 { [weak self] in self?.onReportTapped?() })
+                Modal.Item(title: "계정 차단하기",
+                 image: UIImage(named: "ic_block_24_2_ios", in: .module, compatibleWith: nil),
+                 handler: { [weak self] in self?.onBlockTapped?() }),
+                Modal.Item(title: "계정 신고하기",
+                 image: UIImage(named: "ic_report_24_ios", in: .module, compatibleWith: nil),
+                 handler: { [weak self] in self?.onReportTapped?() })
             ]
         )
         

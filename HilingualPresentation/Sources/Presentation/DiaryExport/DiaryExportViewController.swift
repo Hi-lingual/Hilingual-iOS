@@ -102,12 +102,12 @@ public final class DiaryExportViewController: BaseUIViewController<DiaryExportVi
         shareModal.configure(
             title: nil,
             items: [
-                ("이미지 공유하기",
-                 UIImage(named: "ic_export_24_ios", in: .module, with: nil),
-                 { [weak self] in self?.handleShare() }),
-                ("이미지 저장하기",
-                 UIImage(resource: .icDownload24Ios),
-                 { [weak self] in self?.handleSave() })
+                Modal.Item(title: "이미지 공유하기",
+                 image: UIImage(named: "ic_export_24_ios", in: .module, with: nil),
+                 handler: { [weak self] in self?.handleShare() }),
+                Modal.Item(title: "이미지 저장하기",
+                 image: UIImage(resource: .icDownload24Ios),
+                 handler: { [weak self] in self?.handleSave() })
             ]
         )
     }

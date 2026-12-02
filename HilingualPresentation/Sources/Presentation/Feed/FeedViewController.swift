@@ -238,7 +238,7 @@ extension FeedViewController {
     
     public func handleFeedTabSelected(isReSelected: Bool) {
         if isReSelected {
-            if feedView.segmentedControl?.setSelectedIndexWithAPI == 0 {
+            if feedView.segmentedControl?.selectedIndex == 0 {
                 resetRecommendFeed()
             } else {
                 resetFollowingFeed()

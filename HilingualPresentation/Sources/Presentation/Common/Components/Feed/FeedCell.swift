@@ -286,11 +286,11 @@ final class FeedCell: UITableViewCell {
         
         if isMine {
             menu.configure(items: [
-                ("비공개하기", UIImage(named: "ic_hide_24_ios", in: .module, compatibleWith: nil), .gray700)
+                ActionMenu.Item(title: "비공개하기", image: UIImage(named: "ic_hide_24_ios", in: .module, compatibleWith: nil), titleColor: .gray700)
             ])
         } else {
             menu.configure(items: [
-                ("게시글 신고하기", UIImage(named: "ic_report_24_ios", in: .module, compatibleWith: nil), .gray700)
+                ActionMenu.Item(title: "게시글 신고하기", image: UIImage(named: "ic_report_24_ios", in: .module, compatibleWith: nil), titleColor: .gray700)
             ])
         }
         menu.isHidden = true

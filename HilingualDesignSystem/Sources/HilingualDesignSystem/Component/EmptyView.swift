@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-final class EmptyView: UIView {
+public final class EmptyView: UIView {
     
     // MARK: - UI Components
     
@@ -36,14 +36,13 @@ final class EmptyView: UIView {
     
     // MARK: - Initializer
     
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setUI()
         setLayout()
-        setDefault()
     }
     
-    required init?(coder: NSCoder) {
+    public required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
@@ -68,29 +67,18 @@ final class EmptyView: UIView {
         }
     }
     
-    private func setDefault() {
-        configure(
-            message: "피드에 아직 공유된 일기가 없어요.",
-            imageName: "img_diary_empty_ios"
-        )
-    }
-    
     // MARK: - Configure
     
-    func configure(
+    public func configure(
         message: String,
-        imageName: String? = nil,
+        image: UIImage? = nil,
         font: UIFont = .pretendard(.head_r_18)
     ) {
         messageLabel.text = message
         messageLabel.font = font
-        
-        if let imageName {
-            imageView.image = UIImage(
-                named: imageName,
-                in: .module,
-                compatibleWith: nil
-            )
+
+        if let image {
+            imageView.image = image
         }
     }
 }

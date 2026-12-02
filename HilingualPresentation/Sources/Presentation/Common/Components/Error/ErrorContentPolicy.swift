@@ -34,7 +34,7 @@ enum ErrorContentPolicy {
         case .dataNotFound:
             return FullPageErrorSpec(
                 content: .init(
-                    image: UIImage(resource: .imgErrorIos),
+                    image: DSImage.imgErrorIos,
                     title: "정보를 불러오지 못했어요.",
                     subtitle: "이전 화면으로 돌아가 다시 확인 해주세요.",
                     buttonTitle: "이전 페이지로 돌아가기",
@@ -60,7 +60,7 @@ enum ErrorContentPolicy {
         case .server, .unauthorized:
             return FullPageErrorSpec(
                 content: .init(
-                    image: UIImage(resource: .imgErrorIos),
+                    image: DSImage.imgErrorIos,
                     title: "일시적인 오류가 발생해\n내용을 불러오지 못했어요.",
                     subtitle: nil,
                     buttonTitle: "다시 시도",

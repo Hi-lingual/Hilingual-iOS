@@ -74,7 +74,7 @@ final class MyFeedProfileView: BaseUIView {
     }
     
     func setSelectedIndex(_ index: Int) {
-        segmentedControl?.setSelectedIndexWithAPI = index
+        segmentedControl?.selectedIndex = index
         onSegmentChanged?(index)
     }
 

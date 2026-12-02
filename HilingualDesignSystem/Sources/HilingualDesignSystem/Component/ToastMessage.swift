@@ -8,12 +8,12 @@
 import UIKit
 import SnapKit
 
-enum ToastMessageType {
+public enum ToastMessageType {
     case basic
     case withButton
 }
 
-final class ToastMessage: UIView {
+public final class ToastMessage: UIView {
     
     // MARK: - Properties
 
@@ -29,14 +29,14 @@ final class ToastMessage: UIView {
     private let actionButton = UIButton(type: .system)
 
     // MARK: - Init
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         setupUI()
         setupLayout()
         dismissToastMessage()
     }
     
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     // MARK: - UI/Layout
     
@@ -88,7 +88,7 @@ final class ToastMessage: UIView {
         messageTrailingToSuperview?.activate()
     }
     
-    override func didMoveToSuperview() {
+    public override func didMoveToSuperview() {
         super.didMoveToSuperview()
         
         guard let superview else { return }
@@ -105,7 +105,7 @@ final class ToastMessage: UIView {
     
     // MARK: - Configure
     
-    func configure(
+    public func configure(
         type: ToastMessageType,
         message: String,
         actionTitle: String? = nil,
@@ -120,7 +120,7 @@ final class ToastMessage: UIView {
 
         switch type {
         case .withButton:
-            let title = actionTitle ?? "보러가기"
+            let title = actionTitle ?? ""
             actionButton.setTitle(title, for: .normal)
             actionButton.isHidden = false
             messageTrailingToSuperview?.deactivate()
