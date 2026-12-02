@@ -7,7 +7,7 @@
 
 import UIKit
 
-extension NSAttributedString {
+public extension NSAttributedString {
 
     static func pretendard(_ style: UIFont.PretendardStyle,
                            text: String,
@@ -72,7 +72,7 @@ extension NSAttributedString {
     }
 }
 
-extension NSMutableAttributedString {
+public extension NSMutableAttributedString {
     func applyPretendardFont(_ style: UIFont.PretendardStyle, range: NSRange) {
         addAttributes([.font: UIFont.pretendard(style)], range: range)
     }

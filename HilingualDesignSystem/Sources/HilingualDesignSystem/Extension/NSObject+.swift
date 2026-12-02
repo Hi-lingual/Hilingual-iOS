@@ -7,7 +7,7 @@
 
 import UIKit
 
-extension NSObject {
+public extension NSObject {
     static var reuseIdentifier: String {
         String(describing: self)
     }

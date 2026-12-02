@@ -7,13 +7,13 @@
 
 import UIKit
 
-extension UIFont {
+public extension UIFont {
     
     enum Family: String, CaseIterable {
         case Medium, Regular, SemiBold, Bold, ExtraBold
     }
     
-    public static func registerPretendardFonts() {
+    static func registerPretendardFonts() {
         for weight in Family.allCases {
             guard let fontURL = Bundle.module.url(forResource: "Pretendard-\(weight.rawValue)", withExtension: "ttf") else {
     #if DEBUG

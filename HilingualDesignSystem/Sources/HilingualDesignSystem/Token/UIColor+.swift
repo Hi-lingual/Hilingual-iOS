@@ -7,7 +7,7 @@
 
 import UIKit
 
-enum HilingualColor: String {
+public enum HilingualColor: String {
     
     case hilingualBlack = "HilingualBlack"
     case hilingualOrange = "HilingualOrange"
@@ -41,13 +41,13 @@ enum HilingualColor: String {
     case infoBlue = "InfoBlue"
 }
 
-extension UIColor {
+public extension UIColor {
     static func color(_ color: HilingualColor) -> UIColor {
         return UIColor(named: color.rawValue, in: .module, compatibleWith: nil) ?? .clear
     }
 }
 
-extension UIColor {
+public extension UIColor {
     static var hilingualBlack: UIColor { .color(.hilingualBlack) }
     static var hilingualOrange: UIColor { .color(.hilingualOrange) }
     static var hilingualOrange50: UIColor { .color(.hilingualOrange50) }
@@ -64,7 +64,7 @@ extension UIColor {
     static var adverb_text: UIColor { .color(.adverb_text) }
     static var preposition_text: UIColor { .color(.preposition_text) }
     
-    static var black: UIColor { .color(.black) }
+    internal static var black: UIColor { .color(.black) }
     static var gray850: UIColor { .color(.gray850) }
     static var gray700: UIColor { .color(.gray700) }
     static var gray500: UIColor { .color(.gray500) }
@@ -72,7 +72,7 @@ extension UIColor {
     static var gray300: UIColor { .color(.gray300) }
     static var gray200: UIColor { .color(.gray200) }
     static var gray100: UIColor { .color(.gray100) }
-    static var white: UIColor { .color(.white) }
+    internal static var white: UIColor { .color(.white) }
     static var dim: UIColor { .color(.dim) }
     static var dim2: UIColor { .color(.dim2) }
     

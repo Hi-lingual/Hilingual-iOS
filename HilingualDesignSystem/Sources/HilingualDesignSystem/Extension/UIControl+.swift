@@ -8,7 +8,7 @@
 import UIKit
 import Combine
 
-extension UIControl {
+public extension UIControl {
 
     // 기본 control event Publisher
     func publisher(for event: UIControl.Event) -> AnyPublisher<Void, Never> {
