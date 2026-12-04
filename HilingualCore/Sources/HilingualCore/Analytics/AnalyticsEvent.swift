@@ -17,6 +17,7 @@ public enum AnalyticsEvent {
     case clickDiaryPronunciationBtnPlay(isFirstPlay: Bool, page: Page)
     case clickPushNotification(notificationType: NotificationType, page: Page)
     case viewAdAction(result: AdResult, page: Page)
+    case adFailed(placement: String, stage: String, reason: String, code: Int)
 
     // MARK: 화면 종속 ({trigger}_{screen}.{event})
     case clickProfileView(
@@ -293,6 +294,13 @@ extension AnalyticsEvent {
             return [
                 "ad_result": result.analyticsPropertyName,
                 "page": page.analyticsPropertyName
+            ]
+        case let .adFailed(placement, stage, reason, code):
+            return [
+                "ad_placement": placement,
+                "ad_stage": stage,
+                "ad_fail_reason": reason,
+                "ad_error_code": code
             ]
         case let .clickErrorCTA(page, _):
             return [

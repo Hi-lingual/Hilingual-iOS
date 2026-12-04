@@ -8,7 +8,7 @@
 import Foundation
 import UIKit
 import Combine
-import GoogleMobileAds
+import HilingualAds
 import HilingualCore
 
 public final class RecommendedExpressionViewController: BaseUIViewController<RecommendedExpressionViewModel>, ScrollControllable {
@@ -24,7 +24,7 @@ public final class RecommendedExpressionViewController: BaseUIViewController<Rec
     // MARK: - Ad
 
     public var showsAdBanner: Bool = false
-    private var bannerView: BannerView?
+    private var bannerView: AdBannerView?
 
     private lazy var adPlaceholderImageView: UIImageView = {
         let imageView = UIImageView(image: UIImage(resource: .imgLoadingFeedIos))
@@ -66,21 +66,25 @@ public final class RecommendedExpressionViewController: BaseUIViewController<Rec
     }
 
     private func loadAd() {
-        guard let bannerView else { return }
-
-        bannerView.adSize = inlineAdaptiveBanner(width: view.frame.width, maxHeight: 300)
-
-        let request = Request()
-        bannerView.load(request)
+        bannerView?.load(from: self, width: view.frame.width)
     }
-    
+
     private func setupAdBanner() {
-        let banner = BannerView()
-        banner.adUnitID = Bundle.main.infoDictionary?["AD_FEEDBACK_UNIT_ID"] as? String ?? ""
-        banner.rootViewController = self
-        banner.delegate = self
+        let banner = AdBannerView(placement: .recommendedBanner, size: .inlineAdaptive(maxHeight: 300))
+        banner.onLoad = { [weak self, weak banner] height in
+            guard let self, let banner else { return }
+            self.recommendedExpressionView.setAdBannerView(banner)
+            banner.snp.makeConstraints {
+                $0.height.equalTo(height)
+            }
+            self.adPlaceholderImageView.alpha = 0
+            self.adPlaceholderImageView.isHidden = true
+        }
+        banner.onFail = { [weak self] in
+            self?.recommendedExpressionView.removeAdBannerView()
+        }
         self.bannerView = banner
-        
+
         adPlaceholderImageView.alpha = 1
         adPlaceholderImageView.isHidden = false
         recommendedExpressionView.setAdBannerView(adPlaceholderImageView)
@@ -218,22 +222,5 @@ public final class RecommendedExpressionViewController: BaseUIViewController<Rec
     func setDate(_ date: String) {
         pendingDate = date
         recommendedExpressionView.setDate(date)
-    }
-}
-
-// MARK: - BannerViewDelegate
-
-extension RecommendedExpressionViewController: BannerViewDelegate {
-    public func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-        recommendedExpressionView.setAdBannerView(bannerView)
-        bannerView.snp.makeConstraints {
-            $0.height.equalTo(bannerView.adSize.size.height)
-        }
-        self.adPlaceholderImageView.alpha = 0
-        self.adPlaceholderImageView.isHidden = true
-    }
-
-    public func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-        recommendedExpressionView.removeAdBannerView()
     }
 }

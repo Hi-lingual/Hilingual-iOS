@@ -37,6 +37,15 @@ public final class DebugViewController: UIViewController {
             }
         ),
         Item(
+            title: "광고 테스트",
+            subtitle: "전면 광고 위치별 불러오기·표시와 실패 사유 확인",
+            handler: { vc in
+                let host = UIHostingController(rootView: DebugAdTestView())
+                host.title = "광고 테스트"
+                vc.navigationController?.pushViewController(host, animated: true)
+            }
+        ),
+        Item(
             title: "💥 강제 크래시 (Crashlytics 테스트)",
             subtitle: "탭 시 즉시 크래시 → 디버거 없이 재실행하면 Crashlytics로 전송",
             handler: { _ in

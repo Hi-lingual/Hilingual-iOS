@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 import HilingualCore
+import HilingualAds
 
 import PhotosUI
 import HilingualDomain
@@ -45,6 +46,7 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
     // MARK: - LifeCycle
     public override func viewDidLoad() {
         super.viewDidLoad()
+        FullScreenAdPresenter.shared.preload(.feedbackInterstitial)
         visionKitManager.delegate = self
         diaryWritingView.delegate = self
         writingStartTime = Date()
@@ -225,7 +227,7 @@ public final class DiaryWritingViewController: BaseUIViewController<DiaryWriting
             imageFile: imageData,
             isRecoveryWriting: isRecoveryWriting
         )
-        loadingVC.preloadAd()
+        FullScreenAdPresenter.shared.preload(.feedbackInterstitial)
         navigationController?.pushViewController(loadingVC, animated: true)
     }
 

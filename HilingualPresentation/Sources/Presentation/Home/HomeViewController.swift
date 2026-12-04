@@ -8,7 +8,7 @@
 import UIKit
 import Combine
 import HilingualCore
-@preconcurrency import GoogleMobileAds
+import HilingualAds
 
 public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
@@ -38,13 +38,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private let dismissedRecoveryModalMonthStorageKey = "home.dismissedRecoveryModalMonth"
     private let didShowNotificationPermissionModalStorageKey = "home.didShowNotificationPermissionModal"
     private let localPushPermissionService = LocalPushPermissionService()
-    private var rewardedInterstitial: RewardedInterstitialAd?
-    private var didEarnRecoveryReward = false
     private var recoveryTransitionOverlay: UIView?
-    private var diaryInterstitial: InterstitialAd?
-    private var diaryInterstitialLoadedAt: Date?
-    private var isLoadingDiaryInterstitial = false
-    private var pendingDiaryAd: (ad: InterstitialAd, diaryId: Int?)?
+    private var isRecoveryAdShowing = false
+    private var afterRecoveryAd: (() -> Void)?
     
     // MARK: - Life Cycle
     
@@ -175,18 +171,21 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 let isRecoveryWriting = self.pendingDraftIsRecovery
                 
                 if hasDraft {
-                    self.hideRecoveryTransitionOverlay()
-                    self.showDraftDialog(
-                        selectedDate: date,
-                        topicData: topic,
-                        isRecoveryWriting: isRecoveryWriting
-                    )
+                    self.runAfterRecoveryAd { [weak self] in
+                        self?.hideRecoveryTransitionOverlay()
+                        self?.showDraftDialog(
+                            selectedDate: date,
+                            topicData: topic,
+                            isRecoveryWriting: isRecoveryWriting
+                        )
+                    }
                 } else {
                     self.goToDiaryWritingView(
                         topicData: topic,
                         selectedDate: date,
                         shouldLoadDraft: false,
-                        isRecoveryWriting: isRecoveryWriting
+                        isRecoveryWriting: isRecoveryWriting,
+                        animated: !self.isRecoveryAdShowing
                     )
                 }
             }
@@ -281,6 +280,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             
             self.pendingRecoveryDate = selectedDate
             self.isRecoveryWritingFlowActive = true
+            self.showRecoveryTransitionOverlay()
             self.loadInterstitialAdAndPresent()
         }
     }
@@ -353,7 +353,6 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private func finishRecoveryWritingFlowIfNeeded() {
         guard isRecoveryWritingFlowActive else { return }
         guard pendingRecoveryDate == nil,
-              rewardedInterstitial == nil,
               recoveryTransitionOverlay == nil else { return }
         
         isRecoveryWritingFlowActive = false
@@ -993,7 +992,8 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         topicData: (String, String)? = nil,
         selectedDate: Date? = nil,
         shouldLoadDraft: Bool = false,
-        isRecoveryWriting: Bool = false
+        isRecoveryWriting: Bool = false,
+        animated: Bool = true
     ) {
         if isRecoveryWriting {
             isRecoveryWritingFlowActive = true
@@ -1007,16 +1007,18 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         )
         
         diaryWritingVC.hidesBottomBarWhenPushed = true
-        navigationController?.pushViewController(diaryWritingVC, animated: true)
+        navigationController?.pushViewController(diaryWritingVC, animated: animated)
 
         guard recoveryTransitionOverlay != nil else { return }
         guard let transitionCoordinator = navigationController?.transitionCoordinator else {
             hideRecoveryTransitionOverlay()
             return
         }
-        transitionCoordinator.animate(alongsideTransition: nil) { [weak self] _ in
+        transitionCoordinator.animate(alongsideTransition: { [weak self] _ in
+            self?.recoveryTransitionOverlay?.alpha = 0
+        }, completion: { [weak self] _ in
             self?.hideRecoveryTransitionOverlay()
-        }
+        })
     }
     
     private func goToDiaryDetailView(diaryId: Int, animated: Bool = true) {
@@ -1055,8 +1057,8 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         viewModel?.fetchTopic(for: date)
             .receive(on: RunLoop.main)
             .sink(receiveCompletion: { [weak self] completion in
-                if case .failure = completion {
-                    self?.hideRecoveryTransitionOverlay()
+                if case .failure(let error) = completion {
+                    self?.failRecovery(with: error)
                 }
             }, receiveValue: { [weak self] topic in
                 guard let self else { return }
@@ -1089,14 +1091,15 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         guard recoveryTransitionOverlay == nil else { return }
 
         let overlay = UIView()
-        overlay.backgroundColor = .white
+        overlay.backgroundColor = .black.withAlphaComponent(0.32)
 
         let indicator = UIActivityIndicatorView(style: .medium)
-        indicator.color = .gray500
+        indicator.color = .white
         indicator.startAnimating()
 
+        let container: UIView = customTabBarController?.view ?? view
         overlay.addSubview(indicator)
-        view.addSubview(overlay)
+        container.addSubview(overlay)
 
         overlay.snp.makeConstraints {
             $0.edges.equalToSuperview()
@@ -1106,7 +1109,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         }
 
         recoveryTransitionOverlay = overlay
-        view.layoutIfNeeded()
+        container.layoutIfNeeded()
     }
 
     private func hideRecoveryTransitionOverlay() {
@@ -1116,14 +1119,10 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
 
     private func resetRecoveryAdState() {
         pendingRecoveryDate = nil
-        rewardedInterstitial = nil
-        didEarnRecoveryReward = false
         isRecoveryWritingFlowActive = false
+        isRecoveryAdShowing = false
+        afterRecoveryAd = nil
         hideRecoveryTransitionOverlay()
-    }
-
-    private func canPresentRecoveryAd() -> Bool {
-        view.window != nil && presentedViewController == nil && UIApplication.shared.topViewController() == self
     }
 
     @MainActor
@@ -1133,44 +1132,66 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     }
     
     private func loadInterstitialAdAndPresent() {
-        let adUnitID = Bundle.main.infoDictionary?["AD_RECOVERY_UNIT_ID"] as? String ?? ""
-
-        RewardedInterstitialAd.load(with: adUnitID, request: Request()) { [weak self] ad, error in
-            nonisolated(unsafe) let loadedAd = ad
-            let errorDescription = error.map { String(describing: $0) }
-
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-
-                if let errorDescription {
-                    print("🚨 보상형 전면 광고 로드 실패: \(errorDescription)")
-                    self.resetRecoveryAdState()
-                    self.showRecoveryAdFailureDialog()
-                    return
-                }
-
-                guard let loadedAd else {
-                    self.resetRecoveryAdState()
-                    self.showRecoveryAdFailureDialog()
-                    return
-                }
-
-                guard self.canPresentRecoveryAd() else {
-                    self.resetRecoveryAdState()
-                    self.showRecoveryAdFailureDialog()
-                    return
-                }
-
-                self.didEarnRecoveryReward = false
-                self.rewardedInterstitial = loadedAd
-                self.rewardedInterstitial?.fullScreenContentDelegate = self
-                self.rewardedInterstitial?.present(from: self) { [weak self] in
-                    print("✅ 전면 광고 시청 완료")
-                    self?.didEarnRecoveryReward = true
-                    AmplitudeManager.shared.send(.viewAdAction(result: .completed, page: .home))
-                    self?.showRecoveryTransitionOverlay()
-                }
+        isRecoveryAdShowing = true
+        FullScreenAdPresenter.shared.present(
+            .recoveryReward,
+            from: self,
+            onRewardEarned: { [weak self] in
+                guard let self, let recoveryDate = self.pendingRecoveryDate else { return }
+                self.pendingRecoveryDate = nil
+                AmplitudeManager.shared.send(.viewAdAction(result: .completed, page: .home))
+                self.requestRecovery(for: recoveryDate)
+            },
+            completion: { [weak self] result in
+                self?.handleRecoveryAdResult(result)
             }
+        )
+    }
+
+    private func handleRecoveryAdResult(_ result: FullScreenAdPresenter.Result) {
+        switch result {
+        case .failed:
+            resetRecoveryAdState()
+            showRecoveryAdFailureDialog()
+        case .finished(rewardEarned: false):
+            AmplitudeManager.shared.send(.viewAdAction(result: .dismissed, page: .home))
+            resetRecoveryAdState()
+        case .finished(rewardEarned: true):
+            isRecoveryAdShowing = false
+            afterRecoveryAd?()
+            afterRecoveryAd = nil
+        }
+    }
+
+    private func requestRecovery(for recoveryDate: Date) {
+        viewModel?.postHomeAdWatch(for: recoveryDate)
+            .receive(on: RunLoop.main)
+            .sink(receiveCompletion: { [weak self] completion in
+                if case .failure = completion {
+                    self?.runAfterRecoveryAd { [weak self] in
+                        self?.resetRecoveryAdState()
+                        self?.showToast(message: "기록 살리기에 실패했어요.\n잠시 후 다시 시도해주세요.")
+                    }
+                }
+            }, receiveValue: { [weak self] in
+                self?.saveRecoveredDate(recoveryDate)
+                self?.fetchRecoveredTopicAndWrite(for: recoveryDate)
+            })
+            .store(in: &viewModel!.cancellables)
+    }
+
+    private func failRecovery(with error: Error) {
+        runAfterRecoveryAd { [weak self] in
+            self?.resetRecoveryAdState()
+            self?.errorPresenter.show(error, form: .modal, page: .home)
+        }
+    }
+
+    private func runAfterRecoveryAd(_ action: @escaping () -> Void) {
+        if isRecoveryAdShowing {
+            afterRecoveryAd = action
+        } else {
+            action()
         }
     }
 
@@ -1186,6 +1207,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         )
         recoveryTickets = userInfo.recoveryTickets
         homeView.selectedInfo.canShowRecoveryView = userInfo.recoveryTickets > 0
+        if userInfo.recoveryTickets > 0 {
+            FullScreenAdPresenter.shared.preload(.recoveryReward)
+        }
         homeView.profileView.updateView(
             nickname: userInfo.nickname,
             profileImageURL: userInfo.profileImageURL,
@@ -1241,111 +1265,30 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
     // MARK: - Diary Interstitial
 
-    private var hasValidDiaryInterstitial: Bool {
-        guard diaryInterstitial != nil,
-              let loadedAt = diaryInterstitialLoadedAt else { return false }
-        return Date().timeIntervalSince(loadedAt) < 3600
-    }
-
     private func preloadDiaryInterstitialIfNeeded() {
-        guard !isLoadingDiaryInterstitial, !hasValidDiaryInterstitial else { return }
-        isLoadingDiaryInterstitial = true
-
-        let unitID = Bundle.main.infoDictionary?["AD_INTERSTITIAL_UNIT_ID"] as? String ?? ""
-
-        InterstitialAd.load(with: unitID, request: Request()) { [weak self] ad, _ in
-            nonisolated(unsafe) let loadedAd = ad
-
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.isLoadingDiaryInterstitial = false
-                guard let loadedAd else { return }
-                self.diaryInterstitial = loadedAd
-                self.diaryInterstitialLoadedAt = Date()
-            }
-        }
+        FullScreenAdPresenter.shared.preload(.diaryInterstitial)
     }
 
     private func openDiaryDetail(diaryId: Int, isAdWatched: Bool) {
         guard !isAdWatched,
-              hasValidDiaryInterstitial,
-              let ad = diaryInterstitial else {
+              FullScreenAdPresenter.shared.status(of: .diaryInterstitial) == .ready else {
             goToDiaryDetailView(diaryId: diaryId)
             return
         }
 
-        diaryInterstitial = nil
-        diaryInterstitialLoadedAt = nil
-        pendingDiaryAd = (ad, diaryId)
-        ad.fullScreenContentDelegate = self
-        ad.present(from: self)
-    }
-}
-
-// MARK: - FullScreenContentDelegate
-
-extension HomeViewController: FullScreenContentDelegate {
-    public func adWillDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
-        guard let pending = pendingDiaryAd, ad === pending.ad,
-              let diaryId = pending.diaryId else { return }
-
-        pendingDiaryAd = (pending.ad, nil)
-        AmplitudeManager.shared.send(.viewAdAction(result: .completed, page: .home))
-        viewModel?.patchDiaryAdWatch(diaryId: diaryId)
-        goToDiaryDetailView(diaryId: diaryId, animated: false)
-    }
-    
-    public func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
-        if let pending = pendingDiaryAd, ad === pending.ad {
-            pendingDiaryAd = nil
-            return
-        }
-
-        guard let recoveryDate = pendingRecoveryDate else {
-            resetRecoveryAdState()
-            return
-        }
-
-        pendingRecoveryDate = nil
-        rewardedInterstitial = nil
-
-        guard didEarnRecoveryReward else {
-            AmplitudeManager.shared.send(.viewAdAction(result: .dismissed, page: .home))
-            resetRecoveryAdState()
-            return
-        }
-        didEarnRecoveryReward = false
-
-        viewModel?.postHomeAdWatch(for: recoveryDate)
-            .receive(on: RunLoop.main)
-            .sink(receiveCompletion: { completion in
-                if case let .failure(error) = completion {
-                    print("🚨 전면 광고 호출 실패: \(error)")
-                    self.hideRecoveryTransitionOverlay()
-                }
-            }, receiveValue: { [weak self] in
-                self?.saveRecoveredDate(recoveryDate)
-                self?.fetchRecoveredTopicAndWrite(for: recoveryDate)
-            })
-            .store(in: &viewModel!.cancellables)
-    }
-
-    public func ad(
-        _ ad: FullScreenPresentingAd,
-        didFailToPresentFullScreenContentWithError error: Error
-    ) {
-        if let pending = pendingDiaryAd, ad === pending.ad {
-            pendingDiaryAd = nil
-            print("🚨 일기 전면 광고 표시 실패: \(error)")
-            AmplitudeManager.shared.send(.viewAdAction(result: .failed, page: .home))
-            if let diaryId = pending.diaryId {
-                goToDiaryDetailView(diaryId: diaryId)
+        FullScreenAdPresenter.shared.present(
+            .diaryInterstitial,
+            from: self,
+            onWillDismiss: { [weak self] in
+                AmplitudeManager.shared.send(.viewAdAction(result: .completed, page: .home))
+                self?.viewModel?.patchDiaryAdWatch(diaryId: diaryId)
+                self?.goToDiaryDetailView(diaryId: diaryId, animated: false)
+            },
+            completion: { [weak self] result in
+                guard case .failed = result else { return }
+                AmplitudeManager.shared.send(.viewAdAction(result: .failed, page: .home))
+                self?.goToDiaryDetailView(diaryId: diaryId)
             }
-            return
-        }
-        
-        print("🚨 전면 광고 표시 실패: \(error)")
-        resetRecoveryAdState()
-        showRecoveryAdFailureDialog()
+        )
     }
 }

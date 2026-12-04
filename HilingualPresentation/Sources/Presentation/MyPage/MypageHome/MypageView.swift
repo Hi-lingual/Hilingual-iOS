@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 import Kingfisher
-import GoogleMobileAds
+import HilingualAds
 
 final class MypageView: BaseUIView {
 
@@ -152,7 +152,7 @@ final class MypageView: BaseUIView {
         return imageView
     }()
     
-    let bannerView = BannerView()
+    let bannerView = AdBannerView(placement: .myPageBanner, size: .fixed(height: 70))
     
     // MARK: - Custom Method
 
