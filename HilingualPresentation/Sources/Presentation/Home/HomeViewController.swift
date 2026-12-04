@@ -251,6 +251,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 self.showDialog(for: .unpublish, diaryId: diaryId)
 
             case .delete:
+                AmplitudeManager.shared.send(.clickHomeDeleteModal)
                 self.dismissMenu()
                 self.showDialog(for: .delete, diaryId: diaryId)
             }
@@ -899,6 +900,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 leftAction: { [weak self] in
                     guard let self else { return }
                     
+                    AmplitudeManager.shared.send(.clickHomeDeleteBtn)
                     self.viewModel?.deleteDiary(diaryId: diaryId)
                         .receive(on: RunLoop.main)
                         .sink(receiveCompletion: { [weak self] completion in
