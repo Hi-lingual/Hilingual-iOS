@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import HilingualDesignSystem
 import WidgetKit
 
 // MARK: - View

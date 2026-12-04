@@ -191,7 +191,7 @@ final class FeedView: BaseUIView {
     }
     
     func setSelectedIndex(_ index: Int) {
-        segmentedControl?.setSelectedIndexWithAPI = index
+        segmentedControl?.selectedIndex = index
         onSegmentChanged?(index)
     }
     
@@ -200,7 +200,7 @@ final class FeedView: BaseUIView {
         
         let original = control.onIndexChanged
         control.onIndexChanged = nil
-        control.setSelectedIndexWithAPI = index
+        control.selectedIndex = index
         control.onIndexChanged = original
     }
 

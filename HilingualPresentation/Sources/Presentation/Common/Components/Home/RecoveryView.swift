@@ -32,12 +32,7 @@ final class RecoveryView: UIView {
         return label
     }()
         
-    private let recoveryButton = CTAButton(
-        style: .IconTextButton(
-            iconName: "ic_return_16_ios",
-            text: "기록 살리기"
-        )
-    )
+    private let recoveryButton = CTAButton(title: "기록 살리기", image: UIImage(named: "ic_return_16_ios", in: .module, compatibleWith: nil))
 
     // MARK: - Initialization
 

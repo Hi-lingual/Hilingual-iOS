@@ -35,7 +35,7 @@ final class OnBoardingView: BaseUIView {
 
     let startButton: CTAButton = {
         //TODO: - 서버 연결이후 변경하기
-        CTAButton(style: .TextButton("가입하기"), autoBackground: true)
+        CTAButton(title: "가입하기", dimsWhenDisabled: true)
     }()
 
     let nickNameLabel: UILabel = {
@@ -104,11 +104,11 @@ final class OnBoardingView: BaseUIView {
         modal.configure(
             title: "이미지 선택하기",
             items: [
-                ("기본 이미지로 변경하기", UIImage(resource: .icImage24Ios), { [weak self] in
+                Modal.Item(title: "기본 이미지로 변경하기", image: UIImage(resource: .icImage24Ios), handler: { [weak self] in
                     self?.onSelectDefaultImage?()
                     self?.modal.dismissModal()
                 }),
-                ("갤러리에서 선택하기", UIImage(resource: .icGallary24Ios), { [weak self] in
+                Modal.Item(title: "갤러리에서 선택하기", image: DSImage.icGallary24Ios, handler: { [weak self] in
                     self?.onSelectFromGallery?()
                     self?.modal.dismissModal()
                 })

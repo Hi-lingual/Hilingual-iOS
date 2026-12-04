@@ -62,7 +62,7 @@ final class LoadingView: BaseUIView {
     private let errorImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
-        imageView.image = UIImage(resource: .imgErrorIos)
+        imageView.image = DSImage.imgErrorIos
         imageView.isHidden = true
         return imageView
     }()
@@ -93,7 +93,7 @@ final class LoadingView: BaseUIView {
     }()
 
     let feedbackButton: CTAButton = {
-        let button = CTAButton(style: .TextButton(""), autoBackground: true)
+        let button = CTAButton(title: "", dimsWhenDisabled: true)
         button.isHidden = true
         button.isEnabled = true
         return button

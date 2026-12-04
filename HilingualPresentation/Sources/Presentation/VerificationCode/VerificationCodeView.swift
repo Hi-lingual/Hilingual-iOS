@@ -78,7 +78,7 @@ final class VerificationCodeView: BaseUIView {
     }()
 
     let submitButton: CTAButton = {
-        CTAButton(style: .TextButton("인증하기"), autoBackground: true)
+        CTAButton(title: "인증하기", dimsWhenDisabled: true)
     }()
 
     // MARK: - Methods

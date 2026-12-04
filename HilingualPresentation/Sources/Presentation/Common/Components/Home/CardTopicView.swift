@@ -87,7 +87,7 @@ final class CardTopicView: UIView {
         return stack
     }()
         
-    private let diaryAddButton = CTAButton(style: .IconTextButton(iconName: "ic_plus_16_ios", text: "일기 작성하기"))
+    private let diaryAddButton = CTAButton(title: "일기 작성하기", image: UIImage(named: "ic_plus_16_ios", in: .module, compatibleWith: nil))
 
     // MARK: - Initialization
 

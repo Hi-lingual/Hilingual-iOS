@@ -77,7 +77,7 @@ final class FollowListView: BaseUIView {
             message = "아직 팔로잉한 유저가 없어요."
         }
         
-        emptyView.configure(message: message)
+        emptyView.configure(message: message, image: UIImage(named: "img_diary_empty_ios", in: .module, compatibleWith: nil))
         
         emptyView.isHidden = !users.isEmpty
         tableView.isHidden = users.isEmpty

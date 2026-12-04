@@ -19,7 +19,8 @@ let package = Package(
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.2"),
         .package(name: "HilingualDomain", path: "../HilingualDomain"),
         .package(name: "HilingualCore", path: "../HilingualCore"),
-        .package(name: "HilingualAds", path: "../HilingualAds")
+        .package(name: "HilingualAds", path: "../HilingualAds"),
+        .package(name: "HilingualDesignSystem", path: "../HilingualDesignSystem")
     ],
     targets: [
         .target(
@@ -28,6 +29,7 @@ let package = Package(
                 "HilingualCore",
                 "HilingualDomain",
                 "HilingualAds",
+                "HilingualDesignSystem",
                 .product(name: "SnapKit", package: "SnapKit"),
                 .product(name: "Kingfisher", package: "Kingfisher"),
                 .product(name: "Lottie", package: "lottie-spm"),
@@ -37,7 +39,6 @@ let package = Package(
             ],
             path: "Sources/Presentation",
             resources: [
-                .process("Common/Resources/Font"),
                 .process("Common/Resources/Lottie")
             ]
         )

@@ -26,7 +26,7 @@ final class NicknameEditView: BaseUIView {
     }()
 
     let changeButton: CTAButton = {
-        CTAButton(style: .TextButton("변경하기"), autoBackground: true)
+        CTAButton(title: "변경하기", dimsWhenDisabled: true)
     }()
 
     private lazy var nicknameStackView: UIStackView = {

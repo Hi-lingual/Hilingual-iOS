@@ -26,7 +26,7 @@ final class AgreementModalView: UIView {
     private let descriptionLabel = UILabel()
     private let allAgreeContainer = UIView()
     private let stackView = UIStackView()
-    private let startButton = CTAButton(style: .TextButton("시작하기"), autoBackground: false)
+    private let startButton = CTAButton(title: "시작하기")
 
     // MARK: - Rows
 

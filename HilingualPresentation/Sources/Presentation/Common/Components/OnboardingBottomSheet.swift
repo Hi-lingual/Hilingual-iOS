@@ -74,10 +74,7 @@ final class OnboardingBottomSheet: UIView {
 
     private let onboardingIndicatorView = OnBoardingIndicatorView()
 
-    private let startButton = CTAButton(
-        style: .TextButton("다음"),
-        autoBackground: false
-    )
+    private let startButton = CTAButton(title: "다음")
 
     // MARK: - Init
 

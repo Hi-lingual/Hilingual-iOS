@@ -120,7 +120,7 @@ private extension FeedListView {
                 ? "아직 팔로잉한 유저가 없어요.\n마음에 드는 사람을 찾아 팔로우해 보세요!"
                 : "피드에 아직 공유된 일기가 없어요.")
 
-        noFeedView.configure(message: message)
+        noFeedView.configure(message: message, image: UIImage(named: "img_diary_empty_ios", in: .module, compatibleWith: nil))
         noFeedView.isHidden = false
         bringSubviewToFront(noFeedView)
     }

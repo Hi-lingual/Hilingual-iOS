@@ -98,7 +98,7 @@ final class BlockModal: UIView {
         return label
     }()
 
-    private let applyButton = CTAButton(style: .TextButton("차단하기"), autoBackground: false)
+    private let applyButton = CTAButton(title: "차단하기")
 
     // MARK: - Init
     override init(frame: CGRect) {

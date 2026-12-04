@@ -205,7 +205,7 @@ public final class RecommendedExpressionViewController: BaseUIViewController<Rec
     private func showErrorDialog(message: String) {
         dialog.configure(
             style: .error,
-            image: UIImage(resource: .imgErrorIos),
+            image: DSImage.imgErrorIos,
             title: "앗! 일시적인 오류가 발생했어요.",
             rightButtonTitle: "확인",
             rightAction: { [weak self] in
@@ -215,7 +215,7 @@ public final class RecommendedExpressionViewController: BaseUIViewController<Rec
         dialog.showAnimation()
     }
 
-    func scrollToTop() {
+    public func scrollToTop() {
         recommendedExpressionView.scrollToTop()
     }
 

@@ -6,10 +6,16 @@
 //
 
 import WidgetKit
+import UIKit
+import HilingualDesignSystem
 import SwiftUI
 
 @main
 struct HilingualWidgetBundle: WidgetBundle {
+    init() {
+        UIFont.registerPretendardFonts()
+    }
+
     var body: some Widget {
         StreakWidget()
         RecommendedTopicWidget()

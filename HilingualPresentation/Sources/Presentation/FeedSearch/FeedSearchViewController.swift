@@ -12,7 +12,11 @@ public final class FeedSearchViewController: BaseUIViewController<FeedSearchView
     
     // MARK: - Properties
     
-    private let searchBar = SearchBar()
+    private let searchBar: SearchBar = {
+        let searchBar = SearchBar()
+        searchBar.placeholder = "닉네임을 입력해주세요."
+        return searchBar
+    }()
     private var userList: [FeedSearchUserModel] = []
     private let searchTrigger = PassthroughSubject<String, Never>()
     
