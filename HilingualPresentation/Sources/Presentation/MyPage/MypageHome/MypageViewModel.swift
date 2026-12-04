@@ -87,11 +87,6 @@ public final class MypageViewModel: BaseViewModel {
                 },
                 receiveValue: { [weak self] profile in
                     self?.userProfileSubject.send(profile)
-                    if let userId = profile.userId {
-                        Task { @MainActor in
-                            AmplitudeManager.shared.updateUserId(userId)
-                        }
-                    }
                 }
             )
             .store(in: &cancellables)

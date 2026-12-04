@@ -17,8 +17,7 @@ public final class DefaultTokenStore: TokenStoreUseCase {
     }
 
     public func clear() {
-        UserDefaultHandler.accessToken = ""
-        UserDefaultHandler.refreshToken = ""
+        UserDefaultHandler.clearSession()
     }
 
     public func loadAccessToken() -> String {
@@ -29,5 +28,13 @@ public final class DefaultTokenStore: TokenStoreUseCase {
     public func loadRefreshToken() -> String {
         print("리프레시 토큰 로드\(UserDefaultHandler.refreshToken)")
         return UserDefaultHandler.refreshToken
+    }
+
+    public func saveUserId(_ userId: Int64) {
+        UserDefaultHandler.userId = userId
+    }
+
+    public func loadUserId() -> Int64? {
+        UserDefaultHandler.userId
     }
 }
