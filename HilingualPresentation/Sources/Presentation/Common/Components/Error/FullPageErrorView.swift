@@ -20,6 +20,7 @@ final class FullPageErrorView: UIView {
         let buttonTitle: String
         let placement: ButtonPlacement
         let fullWidthButton: Bool
+        let showsSupportLink: Bool
     }
 
     enum ButtonPlacement {
@@ -31,6 +32,7 @@ final class FullPageErrorView: UIView {
 
     private var onButtonTap: (() -> Void)?
     private var onBackTap: (() -> Void)?
+    private var onSupportLinkTap: (() -> Void)?
 
     // MARK: - UI Components
 
@@ -79,6 +81,21 @@ final class FullPageErrorView: UIView {
         return button
     }()
 
+    private let supportLinkButton: UIButton = {
+        let button = UIButton(type: .system)
+        let title = NSAttributedString(
+            string: "고객센터 문의",
+            attributes: [
+                .font: UIFont.pretendard(.head_r_18),
+                .foregroundColor: UIColor.gray500,
+                .underlineStyle: NSUnderlineStyle.single.rawValue
+            ]
+        )
+        button.setAttributedTitle(title, for: .normal)
+        button.isHidden = true
+        return button
+    }()
+
     private let centerStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
@@ -104,7 +121,7 @@ final class FullPageErrorView: UIView {
 
     private func setUI() {
         addSubviews(centerStackView, backButton)
-        centerStackView.addArrangedSubviews(imageView, titleLabel, subtitleLabel)
+        centerStackView.addArrangedSubviews(imageView, titleLabel, subtitleLabel, supportLinkButton)
         centerStackView.setCustomSpacing(20, after: imageView)
 
         imageView.snp.makeConstraints {
@@ -128,6 +145,10 @@ final class FullPageErrorView: UIView {
             UIAction { [weak self] _ in self?.onBackTap?() },
             for: .touchUpInside
         )
+        supportLinkButton.addAction(
+            UIAction { [weak self] _ in self?.onSupportLinkTap?() },
+            for: .touchUpInside
+        )
     }
 
     func configureBackButton(onTap: (() -> Void)?) {
@@ -137,8 +158,14 @@ final class FullPageErrorView: UIView {
 
     // MARK: - Configure
 
-    func configure(with content: Content, hasTabBar: Bool = false, onButtonTap: @escaping () -> Void) {
+    func configure(
+        with content: Content,
+        hasTabBar: Bool = false,
+        onButtonTap: @escaping () -> Void,
+        onSupportLinkTap: (() -> Void)? = nil
+    ) {
         self.onButtonTap = onButtonTap
+        self.onSupportLinkTap = onSupportLinkTap
 
         imageView.image = content.image
         imageView.isHidden = (content.image == nil)
@@ -146,6 +173,11 @@ final class FullPageErrorView: UIView {
         subtitleLabel.text = content.subtitle
         subtitleLabel.isHidden = (content.subtitle == nil)
         actionButton.setTitle(content.buttonTitle, for: .normal)
+        supportLinkButton.isHidden = !content.showsSupportLink
+
+        if content.showsSupportLink {
+            centerStackView.setCustomSpacing(16, after: subtitleLabel)
+        }
 
         layoutButton(placement: content.placement, fullWidth: content.fullWidthButton, hasTabBar: hasTabBar)
     }

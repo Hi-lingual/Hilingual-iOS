@@ -45,7 +45,8 @@ enum ErrorContentPolicy {
                     subtitle: "이전 화면으로 돌아가 다시 확인 해주세요.",
                     buttonTitle: "이전 페이지로 돌아가기",
                     placement: .belowText,
-                    fullWidthButton: false
+                    fullWidthButton: false,
+                    showsSupportLink: false
                 ),
                 role: .goBack
             )
@@ -58,7 +59,8 @@ enum ErrorContentPolicy {
                     subtitle: "연결 상태를 확인한 뒤 다시 시도해주세요.",
                     buttonTitle: "다시 시도",
                     placement: .belowText,
-                    fullWidthButton: false
+                    fullWidthButton: false,
+                    showsSupportLink: false
                 ),
                 role: .retry
             )
@@ -71,7 +73,8 @@ enum ErrorContentPolicy {
                     subtitle: nil,
                     buttonTitle: "다시 시도",
                     placement: .belowText,
-                    fullWidthButton: false
+                    fullWidthButton: false,
+                    showsSupportLink: false
                 ),
                 role: .retry
             )
@@ -91,7 +94,8 @@ enum ErrorContentPolicy {
                     subtitle: "문장 길이를 줄여서 다시 시도해 주세요.",
                     buttonTitle: "일기 수정하러 가기",
                     placement: .bottom,
-                    fullWidthButton: true
+                    fullWidthButton: true,
+                    showsSupportLink: true
                 ),
                 role: .goBack
             )
@@ -104,7 +108,8 @@ enum ErrorContentPolicy {
                     subtitle: "붙여넣은 내용이 있다면\n직접 입력한 후 다시 시도해 주세요.",
                     buttonTitle: "일기 수정하러 가기",
                     placement: .bottom,
-                    fullWidthButton: true
+                    fullWidthButton: true,
+                    showsSupportLink: true
                 ),
                 role: .goBack
             )
@@ -117,7 +122,8 @@ enum ErrorContentPolicy {
                     subtitle: "오류가 반복될 경우 고객센터로 문의해 주세요.",
                     buttonTitle: "피드백 다시 요청하기",
                     placement: .bottom,
-                    fullWidthButton: true
+                    fullWidthButton: true,
+                    showsSupportLink: true
                 ),
                 role: .retry
             )

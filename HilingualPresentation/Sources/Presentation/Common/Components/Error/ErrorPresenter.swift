@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SafariServices
 import SnapKit
 import HilingualCore
 
@@ -74,15 +75,22 @@ final class ErrorPresenter {
         let hasTabBar = host.customTabBarController != nil && navStackCount <= 1
 
         let errorView = FullPageErrorView(frame: container.bounds)
-        errorView.configure(with: spec.content, hasTabBar: hasTabBar) { [weak self] in
-            self?.track(Self.mainCTAAction(for: error), page: page)
-            switch spec.role {
-            case .retry:
-                retry?()
-            case .goBack:
-                self?.goBack()
+        errorView.configure(
+            with: spec.content,
+            hasTabBar: hasTabBar,
+            onButtonTap: { [weak self] in
+                self?.track(Self.mainCTAAction(for: error), page: page)
+                switch spec.role {
+                case .retry:
+                    retry?()
+                case .goBack:
+                    self?.goBack()
+                }
+            },
+            onSupportLinkTap: { [weak self] in
+                self?.openSupport()
             }
-        }
+        )
 
         errorView.configureBackButton(onTap: navStackCount > 1 ? { [weak self] in
             self?.track(Self.backCTAAction(for: error), page: page)
@@ -141,6 +149,15 @@ final class ErrorPresenter {
         let toast = ToastMessage()
         host.view.addSubview(toast)
         toast.configure(type: .basic, message: ErrorContentPolicy.toastMessage(for: error))
+    }
+
+    // MARK: - Support
+
+    private func openSupport() {
+        guard let host,
+              let url = URL(string: "https://pf.kakao.com/_kNTvn/chat") else { return }
+        let safariVC = SFSafariViewController(url: url)
+        host.present(safariVC, animated: true)
     }
 
     // MARK: - Navigation
