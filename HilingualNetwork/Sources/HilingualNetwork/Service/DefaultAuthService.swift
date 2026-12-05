@@ -28,7 +28,6 @@ public final class DefaultAuthService: BaseService<AuthAPI>, AuthService {
             deviceUuid: deviceInfo.deviceUUID,
             deviceName: deviceInfo.deviceName,
             deviceType: deviceInfo.deviceType,
-            osType: deviceInfo.osType,
             osVersion: deviceInfo.osVersion,
             appVersion: deviceInfo.appVersion
         )

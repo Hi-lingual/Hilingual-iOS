@@ -20,7 +20,6 @@ public struct AuthLoginRequestDTO: Encodable {
     public let deviceUuid: String
     public let deviceName: String
     public let deviceType: String
-    public let osType: String
     public let osVersion: String
     public let appVersion: String
 
@@ -30,7 +29,6 @@ public struct AuthLoginRequestDTO: Encodable {
         deviceUuid: String,
         deviceName: String,
         deviceType: String,
-        osType: String,
         osVersion: String,
         appVersion: String
     ) {
@@ -39,7 +37,6 @@ public struct AuthLoginRequestDTO: Encodable {
         self.deviceUuid = deviceUuid
         self.deviceName = deviceName
         self.deviceType = deviceType
-        self.osType = osType
         self.osVersion = osVersion
         self.appVersion = appVersion
     }
