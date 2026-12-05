@@ -10,7 +10,7 @@ import HilingualCore
 
 enum ErrorDisplayForm {
     case fullPage
-    case fullPageFeedback
+    case fullPageFeedback(type: FeedbackErrorType)
     case modal
     case toast
 }
@@ -18,6 +18,12 @@ enum ErrorDisplayForm {
 enum ErrorButtonRole {
     case retry
     case goBack
+}
+
+enum FeedbackErrorType {
+    case sentenceTooLong
+    case specialChar
+    case retry
 }
 
 struct FullPageErrorSpec {
@@ -72,18 +78,50 @@ enum ErrorContentPolicy {
         }
     }
 
-    static func feedbackFullPage() -> FullPageErrorSpec {
-        FullPageErrorSpec(
-            content: .init(
-                image: UIImage(resource: .imgErrorDiaryIos),
-                title: "피드백을 받는 중에\n일시적인 오류가 발생했어요!",
-                subtitle: "잠시 후 다시 시도해주세요.",
-                buttonTitle: "피드백 다시 요청하기",
-                placement: .bottom,
-                fullWidthButton: true
-            ),
-            role: .retry
-        )
+    static func feedbackFullPage(type: FeedbackErrorType) -> FullPageErrorSpec {
+        let title = "피드백을 받는 중에\n일시적인 오류가 발생했어요!"
+        let image = UIImage(resource: .imgErrorDiaryIos)
+
+        switch type {
+        case .sentenceTooLong:
+            return FullPageErrorSpec(
+                content: .init(
+                    image: image,
+                    title: title,
+                    subtitle: "문장 길이를 줄여서 다시 시도해 주세요.",
+                    buttonTitle: "일기 수정하러 가기",
+                    placement: .bottom,
+                    fullWidthButton: true
+                ),
+                role: .goBack
+            )
+
+        case .specialChar:
+            return FullPageErrorSpec(
+                content: .init(
+                    image: image,
+                    title: title,
+                    subtitle: "붙여넣은 내용이 있다면\n직접 입력한 후 다시 시도해 주세요.",
+                    buttonTitle: "일기 수정하러 가기",
+                    placement: .bottom,
+                    fullWidthButton: true
+                ),
+                role: .goBack
+            )
+
+        case .retry:
+            return FullPageErrorSpec(
+                content: .init(
+                    image: image,
+                    title: title,
+                    subtitle: "오류가 반복될 경우 고객센터로 문의해 주세요.",
+                    buttonTitle: "피드백 다시 요청하기",
+                    placement: .bottom,
+                    fullWidthButton: true
+                ),
+                role: .retry
+            )
+        }
     }
 
     // MARK: - Modal / Toast

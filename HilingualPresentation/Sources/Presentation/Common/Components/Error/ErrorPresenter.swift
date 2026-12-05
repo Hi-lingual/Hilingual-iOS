@@ -31,13 +31,18 @@ final class ErrorPresenter {
 
         guard error != .unauthorized else { return }
 
-        let resolvedForm: ErrorDisplayForm = (error == .network && form == .modal) ? .toast : form
+        let resolvedForm: ErrorDisplayForm
+        if error == .network, case .modal = form {
+            resolvedForm = .toast
+        } else {
+            resolvedForm = form
+        }
 
         switch resolvedForm {
         case .fullPage:
             presentFullPage(spec: ErrorContentPolicy.fullPage(for: error), error: error, page: page, retry: retry)
-        case .fullPageFeedback:
-            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(), error: error, page: page, retry: retry)
+        case .fullPageFeedback(let type):
+            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(type: type), error: error, page: page, retry: retry)
         case .modal:
             presentModal(error: error, page: page, retry: retry)
         case .toast:
