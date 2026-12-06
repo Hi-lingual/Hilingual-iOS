@@ -336,15 +336,15 @@ final class SelectedInfo: UIView {
                 notWrittenLabel.text = "게시된 일기"
                 notWrittenLabel.textColor = .hilingualBlue
                 menu.configure(items: [
-                    ("비공개하기", UIImage(named: "ic_hide_24_ios", in: .module, compatibleWith: nil), .gray700),
-                    ("삭제하기", UIImage(named: "ic_delete_24_ios", in: .module, compatibleWith: nil), .alertRed)
+                    ("비공개하기", UIImage(resource: .icHide24Ios), .gray700),
+                    ("삭제하기", UIImage(resource: .icDelete24Ios), .alertRed)
                 ])
             } else {
                 notWrittenLabel.text = "비공개 일기"
                 notWrittenLabel.textColor = .gray400
                 menu.configure(items: [
-                    ("피드에 게시하기", UIImage(named: "ic_upload_24_ios", in: .module, compatibleWith: nil), .gray700),
-                    ("삭제하기", UIImage(named: "ic_delete_24_ios", in: .module, compatibleWith: nil), .alertRed)
+                    ("피드에 게시하기", UIImage(resource: .icUpload24Ios), .gray700),
+                    ("삭제하기", UIImage(resource: .icDelete24Ios), .alertRed)
                 ])
             }
         } else {
