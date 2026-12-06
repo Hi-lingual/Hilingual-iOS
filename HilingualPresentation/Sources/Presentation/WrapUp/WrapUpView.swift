@@ -119,12 +119,13 @@ final class WrapUpView: BaseUIView {
         clipsToBounds = true
         sceneView.clipsToBounds = true
         addSubviews(sceneView, logoImageView, closeButton, startButton)
-        sceneView.addSubviews(worldView, snowView, subtitleLabel, titleStackView, tooltip)
+        sceneView.addSubviews(worldView, subtitleLabel, titleStackView, tooltip)
 
         worldView.backgroundColor = .nightSky0
         skyLayer.frame = CGRect(x: 0, y: 0, width: 375, height: 2012)
         worldView.layer.addSublayer(skyLayer)
-        worldView.addSubview(starsView)
+        worldView.addSubviews(starsView, snowView)
+
         setWorld()
         setTitle()
 
@@ -179,7 +180,7 @@ final class WrapUpView: BaseUIView {
         worldView.bounds = CGRect(x: 0, y: 0, width: 375, height: 2012)
         worldView.center = CGPoint(x: 187.5, y: 1006)
         starsView.frame = CGRect(x: 0, y: 0, width: 375, height: 1250)
-        snowView.frame = CGRect(x: 0, y: 0, width: 375, height: 812)
+        snowView.frame = CGRect(x: 0, y: 0, width: 375, height: 2012)
     }
 
     private func setTitle() {
@@ -515,7 +516,7 @@ private final class WrapUpWindowView: UIControl {
 
 }
 
-private final class WrapUpParticleView: UIView {
+final class WrapUpParticleView: UIView {
 
     enum Style {
         case stars

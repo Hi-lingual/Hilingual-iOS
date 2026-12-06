@@ -287,17 +287,16 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     }
     
     // MARK: - Private Methods
-    
+
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
-        let wrapUpVC = UIViewController()
-        let wrapUpView = WrapUpView()
-        wrapUpVC.view = wrapUpView
-        wrapUpVC.hidesBottomBarWhenPushed = true
+        let viewModel = WrapUpViewModel(
+            diaryCount: 42,
+            nickname: UserDefaults.standard.string(forKey: "currentUser.nickname") ?? "Happy"
+        )
 
-        wrapUpView.onClose = { [weak wrapUpVC] in
-            wrapUpVC?.navigationController?.popViewController(animated: true)
-        }
+        let wrapUpVC = WrapUpViewController(viewModel: viewModel)
+        wrapUpVC.hidesBottomBarWhenPushed = true
 
         navigationController?.pushViewController(wrapUpVC, animated: true)
     }
