@@ -12,19 +12,19 @@ extension NetworkError {
 
     func toHilingualError() -> HilingualError {
         switch self {
-        case .notFound:
+        case .http(404, _):
             return .dataNotFound
 
-        case .unauthorized, .refreshFailed:
+        case .http(401, _):
             return .unauthorized
 
-        case .networkFail:
-            return .network
-
-        case .serverError:
+        case .transport(let error) where [.timedOut, .unknown].contains(error.code):
             return .server
 
-        case .timeout, .decoding, .unknown, .forbidden:
+        case .transport:
+            return .network
+
+        case .http, .decoding, .missingData:
             return .server
         }
     }

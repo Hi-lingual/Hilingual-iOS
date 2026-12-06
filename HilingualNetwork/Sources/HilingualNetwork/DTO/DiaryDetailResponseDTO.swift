@@ -9,7 +9,7 @@ import Foundation
 
 public struct DiaryDetailResponseDTO: Decodable {
     public let code: Int
-    public let data: CorrectionData?
+    public let data: CorrectionData
     public let message: String
     
     public struct CorrectionData: Decodable {

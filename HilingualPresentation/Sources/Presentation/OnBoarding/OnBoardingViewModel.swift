@@ -31,6 +31,7 @@ public final class OnBoardingViewModel: BaseViewModel {
     private let useCase: OnBoardingUseCase
     private let deviceUseCase: DeviceUseCase
     private let uploadImageUseCase: UploadImageUseCase
+    private let tokenStoreUseCase: TokenStoreUseCase
     private let navigateToHomeSubject = PassthroughSubject<Void, Never>()
     private let signUpErrorSubject = PassthroughSubject<Error, Never>()
     private var latestValidNickname: String = ""
@@ -39,10 +40,16 @@ public final class OnBoardingViewModel: BaseViewModel {
 
     // MARK: - Init
 
-    public init(useCase: OnBoardingUseCase, deviceUseCase: DeviceUseCase, uploadImageUseCase: UploadImageUseCase) {
+    public init(
+        useCase: OnBoardingUseCase,
+        deviceUseCase: DeviceUseCase,
+        uploadImageUseCase: UploadImageUseCase,
+        tokenStoreUseCase: TokenStoreUseCase
+    ) {
         self.useCase = useCase
         self.deviceUseCase = deviceUseCase
         self.uploadImageUseCase = uploadImageUseCase
+        self.tokenStoreUseCase = tokenStoreUseCase
     }
 
     // MARK: - Transform
@@ -189,9 +196,8 @@ public final class OnBoardingViewModel: BaseViewModel {
 
     private func handleSignUpSuccess(userId: Int64) {
         UserDefaults.standard.set(true, forKey: "isProfileCompleted")
-        Task { @MainActor in
-            AmplitudeManager.shared.updateUserId(userId)
-        }
+        tokenStoreUseCase.saveUserId(userId)
+        UserIdentity.set(userId)
         navigateToHomeSubject.send()
     }
 

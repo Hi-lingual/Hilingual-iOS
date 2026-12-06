@@ -8,6 +8,7 @@
 
 #if DEBUG
 import UIKit
+import SwiftUI
 import SnapKit
 
 public final class DebugViewController: UIViewController {
@@ -24,6 +25,15 @@ public final class DebugViewController: UIViewController {
             subtitle: "화면별 서버/네트워크/데이터없음 에러 강제",
             handler: { vc in
                 vc.navigationController?.pushViewController(DebugForceErrorViewController(), animated: true)
+            }
+        ),
+        Item(
+            title: "오류 기록",
+            subtitle: "이번 실행에서 Crashlytics로 보낼 이슈·로그 목록",
+            handler: { vc in
+                let host = UIHostingController(rootView: DebugErrorLogView())
+                host.title = "오류 기록"
+                vc.navigationController?.pushViewController(host, animated: true)
             }
         ),
         Item(
