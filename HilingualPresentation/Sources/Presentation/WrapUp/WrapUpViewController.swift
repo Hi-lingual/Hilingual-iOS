@@ -9,18 +9,28 @@ import UIKit
 import Combine
 import SnapKit
 
-final class WrapUpViewController: UIViewController {
+final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate {
 
     // MARK: - Properties
 
     private let viewModel: WrapUpViewModel
     private var cancellables = Set<AnyCancellable>()
+    
+    private enum Page {
+        case intro
+        case two
+        case three
+    }
+
+    private var currentPage: Page = .intro
+
+    private var levelCardView: WrapUpPageTwoView?
+    private var pageThreeView: WrapUpPageThreeView?
 
     // MARK: - UI Components
 
     private let introView = WrapUpView()
     private let chapterProgressView = WrapUpChapterProgressView(currentChapter: 1)
-    private var levelCardView: WrapUpPageTwoView?
     private let snowView = WrapUpSnowView()
     
     private let logoImageView: UIImageView = {
@@ -132,7 +142,98 @@ final class WrapUpViewController: UIViewController {
         }
     }
 
-    private func setDelegate() {}
+    private func setDelegate() {
+        let leftSwipe = UISwipeGestureRecognizer(
+            target: self,
+            action: #selector(handleSwipe(_:))
+        )
+        leftSwipe.direction = .left
+
+        let rightSwipe = UISwipeGestureRecognizer(
+            target: self,
+            action: #selector(handleSwipe(_:))
+        )
+        rightSwipe.direction = .right
+
+        let tap = UITapGestureRecognizer(
+            target: self,
+            action: #selector(handleScreenTap(_:))
+        )
+        tap.delegate = self
+        tap.cancelsTouchesInView = false
+
+        view.addGestureRecognizer(leftSwipe)
+        view.addGestureRecognizer(rightSwipe)
+        view.addGestureRecognizer(tap)
+    }
+
+    // MARK: - Page Navigation
+
+    @objc private func handleSwipe(_ gesture: UISwipeGestureRecognizer) {
+        switch gesture.direction {
+        case .left:
+            moveToNextPage()
+
+        case .right:
+            moveToPreviousPage()
+
+        default:
+            break
+        }
+    }
+
+    @objc private func handleScreenTap(_ gesture: UITapGestureRecognizer) {
+        let location = gesture.location(in: view)
+
+        if location.x >= view.bounds.midX {
+            moveToNextPage()
+        } else {
+            moveToPreviousPage()
+        }
+    }
+    
+    private func moveToNextPage() {
+        switch currentPage {
+        case .intro:
+            return
+
+        case .two:
+            showPage(.three)
+
+        case .three:
+            // TODO: 다음 페이지 추가 시 이 부분만 연결
+            return
+        }
+    }
+
+    private func moveToPreviousPage() {
+        switch currentPage {
+        case .intro:
+            break
+
+        case .two:
+            break
+
+        case .three:
+            showPage(.two)
+        }
+    }
+
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldReceive touch: UITouch
+    ) -> Bool {
+        var touchedView = touch.view
+
+        while let currentView = touchedView {
+            if currentView is UIControl {
+                return false
+            }
+            touchedView = currentView.superview
+        }
+
+        return true
+    }
 
     private func bind(viewModel: WrapUpViewModel) {
         viewModel.$currentChapter
@@ -142,7 +243,7 @@ final class WrapUpViewController: UIViewController {
                 case .intro:
                     break
                 case .level:
-                    self?.showLevelChapter()
+                    self?.showPage(.two)
                 }
             }
             .store(in: &cancellables)
@@ -150,78 +251,171 @@ final class WrapUpViewController: UIViewController {
 
     // MARK: - Chapter
 
-    private func showLevelChapter() {
-        introView.removeFromSuperview()
+   
+    private func showPage(_ page: Page) {
+        currentPage = page
 
-        view.addSubviews(
-            chapterProgressView,
-            logoImageView,
-            closeButton,
-            bottomButtonStackView
-        )
+        switch page {
+        case .intro:
+            introView.isHidden = false
 
-        chapterProgressView.snp.makeConstraints {
-            $0.top.equalTo(view.safeAreaLayoutGuide).offset(12)
-            $0.leading.trailing.equalToSuperview().inset(16)
-            $0.height.equalTo(4)
+            levelCardView?.isHidden = true
+            pageThreeView?.isHidden = true
+
+            chapterProgressView.isHidden = true
+            logoImageView.isHidden = true
+            closeButton.isHidden = true
+            bottomButtonStackView.isHidden = true
+            snowView.isHidden = true
+
+        case .two, .three:
+            introView.isHidden = true
+
+            switch page {
+            case .two:
+                chapterProgressView.updateChapter(1)
+
+            case .three:
+                chapterProgressView.updateChapter(2)
+
+            case .intro:
+                break
+            }
+
+            if chapterProgressView.superview == nil {
+                view.addSubviews(
+                    chapterProgressView,
+                    logoImageView,
+                    closeButton,
+                    bottomButtonStackView
+                )
+
+                chapterProgressView.snp.makeConstraints {
+                    $0.top.equalTo(view.safeAreaLayoutGuide).offset(12)
+                    $0.leading.trailing.equalToSuperview().inset(16)
+                    $0.height.equalTo(4)
+                }
+
+                logoImageView.snp.makeConstraints {
+                    $0.top.equalTo(chapterProgressView.snp.bottom).offset(20)
+                    $0.leading.equalToSuperview().inset(16)
+                    $0.size.equalTo(CGSize(width: 100, height: 25))
+                }
+
+                closeButton.snp.makeConstraints {
+                    $0.centerY.equalTo(logoImageView)
+                    $0.trailing.equalToSuperview().inset(16)
+                    $0.size.equalTo(44)
+                }
+
+                bottomButtonStackView.snp.makeConstraints {
+                    $0.leading.trailing.equalToSuperview().inset(16)
+                    $0.bottom.equalToSuperview().inset(50)
+                    $0.height.equalTo(58)
+                }
+
+                saveButton.snp.makeConstraints {
+                    $0.width.equalTo(56)
+                }
+            }
+
+            chapterProgressView.isHidden = false
+            logoImageView.isHidden = false
+            closeButton.isHidden = false
+            bottomButtonStackView.isHidden = false
+
+            if snowView.superview == nil {
+                view.addSubview(snowView)
+
+                snowView.snp.makeConstraints {
+                    $0.edges.equalToSuperview()
+                }
+            }
+
+            snowView.isHidden = false
+
+            switch page {
+            case .two:
+                pageThreeView?.isHidden = true
+
+                let isFirstDisplay = levelCardView == nil
+
+                if levelCardView == nil {
+                    let cardView = WrapUpPageTwoView(
+                        content: viewModel.levelContent,
+                        cardTopInset: 0
+                    )
+
+                    levelCardView = cardView
+                    view.addSubview(cardView)
+
+                    cardView.snp.makeConstraints {
+                        $0.top.equalTo(logoImageView.snp.bottom).offset(20)
+                        $0.bottom.equalTo(bottomButtonStackView.snp.top).offset(-20)
+                        $0.leading.trailing.equalToSuperview()
+                    }
+
+                    if isFirstDisplay {
+                        cardView.play()
+                    }
+                }
+
+                levelCardView?.isHidden = false
+
+            case .three:
+                levelCardView?.isHidden = true
+
+                if pageThreeView == nil {
+                    let cardView = WrapUpPageThreeView(
+                        content: viewModel.pageThreeContent
+                    )
+
+                    pageThreeView = cardView
+                    view.addSubview(cardView)
+
+                    cardView.snp.makeConstraints {
+                        $0.top.equalTo(logoImageView.snp.bottom).offset(20)
+                        $0.bottom.equalTo(bottomButtonStackView.snp.top).offset(-20)
+                        $0.leading.trailing.equalToSuperview()
+                    }
+                }
+
+                pageThreeView?.isHidden = false
+
+            case .intro:
+                break
+            }
+
+            view.bringSubviewToFront(chapterProgressView)
+            view.bringSubviewToFront(logoImageView)
+            view.bringSubviewToFront(closeButton)
+            view.bringSubviewToFront(bottomButtonStackView)
         }
-
-        logoImageView.snp.makeConstraints {
-            $0.top.equalTo(chapterProgressView.snp.bottom).offset(20)
-            $0.leading.equalToSuperview().inset(16)
-            $0.size.equalTo(CGSize(width: 100, height: 25))
-        }
-
-        closeButton.snp.makeConstraints {
-            $0.centerY.equalTo(logoImageView)
-            $0.trailing.equalToSuperview().inset(16)
-            $0.size.equalTo(44)
-        }
-
-        let cardView = WrapUpPageTwoView(
-            content: viewModel.levelContent,
-            cardTopInset: 142
-        )
-
-        levelCardView = cardView
-        view.addSubviews(snowView, cardView)
-
-        snowView.snp.makeConstraints {
-            $0.edges.equalToSuperview()
-        }
-
-        cardView.snp.makeConstraints {
-            $0.edges.equalToSuperview()
-        }
-
-        bottomButtonStackView.snp.makeConstraints {
-            $0.leading.trailing.equalToSuperview().inset(16)
-            $0.bottom.equalToSuperview().inset(50)
-            $0.height.equalTo(58)
-        }
-
-        saveButton.snp.makeConstraints {
-            $0.width.equalTo(56)
-        }
-
-        view.bringSubviewToFront(chapterProgressView)
-        view.bringSubviewToFront(logoImageView)
-        view.bringSubviewToFront(closeButton)
-        view.bringSubviewToFront(bottomButtonStackView)
-
-        cardView.play()
     }
-
+    
     // MARK: - Actions
 
     @objc private func closeDidTap() {
         navigationController?.popViewController(animated: true)
     }
+    
+    @MainActor
+    private func makeCurrentShareImage() -> UIImage {
+        switch currentPage {
+        case .intro, .two:
+            return WrapUpPageTwoView.makeShareImage(
+                content: viewModel.levelContent
+            )
+
+        case .three:
+            return WrapUpPageThreeView.makeShareImage(
+                content: viewModel.pageThreeContent
+            )
+        }
+    }
 
     @objc private func saveDidTap() {
-        let image = WrapUpPageTwoView.makeShareImage(
-            content: viewModel.levelContent
-        )
+        let image = makeCurrentShareImage()
 
         Task { @MainActor in
             do {
@@ -234,9 +428,7 @@ final class WrapUpViewController: UIViewController {
     }
 
     @objc private func shareDidTap() {
-        let image = WrapUpPageTwoView.makeShareImage(
-            content: viewModel.levelContent
-        )
+        let image = makeCurrentShareImage()
 
         WrapUpImageExporter.share(
             image,

@@ -559,7 +559,7 @@ enum WrapUpLevel {
         case .builtDifferent:
             .gradient(start: .nightCardGradientStart, end: .nightCardGradientEnd)
         default:
-            .solid(UIColor(wrapUpHex: 0x487AFF))
+                .solid(UIColor.hilingualBlue)
         }
     }
 }
@@ -580,7 +580,7 @@ extension WrapUpPageTwoView {
         format.scale = scale
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
-            context.setFillColor(UIColor(wrapUpHex: 0x0A1236).cgColor)
+            context.setFillColor(UIColor.nightBase.cgColor)
             context.fill(CGRect(origin: .zero, size: size))
             drawStars(in: context, size: size)
             card.drawHierarchy(in: card.bounds, afterScreenUpdates: true)
