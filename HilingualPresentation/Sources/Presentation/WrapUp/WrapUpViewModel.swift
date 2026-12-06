@@ -38,10 +38,10 @@ final class WrapUpViewModel {
         currentChapter = .level
     }
 
-    var levelContent: WrapUpLevelCardView.Content {
+    var levelContent: WrapUpPageTwoView.Content {
         let level = WrapUpLevel(diaryCount: diaryCount)
 
-        return WrapUpLevelCardView.Content(
+        return WrapUpPageTwoView.Content(
             level: level,
             nickname: nickname
         )

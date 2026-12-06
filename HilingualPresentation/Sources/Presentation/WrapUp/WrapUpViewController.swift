@@ -20,7 +20,7 @@ final class WrapUpViewController: UIViewController {
 
     private let introView = WrapUpView()
     private let chapterProgressView = WrapUpChapterProgressView(currentChapter: 1)
-    private var levelCardView: WrapUpLevelCardView?
+    private var levelCardView: WrapUpPageTwoView?
     private let snowView = WrapUpSnowView()
     
     private let logoImageView: UIImageView = {
@@ -178,7 +178,7 @@ final class WrapUpViewController: UIViewController {
             $0.size.equalTo(44)
         }
 
-        let cardView = WrapUpLevelCardView(
+        let cardView = WrapUpPageTwoView(
             content: viewModel.levelContent,
             cardTopInset: 142
         )
@@ -219,7 +219,7 @@ final class WrapUpViewController: UIViewController {
     }
 
     @objc private func saveDidTap() {
-        let image = WrapUpLevelCardView.makeShareImage(
+        let image = WrapUpPageTwoView.makeShareImage(
             content: viewModel.levelContent
         )
 
@@ -234,7 +234,7 @@ final class WrapUpViewController: UIViewController {
     }
 
     @objc private func shareDidTap() {
-        let image = WrapUpLevelCardView.makeShareImage(
+        let image = WrapUpPageTwoView.makeShareImage(
             content: viewModel.levelContent
         )
 

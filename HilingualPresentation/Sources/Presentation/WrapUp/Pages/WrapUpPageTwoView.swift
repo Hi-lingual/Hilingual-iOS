@@ -9,7 +9,7 @@ import Photos
 import UIKit
 import SnapKit
 
-final class WrapUpLevelCardView: BaseUIView {
+final class WrapUpPageTwoView: BaseUIView {
 
     // MARK: - Type
     
@@ -554,7 +554,7 @@ enum WrapUpLevel {
         }
     }
 
-    var background: WrapUpLevelCardView.Content.Background {
+    var background: WrapUpPageTwoView.Content.Background {
         switch self {
         case .builtDifferent:
             .gradient(start: .nightCardGradientStart, end: .nightCardGradientEnd)
@@ -564,14 +564,14 @@ enum WrapUpLevel {
     }
 }
 
-extension WrapUpLevelCardView {
+extension WrapUpPageTwoView {
 
     static let shareCanvasSize = CGSize(width: 375, height: 667)
 
     @MainActor
     static func makeShareImage(content: Content, scale: CGFloat = 3) -> UIImage {
         let size = shareCanvasSize
-        let card = WrapUpLevelCardView(content: content, cardTopInset: (size.height - 526) / 2)
+        let card = WrapUpPageTwoView(content: content, cardTopInset: (size.height - 526) / 2)
         card.frame = CGRect(origin: .zero, size: size)
         card.showFinalState(floating: false)
         card.layoutIfNeeded()
