@@ -54,7 +54,7 @@ final class FullPageErrorView: UIView {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = .pretendard(.head_sb_18)
+        label.font = .pretendard(.head_sb_20)
         label.textColor = .gray850
         label.textAlignment = .center
         label.numberOfLines = 0
@@ -63,8 +63,8 @@ final class FullPageErrorView: UIView {
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.font = .pretendard(.body_r_14)
-        label.textColor = .gray500
+        label.font = .pretendard(.head_r_18)
+        label.textColor = .gray400
         label.textAlignment = .center
         label.numberOfLines = 0
         return label
@@ -122,7 +122,8 @@ final class FullPageErrorView: UIView {
     private func setUI() {
         addSubviews(centerStackView, backButton)
         centerStackView.addArrangedSubviews(imageView, titleLabel, subtitleLabel, supportLinkButton)
-        centerStackView.setCustomSpacing(20, after: imageView)
+        centerStackView.setCustomSpacing(16, after: imageView)
+        centerStackView.setCustomSpacing(12, after: titleLabel)
 
         imageView.snp.makeConstraints {
             $0.width.equalTo(200)
