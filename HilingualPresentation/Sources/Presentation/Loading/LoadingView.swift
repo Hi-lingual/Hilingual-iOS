@@ -14,7 +14,6 @@ final class LoadingView: BaseUIView {
     enum State {
         case loading
         case success
-        case error
     }
 
     // MARK: - Properties
@@ -57,14 +56,6 @@ final class LoadingView: BaseUIView {
         view.loopMode = .loop
         view.contentMode = .scaleAspectFit
         return view
-    }()
-
-    private let errorImageView: UIImageView = {
-        let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
-        imageView.image = UIImage(resource: .imgErrorIos)
-        imageView.isHidden = true
-        return imageView
     }()
 
     private let errorIcon: UIImageView = {
@@ -119,7 +110,7 @@ final class LoadingView: BaseUIView {
     override func setUI() {
         addSubviews(titleLabel, subtitleLabel,
                     animationView, errorIcon, footerLabel,
-                    closeIcon, feedbackButton, errorImageView)
+                    closeIcon, feedbackButton)
     }
 
     override func setLayout() {
@@ -172,7 +163,7 @@ final class LoadingView: BaseUIView {
             $0.isHidden = false
         }
 
-        [closeIcon, feedbackButton, errorImageView].forEach {
+        [closeIcon, feedbackButton].forEach {
             $0.isHidden = true
         }
 
@@ -205,45 +196,12 @@ final class LoadingView: BaseUIView {
             closeIcon.isHidden = false
             feedbackButton.setTitle("피드백 보러가기", for: .normal)
             feedbackButton.isHidden = false
-
-        case .error:
-            stopRotation()
-            titleLabel.text = "피드백을 받는 중에\n일시적인 오류가 발생했어요!"
-            subtitleLabel.text = "잠시 후 다시 시도해주세요."
-            subtitleLabel.isHidden = false
-            animationView.isHidden = true
-
-            errorImageView.image = UIImage(resource: .imgErrorDiaryIos)
-            errorImageView.isHidden = false
-            errorIcon.isHidden = true
-            footerLabel.isHidden = true
-            closeIcon.isHidden = false
-            closeIcon.setImage(
-                UIImage(named: "ic_arrow_left_b_24_ios", in: .module, compatibleWith: nil),
-                for: .normal
-            )
-            feedbackButton.setTitle("피드백 다시 요청하기", for: .normal)
-            feedbackButton.isHidden = false
-
-            errorImageView.snp.remakeConstraints {
-                $0.top.equalToSuperview().offset(220)
-                $0.centerX.equalToSuperview()
-                $0.width.equalTo(200)
-                $0.height.equalTo(175)
-            }
-            titleLabel.snp.remakeConstraints {
-                $0.top.equalTo(errorImageView.snp.bottom).offset(20)
-                $0.centerX.equalToSuperview()
-                $0.horizontalEdges.equalToSuperview().inset(24)
-            }
         }
 
         addSubview(animationView)
 
-        let topAnchor = (state == .error) ? titleLabel.snp.bottom : subtitleLabel.snp.bottom
-
         animationView.snp.remakeConstraints {
-            $0.top.equalTo(topAnchor).offset(20)
+            $0.top.equalTo(subtitleLabel.snp.bottom).offset(20)
             $0.centerX.equalToSuperview()
             $0.width.equalTo(200)
             $0.height.equalTo(180)

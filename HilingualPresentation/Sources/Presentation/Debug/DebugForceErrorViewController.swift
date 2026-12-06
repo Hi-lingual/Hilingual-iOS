@@ -13,7 +13,7 @@ import HilingualCore
 public final class DebugForceErrorViewController: UIViewController {
 
     private let errorOptions: [(title: String, error: HilingualError?)] = [
-        ("끔", nil), ("서버", .server), ("데이터없음", .dataNotFound), ("네트워크", .network)
+        ("끔", nil), ("서버", .server()), ("데이터없음", .dataNotFound), ("네트워크", .network)
     ]
     private let failCountOptions = [1, 5, 99]
 

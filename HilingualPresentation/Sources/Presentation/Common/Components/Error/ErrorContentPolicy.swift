@@ -10,7 +10,7 @@ import HilingualCore
 
 enum ErrorDisplayForm {
     case fullPage
-    case fullPageFeedback(type: FeedbackErrorType)
+    case fullPageFeedback
     case modal
     case toast
 }
@@ -20,7 +20,7 @@ enum ErrorButtonRole {
     case goBack
 }
 
-enum FeedbackErrorType {
+private enum FeedbackErrorType {
     case sentenceTooLong
     case specialChar
     case retry
@@ -81,11 +81,11 @@ enum ErrorContentPolicy {
         }
     }
 
-    static func feedbackFullPage(type: FeedbackErrorType) -> FullPageErrorSpec {
+    static func feedbackFullPage(for error: HilingualError) -> FullPageErrorSpec {
         let title = "피드백을 받는 중에\n일시적인 오류가 발생했어요!"
         let image = UIImage(resource: .imgErrorDiaryIos)
 
-        switch type {
+        switch feedbackErrorType(for: error) {
         case .sentenceTooLong:
             return FullPageErrorSpec(
                 content: .init(
@@ -127,6 +127,17 @@ enum ErrorContentPolicy {
                 ),
                 role: .retry
             )
+        }
+    }
+
+    private static func feedbackErrorType(for error: HilingualError) -> FeedbackErrorType {
+        guard case .server(let code) = error, let code else {
+            return .retry
+        }
+        switch code {
+        case 50012: return .sentenceTooLong
+        case 50013: return .specialChar
+        default: return .retry
         }
     }
 

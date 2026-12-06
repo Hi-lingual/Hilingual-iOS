@@ -80,16 +80,9 @@ public final class LoadingViewController: BaseUIViewController<LoadingViewModel>
             break
         case .success:
             goToNextView()
-        case .error:
-            AmplitudeManager.shared.send(.clickErrorCTA(page: .feedbackLoading, action: .serverErrorRetry))
-            retryButtonTapped()
         }
     }
-    
-    @objc private func retryButtonTapped() {
-        retryTappedSubject.send()
-    }
-    
+
     @objc private func closeButtonTapped() {
         closeTappedSubject.send()
     }
@@ -123,20 +116,31 @@ public final class LoadingViewController: BaseUIViewController<LoadingViewModel>
                 switch state {
                 case .loading: viewState = .loading
                 case .success: viewState = .success
-                case .error: viewState = .error
                 }
                 self.loadingView.configure(for: viewState)
+                if case .loading = state {
+                    self.errorPresenter.dismiss()
+                }
             }
             .store(in: &cancellables)
-        
+
         output.goToHome
             .receive(on: RunLoop.main)
             .sink { [weak self] in
+                self?.goToHomeView()
+            }
+            .store(in: &cancellables)
+
+        viewModel.feedbackErrorPublisher
+            .receive(on: RunLoop.main)
+            .sink { [weak self] error in
                 guard let self else { return }
-                if self.loadingView.currentState == .error {
-                    self.navigationController?.popViewController(animated: true)
-                } else {
-                    self.goToHomeView()
+                self.errorPresenter.show(
+                    error,
+                    form: .fullPageFeedback,
+                    page: .feedbackLoading
+                ) { [weak self] in
+                    self?.retryTappedSubject.send()
                 }
             }
             .store(in: &cancellables)

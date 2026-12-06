@@ -28,10 +28,14 @@ public final class LoadingViewModel: BaseViewModel {
     private let diaryIdSubject = CurrentValueSubject<Int?, Never>(nil)
     public let feedbackCompletedSubject = PassthroughSubject<Result<Void, Error>, Never>()
     private let totalDiariesSubject = CurrentValueSubject<Int, Never>(0)
-    
+    private let feedbackErrorSubject = PassthroughSubject<Error, Never>()
+
     public var statePublisher: AnyPublisher<State, Never> { stateSubject.eraseToAnyPublisher() }
     public var diaryIdPublisher: AnyPublisher<Int?, Never> { diaryIdSubject.eraseToAnyPublisher() }
     public var totalDiariesPublisher: AnyPublisher<Int, Never> { totalDiariesSubject.eraseToAnyPublisher() }
+    var feedbackErrorPublisher: AnyPublisher<Error, Never> {
+        feedbackErrorSubject.eraseToAnyPublisher()
+    }
     
     private var originalText: String?
     private var date: String?
@@ -63,7 +67,6 @@ public final class LoadingViewModel: BaseViewModel {
     public enum State {
         case loading
         case success
-        case error
     }
     
     // MARK: - Input / Output
@@ -169,9 +172,9 @@ public final class LoadingViewModel: BaseViewModel {
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] completion in
                     guard let self else { return }
-                    if case .failure = completion {
+                    if case .failure(let error) = completion {
                         Task { @MainActor in
-                            await self.handleFeedbackCompleted(success: false)
+                            await self.handleFeedbackCompleted(success: false, error: error)
                         }
                     }
                 } receiveValue: { [weak self] response in
@@ -183,21 +186,21 @@ public final class LoadingViewModel: BaseViewModel {
                     }
                 }
                 .store(in: &cancellables)
-            
+
         } else {
             let entity = DiaryWritingEntity(
                 originalText: originalText,
                 date: date,
                 fileKey: nil
             )
-            
+
             postDiary(entity, isRecoveryWriting: isRecoveryWriting)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] completion in
                     guard let self else { return }
-                    if case .failure = completion {
+                    if case .failure(let error) = completion {
                         Task { @MainActor in
-                            await self.handleFeedbackCompleted(success: false)
+                            await self.handleFeedbackCompleted(success: false, error: error)
                         }
                     }
                 } receiveValue: { [weak self] response in
@@ -230,7 +233,7 @@ public final class LoadingViewModel: BaseViewModel {
     }
 
     @MainActor
-    private func handleFeedbackCompleted(success: Bool) async {
+    private func handleFeedbackCompleted(success: Bool, error: Error? = nil) async {
         if success {
             clearRecoveryDateIfNeeded()
             skipTodayReminderIfWritingToday()
@@ -239,7 +242,8 @@ public final class LoadingViewModel: BaseViewModel {
             stateSubject.send(.success)
         } else {
             errorCount += 1
-            stateSubject.send(.error)
+            guard let error else { return }
+            feedbackErrorSubject.send(error)
         }
     }
 

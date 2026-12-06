@@ -21,11 +21,11 @@ extension NetworkError {
         case .networkFail:
             return .network
 
-        case .serverError:
-            return .server
+        case .serverError(let serverError):
+            return .server(code: serverError.code)
 
         case .timeout, .decoding, .unknown, .forbidden:
-            return .server
+            return .server()
         }
     }
 }

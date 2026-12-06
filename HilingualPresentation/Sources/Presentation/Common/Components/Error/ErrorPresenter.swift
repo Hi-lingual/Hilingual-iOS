@@ -42,8 +42,8 @@ final class ErrorPresenter {
         switch resolvedForm {
         case .fullPage:
             presentFullPage(spec: ErrorContentPolicy.fullPage(for: error), error: error, page: page, retry: retry)
-        case .fullPageFeedback(let type):
-            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(type: type), error: error, page: page, retry: retry)
+        case .fullPageFeedback:
+            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(for: error), error: error, page: page, retry: retry)
         case .modal:
             presentModal(error: error, page: page, retry: retry)
         case .toast:
