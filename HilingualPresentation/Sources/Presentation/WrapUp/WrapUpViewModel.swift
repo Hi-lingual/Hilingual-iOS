@@ -83,4 +83,8 @@ final class WrapUpViewModel {
             latestDiaryText: latestDiaryText
         )
     }
+    
+    var pageFiveContent: WrapUpPageFiveView.Content {
+        .mock
+    }
 }
