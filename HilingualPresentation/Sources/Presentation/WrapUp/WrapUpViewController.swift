@@ -20,12 +20,17 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         case intro
         case two
         case three
+        case four
     }
 
     private var currentPage: Page = .intro
 
     private var levelCardView: WrapUpPageTwoView?
     private var pageThreeView: WrapUpPageThreeView?
+    private let backgroundGradientLayer = CAGradientLayer()
+    private var pageFourView: WrapUpPageFourView?
+    private var diaryDetailView: WrapUpDiaryDetailView?
+    private var isDiaryDetailVisible = false
 
     // MARK: - UI Components
 
@@ -134,6 +139,11 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             saveButton,
             shareButton
         )
+        
+        backgroundGradientLayer.startPoint = CGPoint(x: 0.5, y: 0)
+        backgroundGradientLayer.endPoint = CGPoint(x: 0.5, y: 1)
+
+        view.layer.insertSublayer(backgroundGradientLayer, at: 0)
     }
 
     private func setLayout() {
@@ -166,6 +176,11 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         view.addGestureRecognizer(rightSwipe)
         view.addGestureRecognizer(tap)
     }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        backgroundGradientLayer.frame = view.bounds
+    }
 
     // MARK: - Page Navigation
 
@@ -193,6 +208,8 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
     
     private func moveToNextPage() {
+        guard !isDiaryDetailVisible else { return }
+
         switch currentPage {
         case .intro:
             return
@@ -201,12 +218,16 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             showPage(.three)
 
         case .three:
-            // TODO: 다음 페이지 추가 시 이 부분만 연결
+            showPage(.four)
+
+        case .four:
             return
         }
     }
 
     private func moveToPreviousPage() {
+        guard !isDiaryDetailVisible else { return }
+
         switch currentPage {
         case .intro:
             break
@@ -216,6 +237,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
         case .three:
             showPage(.two)
+
+        case .four:
+            showPage(.three)
         }
     }
 
@@ -250,10 +274,20 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
 
     // MARK: - Chapter
-
+    
+    private func configurePageFourBackground(
+        writingType: WrapUpPageFourView.Content.WritingType
+    ) {
+        backgroundGradientLayer.colors = writingType.gradientColors.map {
+            $0.cgColor
+        }
+    }
    
     private func showPage(_ page: Page) {
+        hideDiaryDetail(animated: false)
+
         currentPage = page
+        backgroundGradientLayer.isHidden = page != .four
 
         switch page {
         case .intro:
@@ -268,20 +302,23 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             bottomButtonStackView.isHidden = true
             snowView.isHidden = true
 
-        case .two, .three:
+        case .two, .three, .four:
             introView.isHidden = true
-
+            
             switch page {
             case .two:
                 chapterProgressView.updateChapter(1)
-
+                
             case .three:
                 chapterProgressView.updateChapter(2)
-
+                
+            case .four:
+                chapterProgressView.updateChapter(3)
+                
             case .intro:
                 break
             }
-
+            
             if chapterProgressView.superview == nil {
                 view.addSubviews(
                     chapterProgressView,
@@ -335,8 +372,12 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             snowView.isHidden = false
 
             switch page {
+            case .intro:
+                break
+                
             case .two:
                 pageThreeView?.isHidden = true
+                pageFourView?.isHidden = true
 
                 let isFirstDisplay = levelCardView == nil
 
@@ -364,6 +405,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
             case .three:
                 levelCardView?.isHidden = true
+                pageFourView?.isHidden = true
 
                 if pageThreeView == nil {
                     let cardView = WrapUpPageThreeView(
@@ -382,14 +424,99 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
                 pageThreeView?.isHidden = false
 
-            case .intro:
-                break
+            case .four:
+                levelCardView?.isHidden = true
+                pageThreeView?.isHidden = true
+
+                let content = viewModel.pageFourContent
+
+                configurePageFourBackground(
+                    writingType: content.writingType
+                )
+
+                if pageFourView == nil {
+                    let cardView = WrapUpPageFourView(content: content)
+                    cardView.onLatestDiaryTap = { [weak self] in
+                        self?.showDiaryDetail()
+                    }
+
+                    pageFourView = cardView
+                    view.addSubview(cardView)
+
+                    cardView.snp.makeConstraints {
+                        $0.top.equalTo(logoImageView.snp.bottom).offset(20)
+                        $0.bottom.equalTo(bottomButtonStackView.snp.top)
+                        $0.leading.trailing.equalToSuperview()
+                    }
+                }
+
+                pageFourView?.isHidden = false
+                pageFourView?.playIntroAnimation()
             }
 
             view.bringSubviewToFront(chapterProgressView)
             view.bringSubviewToFront(logoImageView)
             view.bringSubviewToFront(closeButton)
             view.bringSubviewToFront(bottomButtonStackView)
+        }
+    }
+
+    // MARK: - Diary Detail
+
+    private func showDiaryDetail() {
+        guard currentPage == .four, !isDiaryDetailVisible else { return }
+        isDiaryDetailVisible = true
+
+        let page = viewModel.pageFourContent
+        let detailView = WrapUpDiaryDetailView(
+            content: .mock(
+                date: page.latestDiaryDate,
+                time: page.latestDiaryTime
+            )
+        )
+        detailView.onClose = { [weak self] in
+            self?.hideDiaryDetail()
+        }
+
+        diaryDetailView = detailView
+        view.addSubview(detailView)
+
+        detailView.snp.makeConstraints {
+            $0.top.equalTo(logoImageView.snp.bottom).offset(20)
+            $0.leading.trailing.equalToSuperview().inset(16)
+            $0.height.equalTo(526)
+        }
+
+        detailView.alpha = 0
+        bottomButtonStackView.isHidden = true
+
+        UIView.animate(withDuration: 0.2) {
+            detailView.alpha = 1
+            self.pageFourView?.alpha = 0
+        }
+    }
+
+    private func hideDiaryDetail(animated: Bool = true) {
+        guard isDiaryDetailVisible else { return }
+        isDiaryDetailVisible = false
+
+        let detailView = diaryDetailView
+        diaryDetailView = nil
+        bottomButtonStackView.isHidden = false
+
+        let changes = {
+            detailView?.alpha = 0
+            self.pageFourView?.alpha = 1
+        }
+
+        guard animated else {
+            changes()
+            detailView?.removeFromSuperview()
+            return
+        }
+
+        UIView.animate(withDuration: 0.2, animations: changes) { _ in
+            detailView?.removeFromSuperview()
         }
     }
     
@@ -410,6 +537,11 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         case .three:
             return WrapUpPageThreeView.makeShareImage(
                 content: viewModel.pageThreeContent
+            )
+            
+        case .four:
+            return WrapUpPageFourView.makeShareImage(
+                content: viewModel.pageFourContent
             )
         }
     }

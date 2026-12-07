@@ -44,7 +44,7 @@ final class WrapUpPageThreeView: BaseUIView {
     }
 
     private var statCardViews: [UIView] = []
-    private var valueLabels: [UILabel] = []
+    private var rollingNumberViews: [RollingNumberView] = []
 
     // MARK: - UI Components
 
@@ -57,15 +57,19 @@ final class WrapUpPageThreeView: BaseUIView {
         return label
     }()
 
-    private let mainTitleLabel: UILabel = {
-        let label = UILabel()
-        label.font = .anton(.display_en_40)
-        label.textColor = .white
-        label.textAlignment = .center
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.7
-        return label
+    private let titleWordsStackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .horizontal
+        stackView.alignment = .fill
+        stackView.distribution = .fill
+        stackView.spacing = (" " as NSString)
+            .size(withAttributes: [.font: UIFont.anton(.display_en_40)])
+            .width
+        return stackView
     }()
+
+    private let firstWordLabel = WrapUpPageThreeView.makeTitleWordLabel()
+    private let secondWordLabel = WrapUpPageThreeView.makeTitleWordLabel()
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
@@ -129,14 +133,17 @@ final class WrapUpPageThreeView: BaseUIView {
         configureHeader()
         configureStatCards()
 
+        titleWordsStackView.addArrangedSubviews(
+            firstWordLabel,
+            secondWordLabel
+        )
+
         addSubviews(
             titleLabel,
-            mainTitleLabel,
+            titleWordsStackView,
             subtitleLabel,
             statStackView
         )
-
-        setInitialAnimationState()
     }
 
     override func setLayout() {
@@ -146,14 +153,16 @@ final class WrapUpPageThreeView: BaseUIView {
             $0.height.equalTo(16)
         }
 
-        mainTitleLabel.snp.makeConstraints {
+        titleWordsStackView.snp.makeConstraints {
             $0.top.equalTo(titleLabel.snp.bottom).offset(8)
             $0.centerX.equalToSuperview()
+            $0.leading.greaterThanOrEqualToSuperview().inset(16).priority(.high)
+            $0.trailing.lessThanOrEqualToSuperview().inset(16).priority(.high)
             $0.height.equalTo(42)
         }
 
         subtitleLabel.snp.makeConstraints {
-            $0.top.equalTo(mainTitleLabel.snp.bottom).offset(12)
+            $0.top.equalTo(titleWordsStackView.snp.bottom).offset(12)
             $0.centerX.equalToSuperview()
             $0.height.equalTo(23)
         }
@@ -167,12 +176,24 @@ final class WrapUpPageThreeView: BaseUIView {
 
     // MARK: - Configuration
 
+    private static func makeTitleWordLabel() -> UILabel {
+        let label = UILabel()
+        label.font = .anton(.display_en_40)
+        label.textColor = .white
+        label.textAlignment = .center
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return label
+    }
+
     private func configureHeader() {
         if isSmallSteps {
-            mainTitleLabel.text = "Small Steps Count"
+            firstWordLabel.text = "Small"
+            secondWordLabel.text = "Steps Counts"
             subtitleLabel.text = "\(content.nickname)의 시작을 축하합니다!"
         } else {
-            mainTitleLabel.text = "2026 in Numbers"
+            firstWordLabel.text = "2026"
+            secondWordLabel.text = "in Numbers"
             subtitleLabel.text = "한 해 동안 하이링구얼에 이만큼 쌓았어요!"
         }
     }
@@ -229,13 +250,11 @@ final class WrapUpPageThreeView: BaseUIView {
         titleLabel.numberOfLines = 1
         titleLabel.text = title
 
-        let valueLabel = UILabel()
-        valueLabel.font = .anton(.display_en_50)
-        valueLabel.textColor = valueColor
-        valueLabel.textAlignment = .right
-        valueLabel.adjustsFontSizeToFitWidth = true
-        valueLabel.minimumScaleFactor = 0.5
-        valueLabel.text = "\(value)"
+        let numberView = RollingNumberView(
+            value: value,
+            font: .anton(.display_en_50),
+            color: valueColor
+        )
 
         let unitLabel = UILabel()
         unitLabel.font = .pretendard(.cap_r_12)
@@ -245,7 +264,7 @@ final class WrapUpPageThreeView: BaseUIView {
 
         cardView.addSubviews(
             titleLabel,
-            valueLabel,
+            numberView,
             unitLabel
         )
 
@@ -255,11 +274,10 @@ final class WrapUpPageThreeView: BaseUIView {
             $0.trailing.equalToSuperview().inset(8)
         }
 
-        valueLabel.snp.makeConstraints {
-            $0.leading.greaterThanOrEqualToSuperview().offset(12)
+        numberView.snp.makeConstraints {
+            $0.leading.greaterThanOrEqualToSuperview().offset(12).priority(.high)
             $0.trailing.equalToSuperview().inset(12)
             $0.bottom.equalTo(unitLabel.snp.top).offset(-2)
-            $0.height.equalTo(51)
         }
 
         unitLabel.snp.makeConstraints {
@@ -267,31 +285,12 @@ final class WrapUpPageThreeView: BaseUIView {
             $0.bottom.equalToSuperview().inset(12)
         }
 
-        valueLabels.append(valueLabel)
+        rollingNumberViews.append(numberView)
 
         return cardView
     }
 
     // MARK: - Animation
-
-    private func setInitialAnimationState() {
-        titleLabel.alpha = 0
-        titleLabel.transform = CGAffineTransform(scaleX: 0.7, y: 0.7)
-
-        mainTitleLabel.alpha = 0
-        mainTitleLabel.transform = CGAffineTransform(scaleX: 0.3, y: 0.3)
-
-        subtitleLabel.alpha = 0
-        subtitleLabel.transform = CGAffineTransform(translationX: 0, y: 10)
-
-        statCardViews.forEach {
-            $0.alpha = 0
-            $0.transform = CGAffineTransform(
-                translationX: 0,
-                y: 26
-            ).scaledBy(x: 0.96, y: 0.96)
-        }
-    }
 
     private func playAnimation() {
         guard !UIAccessibility.isReduceMotionEnabled else {
@@ -299,111 +298,130 @@ final class WrapUpPageThreeView: BaseUIView {
             return
         }
 
-        setInitialAnimationState()
+        layoutIfNeeded()
+        removeAllAnimations()
 
-        UIView.animate(
-            withDuration: 0.55,
+        playPop(
+            on: titleLabel,
             delay: 0,
-            options: .curveEaseOut
-        ) {
-            self.titleLabel.alpha = 1
-            self.titleLabel.transform = .identity
-        }
+            duration: 0.55,
+            scales: [0.7, 1],
+            opacities: [0, 1, 1],
+            opacityKeyTimes: [0, 0.8, 1],
+            timing: CAMediaTimingFunction(controlPoints: 0.25, 0.1, 0.25, 1)
+        )
 
-        UIView.animate(
-            withDuration: 0.45,
+        playPop(
+            on: firstWordLabel,
             delay: 0.167,
-            usingSpringWithDamping: 0.65,
-            initialSpringVelocity: 0.5
-        ) {
-            self.mainTitleLabel.alpha = 1
-            self.mainTitleLabel.transform = .identity
-        }
+            duration: 0.333,
+            scales: [0.88, 0.94, 1.02, 1.1, 1.15, 1.16, 1.12, 1.07, 1.03, 1.02, 1.0],
+            opacities: [0, 0.72, 0.84, 0.91, 0.97, 1, 1, 1, 1, 1, 1]
+        )
 
-        UIView.animate(
-            withDuration: 0.34,
-            delay: 0.78,
-            options: .curveLinear
-        ) {
-            self.subtitleLabel.alpha = 1
-            self.subtitleLabel.transform = .identity
-        }
+        playPop(
+            on: secondWordLabel,
+            delay: 0.333,
+            duration: 0.5,
+            scales: [0.3, 0.4, 0.56, 0.69, 0.81, 0.93, 1.02, 1.09, 1.15, 1.17, 1.13, 1.07, 1.05, 1.02, 1.01, 1.0],
+            opacities: [0, 0.15, 0.35, 0.5, 0.58, 0.82, 0.85, 0.95, 1, 1, 1, 1, 1, 1, 1, 1]
+        )
+
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = 0
+        fade.toValue = 1
+        fade.duration = 0.34
+        subtitleLabel.layer.addDelayed(fade, delay: 0.78, forKey: "fade")
 
         for (index, card) in statCardViews.enumerated() {
-            let delay = 1.15 + (Double(index) * 0.12)
+            let cardDelay = 1.15 + Double(index) * 0.12
+            let rollDelay = cardDelay + 0.2
+            let numberView = rollingNumberViews[index]
 
-            UIView.animate(
-                withDuration: 0.55,
-                delay: delay,
-                usingSpringWithDamping: 0.8,
-                initialSpringVelocity: 0.4
-            ) {
-                card.alpha = 1
-                card.transform = .identity
-            }
-
-            playValueAnimation(
-                valueLabels[index],
-                delay: delay + 1.1
-            )
+            playCardIn(card, delay: cardDelay)
+            numberView.play(after: rollDelay)
+            numberView.playBump(after: rollDelay + numberView.lastDigitDuration - 0.05)
         }
     }
 
-    private func playValueAnimation(
-        _ label: UILabel,
-        delay: TimeInterval
+    private func playPop(
+        on view: UIView,
+        delay: TimeInterval,
+        duration: TimeInterval,
+        scales: [CGFloat],
+        opacities: [CGFloat],
+        opacityKeyTimes: [Double]? = nil,
+        timing: CAMediaTimingFunction? = nil
     ) {
-        label.alpha = 0
-        label.transform = CGAffineTransform(
-            translationX: 0,
-            y: 18
-        )
+        let size = view.bounds.size
+        let pivot = CGPoint(x: size.width / 2, y: size.height)
 
-        UIView.animate(
-            withDuration: 0.45,
-            delay: delay,
-            options: .curveEaseOut
-        ) {
-            label.alpha = 1
-            label.transform = .identity
-        } completion: { _ in
-            UIView.animate(
-                withDuration: 0.35,
-                delay: 0,
-                usingSpringWithDamping: 0.55,
-                initialSpringVelocity: 0.5
-            ) {
-                label.transform = CGAffineTransform(
-                    scaleX: 1.12,
-                    y: 1.12
-                )
-            } completion: { _ in
-                UIView.animate(withDuration: 0.2) {
-                    label.transform = .identity
-                }
-            }
+        let transform = CAKeyframeAnimation(keyPath: "transform")
+        transform.values = scales.map {
+            NSValue(caTransform3D: scaleTransform($0, pivot: pivot, size: size))
+        }
+        transform.keyTimes = evenKeyTimes(count: scales.count)
+        transform.duration = duration
+
+        let opacity = CAKeyframeAnimation(keyPath: "opacity")
+        opacity.values = opacities.map { NSNumber(value: Double($0)) }
+        opacity.keyTimes = opacityKeyTimes?.map { NSNumber(value: $0) }
+            ?? evenKeyTimes(count: opacities.count)
+        opacity.duration = duration
+
+        if let timing {
+            transform.timingFunctions = Array(repeating: timing, count: scales.count - 1)
+            opacity.timingFunctions = Array(repeating: timing, count: opacities.count - 1)
+        }
+
+        view.layer.addDelayed(transform, delay: delay, forKey: "popTransform")
+        view.layer.addDelayed(opacity, delay: delay, forKey: "popOpacity")
+    }
+
+    private func playCardIn(_ card: UIView, delay: TimeInterval) {
+        let timing = CAMediaTimingFunction(controlPoints: 0.2, 0.7, 0.3, 1)
+
+        let from = CGAffineTransform(translationX: 0, y: 26)
+            .scaledBy(x: 0.96, y: 0.96)
+
+        let transform = CABasicAnimation(keyPath: "transform")
+        transform.fromValue = NSValue(caTransform3D: CATransform3DMakeAffineTransform(from))
+        transform.toValue = NSValue(caTransform3D: CATransform3DIdentity)
+        transform.duration = 0.55
+        transform.timingFunction = timing
+
+        let opacity = CABasicAnimation(keyPath: "opacity")
+        opacity.fromValue = 0
+        opacity.toValue = 1
+        opacity.duration = 0.55
+        opacity.timingFunction = timing
+
+        card.layer.addDelayed(transform, delay: delay, forKey: "cardTransform")
+        card.layer.addDelayed(opacity, delay: delay, forKey: "cardOpacity")
+    }
+
+    private func evenKeyTimes(count: Int) -> [NSNumber] {
+        (0..<count).map {
+            NSNumber(value: Double($0) / Double(count - 1))
+        }
+    }
+
+    private func removeAllAnimations() {
+        [titleLabel, firstWordLabel, secondWordLabel, subtitleLabel].forEach {
+            $0.layer.removeAllAnimations()
+        }
+
+        statCardViews.forEach {
+            $0.layer.removeAllAnimations()
+        }
+
+        rollingNumberViews.forEach {
+            $0.showFinalState()
         }
     }
 
     private func showFinalState() {
-        titleLabel.alpha = 1
-        titleLabel.transform = .identity
-
-        mainTitleLabel.alpha = 1
-        mainTitleLabel.transform = .identity
-
-        subtitleLabel.alpha = 1
-        subtitleLabel.transform = .identity
-
-        statCardViews.forEach {
-            $0.alpha = 1
-            $0.transform = .identity
-        }
-
-        valueLabels.forEach {
-            $0.alpha = 1
-            $0.transform = .identity
-        }
+        removeAllAnimations()
     }
 
     // MARK: - Action
@@ -413,7 +431,6 @@ final class WrapUpPageThreeView: BaseUIView {
     }
 }
 
-
 // MARK: - Share Image
 
 extension WrapUpPageThreeView {
@@ -421,16 +438,12 @@ extension WrapUpPageThreeView {
     static let shareCanvasSize = CGSize(width: 375, height: 667)
 
     @MainActor
-    static func makeShareImage(
-        content: Content,
-        scale: CGFloat = 3
-    ) -> UIImage {
+    static func makeShareImage(content: Content, scale: CGFloat = 3) -> UIImage {
         let size = shareCanvasSize
         let contentHeight: CGFloat = 495
         let verticalInset = (size.height - contentHeight) / 2
 
         let card = WrapUpPageThreeView(content: content)
-
         card.frame = CGRect(
             x: 0,
             y: 0,
@@ -445,34 +458,16 @@ extension WrapUpPageThreeView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(
-            size: size,
-            format: format
-        ).image { renderer in
+        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
 
             context.setFillColor(UIColor.nightBase.cgColor)
             context.fill(CGRect(origin: .zero, size: size))
 
-            for index in 0..<40 {
-                let x = random(index * 3 + 7) * size.width
-                let y = random(index * 3 + 8) * size.height
-                let diameter = 1 + random(index * 3 + 9) * 1.8
-                let alpha = 0.35 + random(index * 3 + 10) * 0.55
-
-                context.setFillColor(
-                    UIColor.white.withAlphaComponent(alpha).cgColor
-                )
-
-                context.fillEllipse(
-                    in: CGRect(
-                        x: x,
-                        y: y,
-                        width: diameter,
-                        height: diameter
-                    )
-                )
-            }
+            WrapUpSnowRenderer.drawSnow(
+                in: context,
+                size: size
+            )
 
             context.saveGState()
             context.translateBy(x: 0, y: verticalInset)
@@ -480,9 +475,190 @@ extension WrapUpPageThreeView {
             context.restoreGState()
         }
     }
+}
 
-    private static func random(_ seed: Int) -> CGFloat {
-        let value = sin(Double(seed) * 12.9898) * 43758.5453
-        return CGFloat(value - floor(value))
+private extension CALayer {
+
+    func addDelayed(
+        _ animation: CAAnimation,
+        delay: TimeInterval,
+        forKey key: String
+    ) {
+        animation.beginTime = convertTime(CACurrentMediaTime(), from: nil) + delay
+        animation.fillMode = .backwards
+        add(animation, forKey: key)
+    }
+}
+
+private func scaleTransform(
+    _ scale: CGFloat,
+    pivot: CGPoint,
+    size: CGSize
+) -> CATransform3D {
+    let dx = pivot.x - size.width / 2
+    let dy = pivot.y - size.height / 2
+
+    let affine = CGAffineTransform(translationX: dx, y: dy)
+        .scaledBy(x: scale, y: scale)
+        .translatedBy(x: -dx, y: -dy)
+
+    return CATransform3DMakeAffineTransform(affine)
+}
+
+private final class RollingNumberView: UIView {
+
+    private struct Digit {
+        let strip: UIView
+        let steps: Int
+        let duration: TimeInterval
+    }
+
+    private let digitHeight: CGFloat = 51
+    private let stackView = UIStackView()
+    private var digits: [Digit] = []
+
+    var lastDigitDuration: TimeInterval {
+        digits.last?.duration ?? 0.95
+    }
+
+    init(value: Int, font: UIFont, color: UIColor) {
+        super.init(frame: .zero)
+
+        stackView.axis = .horizontal
+        stackView.alignment = .fill
+        stackView.distribution = .fill
+        stackView.spacing = 0
+
+        addSubview(stackView)
+        stackView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+
+        let characters = Array(String(max(value, 0)))
+
+        for (index, character) in characters.enumerated() {
+            let target = Int(String(character)) ?? 0
+            let loops = characters.count == 1 ? 1 : index
+            let steps = loops * 10 + target
+            let duration = 0.95 + 0.17 * Double(index)
+
+            let digit = makeDigit(
+                character: character,
+                steps: steps,
+                duration: duration,
+                font: font,
+                color: color
+            )
+
+            digits.append(digit)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: - Public
+
+    func play(after delay: TimeInterval) {
+        for digit in digits {
+            let animation = CABasicAnimation(keyPath: "transform.translation.y")
+            animation.fromValue = 0
+            animation.toValue = -digitHeight * CGFloat(digit.steps)
+            animation.duration = digit.duration
+            animation.timingFunction = CAMediaTimingFunction(
+                controlPoints: 0.2,
+                0.7,
+                0.2,
+                1
+            )
+
+            digit.strip.layer.addDelayed(
+                animation,
+                delay: delay,
+                forKey: "roll"
+            )
+        }
+    }
+
+    func playBump(after delay: TimeInterval) {
+        let size = bounds.size
+        let pivot = CGPoint(x: size.width, y: size.height * 0.6)
+        let easeOut = CAMediaTimingFunction(name: .easeOut)
+
+        let animation = CAKeyframeAnimation(keyPath: "transform")
+        animation.values = [
+            NSValue(caTransform3D: CATransform3DIdentity),
+            NSValue(caTransform3D: scaleTransform(1.12, pivot: pivot, size: size)),
+            NSValue(caTransform3D: CATransform3DIdentity)
+        ]
+        animation.keyTimes = [0, 0.4, 1]
+        animation.timingFunctions = [easeOut, easeOut]
+        animation.duration = 0.35
+
+        layer.addDelayed(animation, delay: delay, forKey: "bump")
+    }
+
+    func showFinalState() {
+        layer.removeAllAnimations()
+        digits.forEach {
+            $0.strip.layer.removeAllAnimations()
+        }
+    }
+
+    // MARK: - Private
+
+    private func makeDigit(
+        character: Character,
+        steps: Int,
+        duration: TimeInterval,
+        font: UIFont,
+        color: UIColor
+    ) -> Digit {
+        let container = UIView()
+        container.clipsToBounds = true
+
+        let placeholder = UILabel()
+        placeholder.font = font
+        placeholder.text = String(character)
+        placeholder.textAlignment = .center
+        placeholder.alpha = 0
+
+        let strip = UIStackView()
+        strip.axis = .vertical
+        strip.alignment = .fill
+        strip.distribution = .fillEqually
+
+        for index in 0...steps {
+            let label = UILabel()
+            label.font = font
+            label.textColor = color
+            label.textAlignment = .center
+            label.text = String(index % 10)
+            strip.addArrangedSubview(label)
+        }
+
+        container.addSubview(placeholder)
+        container.addSubview(strip)
+
+        placeholder.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+            $0.height.equalTo(digitHeight)
+        }
+
+        strip.snp.makeConstraints {
+            $0.top.leading.trailing.equalToSuperview()
+            $0.height.equalTo(digitHeight * CGFloat(steps + 1))
+        }
+
+        strip.transform = CGAffineTransform(
+            translationX: 0,
+            y: -digitHeight * CGFloat(steps)
+        )
+
+        stackView.addArrangedSubview(container)
+
+        return Digit(strip: strip, steps: steps, duration: duration)
     }
 }

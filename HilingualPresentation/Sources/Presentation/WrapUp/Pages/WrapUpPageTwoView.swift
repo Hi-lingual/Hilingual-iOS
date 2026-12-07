@@ -571,36 +571,31 @@ extension WrapUpPageTwoView {
     @MainActor
     static func makeShareImage(content: Content, scale: CGFloat = 3) -> UIImage {
         let size = shareCanvasSize
-        let card = WrapUpPageTwoView(content: content, cardTopInset: (size.height - 526) / 2)
+        let card = WrapUpPageTwoView(
+            content: content,
+            cardTopInset: (size.height - 526) / 2
+        )
+
         card.frame = CGRect(origin: .zero, size: size)
         card.showFinalState(floating: false)
         card.layoutIfNeeded()
 
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
+
         return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
+
             context.setFillColor(UIColor.nightBase.cgColor)
             context.fill(CGRect(origin: .zero, size: size))
-            drawStars(in: context, size: size)
+
+            WrapUpSnowRenderer.drawSnow(
+                in: context,
+                size: size
+            )
+
             card.drawHierarchy(in: card.bounds, afterScreenUpdates: true)
         }
-    }
-
-    private static func drawStars(in context: CGContext, size: CGSize) {
-        for index in 0..<40 {
-            let x = random(index * 3 + 7) * size.width
-            let y = random(index * 3 + 8) * size.height
-            let diameter = 1 + random(index * 3 + 9) * 1.8
-            let alpha = 0.35 + random(index * 3 + 10) * 0.55
-            context.setFillColor(UIColor.white.withAlphaComponent(alpha).cgColor)
-            context.fillEllipse(in: CGRect(x: x, y: y, width: diameter, height: diameter))
-        }
-    }
-
-    private static func random(_ seed: Int) -> CGFloat {
-        let value = sin(Double(seed) * 12.9898) * 43758.5453
-        return CGFloat(value - floor(value))
     }
 }
 
@@ -695,15 +690,4 @@ private final class RadialGlowView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-}
-
-private extension UIColor {
-    convenience init(wrapUpHex: UInt32, alpha: CGFloat = 1) {
-        self.init(
-            red: CGFloat((wrapUpHex >> 16) & 0xFF) / 255,
-            green: CGFloat((wrapUpHex >> 8) & 0xFF) / 255,
-            blue: CGFloat(wrapUpHex & 0xFF) / 255,
-            alpha: alpha
-        )
-    }
 }

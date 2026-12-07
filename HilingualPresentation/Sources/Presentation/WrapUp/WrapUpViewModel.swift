@@ -31,6 +31,13 @@ final class WrapUpViewModel {
     private let letterCount = 3600
     private let longestStreak = 36
     private let vocabCount = 36
+    
+    private let writingType: WrapUpPageFourView.Content.WritingType = .nightOwl
+    private let averageHour = 22
+    private let averageMinute = 40
+    private let latestDiaryDate = "2026.12.05"
+    private let latestDiaryTime = "11:40 PM"
+    private let latestDiaryText = "Today was a meaningful day..."
 
     // MARK: - Life Cycle
 
@@ -63,6 +70,17 @@ final class WrapUpViewModel {
             longestStreak: longestStreak,
             vocabCount: vocabCount,
             nickname: nickname
+        )
+    }
+    
+    var pageFourContent: WrapUpPageFourView.Content {
+        WrapUpPageFourView.Content(
+            writingType: writingType,
+            averageHour: averageHour,
+            averageMinute: averageMinute,
+            latestDiaryDate: latestDiaryDate.toDiaryDisplayDate() ?? latestDiaryDate,
+            latestDiaryTime: latestDiaryTime,
+            latestDiaryText: latestDiaryText
         )
     }
 }
