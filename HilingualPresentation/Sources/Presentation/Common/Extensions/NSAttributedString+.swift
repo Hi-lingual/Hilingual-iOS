@@ -66,7 +66,7 @@ extension NSAttributedString {
 
             case .display_en_50: return 1.02
             case .display_en_40: return 1.05
-            case .display_en_18: return nil
+            case .display_en_18, .display_en_14: return nil
             }
         }()
 

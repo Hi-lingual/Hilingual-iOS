@@ -69,7 +69,7 @@ final class WrapUpChapterProgressView: BaseUIView {
 
     private func updateProgress() {
         progressViews.enumerated().forEach { index, progressView in
-            progressView.backgroundColor = index < currentChapter
+            progressView.backgroundColor = index == currentChapter - 1
                 ? .white
                 : .white.withAlphaComponent(0.5)
         }

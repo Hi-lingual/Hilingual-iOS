@@ -135,6 +135,7 @@ extension UIFont {
         case display_en_50
         case display_en_40
         case display_en_18
+        case display_en_14
     }
 
     static func anton(_ style: AntonStyle) -> UIFont {
@@ -144,6 +145,7 @@ extension UIFont {
         case .display_en_50: return .anton(weight: .Regular, size: 50)
         case .display_en_40: return .anton(weight: .Regular, size: 40)
         case .display_en_18: return .anton(weight: .Regular, size: 18)
+        case .display_en_14: return .anton(weight: .Regular, size: 14)
         }
     }
 

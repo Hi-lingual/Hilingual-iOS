@@ -117,3 +117,14 @@ extension UIColor {
     static var goldenHourStart: UIColor { .color(.goldenHourStart) }
     static var goldenHourEnd: UIColor { .color(.goldenHourEnd) }
 }
+
+extension UIColor {
+    convenience init(wrapUpHex: UInt32, alpha: CGFloat = 1) {
+        self.init(
+            red: CGFloat((wrapUpHex >> 16) & 0xFF) / 255,
+            green: CGFloat((wrapUpHex >> 8) & 0xFF) / 255,
+            blue: CGFloat(wrapUpHex & 0xFF) / 255,
+            alpha: alpha
+        )
+    }
+}
