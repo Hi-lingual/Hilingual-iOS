@@ -87,4 +87,10 @@ final class WrapUpViewModel {
     var pageFiveContent: WrapUpPageFiveView.Content {
         .mock
     }
+    
+    var pageSixContent: WrapUpPageSixView.Content {
+        .mock
+    }
+    
+    func sealTimeCapsule(_ message: String) {}
 }

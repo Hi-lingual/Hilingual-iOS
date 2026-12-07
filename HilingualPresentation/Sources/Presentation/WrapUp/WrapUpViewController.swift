@@ -22,6 +22,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         case three
         case four
         case five
+        case six
     }
 
     private var currentPage: Page = .intro
@@ -31,11 +32,20 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     private let backgroundGradientLayer = CAGradientLayer()
     private var pageFourView: WrapUpPageFourView?
     private var pageFiveView: WrapUpPageFiveView?
+    private var pageSixView: WrapUpPageSixView?
     private var diaryDetailView: WrapUpDiaryDetailView?
     private var isDiaryDetailVisible = false
 
     private var isSelectingDiaryCard: Bool {
         currentPage == .five && pageFiveView?.isSelecting == true
+    }
+
+    private var isPageSixLocked: Bool {
+        currentPage == .six && pageSixView?.isNavigationLocked == true
+    }
+
+    private var isNavigationBlocked: Bool {
+        isDiaryDetailVisible || isSelectingDiaryCard || isPageSixLocked
     }
 
     // MARK: - UI Components
@@ -219,7 +229,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
     
     private func moveToNextPage() {
-        guard !isDiaryDetailVisible, !isSelectingDiaryCard else { return }
+        guard !isNavigationBlocked else { return }
 
         switch currentPage {
         case .intro:
@@ -235,12 +245,15 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             showPage(.five)
 
         case .five:
+            showPage(.six)
+
+        case .six:
             return
         }
     }
 
     private func moveToPreviousPage() {
-        guard !isDiaryDetailVisible, !isSelectingDiaryCard else { return }
+        guard !isNavigationBlocked else { return }
 
         switch currentPage {
         case .intro:
@@ -257,6 +270,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
         case .five:
             showPage(.four)
+
+        case .six:
+            showPage(.five)
         }
     }
 
@@ -315,6 +331,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             pageThreeView?.isHidden = true
             pageFourView?.isHidden = true
             pageFiveView?.isHidden = true
+            pageSixView?.isHidden = true
 
             chapterProgressView.isHidden = true
             logoImageView.isHidden = true
@@ -322,7 +339,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             bottomButtonStackView.isHidden = true
             snowView.isHidden = true
 
-        case .two, .three, .four, .five:
+        case .two, .three, .four, .five, .six:
             introView.isHidden = true
             
             switch page {
@@ -337,6 +354,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
             case .five:
                 chapterProgressView.updateChapter(5)
+
+            case .six:
+                chapterProgressView.updateChapter(6)
                 
             case .intro:
                 break
@@ -402,6 +422,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 pageThreeView?.isHidden = true
                 pageFourView?.isHidden = true
                 pageFiveView?.isHidden = true
+                pageSixView?.isHidden = true
 
                 let isFirstDisplay = levelCardView == nil
 
@@ -431,6 +452,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 levelCardView?.isHidden = true
                 pageFourView?.isHidden = true
                 pageFiveView?.isHidden = true
+                pageSixView?.isHidden = true
 
                 if pageThreeView == nil {
                     let cardView = WrapUpPageThreeView(
@@ -453,6 +475,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 levelCardView?.isHidden = true
                 pageThreeView?.isHidden = true
                 pageFiveView?.isHidden = true
+                pageSixView?.isHidden = true
 
                 let content = viewModel.pageFourContent
 
@@ -483,6 +506,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 levelCardView?.isHidden = true
                 pageThreeView?.isHidden = true
                 pageFourView?.isHidden = true
+                pageSixView?.isHidden = true
 
                 if pageFiveView == nil {
                     let cardView = WrapUpPageFiveView(
@@ -503,6 +527,37 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 }
 
                 pageFiveView?.isHidden = false
+
+            case .six:
+                levelCardView?.isHidden = true
+                pageThreeView?.isHidden = true
+                pageFourView?.isHidden = true
+                pageFiveView?.isHidden = true
+
+                bottomButtonStackView.isHidden = true
+
+                if pageSixView == nil {
+                    let cardView = WrapUpPageSixView(
+                        content: viewModel.pageSixContent
+                    )
+                    cardView.onSealed = { [weak self] message in
+                        self?.viewModel.sealTimeCapsule(message)
+                    }
+                    cardView.onExitConfirmed = { [weak self] in
+                        self?.navigationController?.popViewController(animated: true)
+                    }
+
+                    pageSixView = cardView
+                    view.addSubview(cardView)
+
+                    cardView.snp.makeConstraints {
+                        $0.top.equalTo(logoImageView.snp.bottom).offset(20)
+                        $0.bottom.equalToSuperview()
+                        $0.leading.trailing.equalToSuperview()
+                    }
+                }
+
+                pageSixView?.isHidden = false
             }
 
             view.bringSubviewToFront(chapterProgressView)
@@ -574,6 +629,10 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     // MARK: - Actions
 
     @objc private func closeDidTap() {
+        if currentPage == .six, pageSixView?.handleExitRequest() == true {
+            return
+        }
+
         navigationController?.popViewController(animated: true)
     }
     
@@ -595,7 +654,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 content: viewModel.pageFourContent
             )
 
-        case .five:
+        case .five, .six:
             return WrapUpPageFiveView.makeShareImage(
                 content: viewModel.pageFiveContent
             )
