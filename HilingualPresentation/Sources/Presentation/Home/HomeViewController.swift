@@ -287,20 +287,54 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     }
     
     // MARK: - Private Methods
-
+    
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
         let viewModel = WrapUpViewModel(
-            diaryCount: 42,
+            diaryCount: 0,
             nickname: UserDefaults.standard.string(forKey: "currentUser.nickname") ?? "Happy"
         )
-
+        
         let wrapUpVC = WrapUpViewController(viewModel: viewModel)
         wrapUpVC.hidesBottomBarWhenPushed = true
-
+        wrapUpVC.onWriteDiary = { [weak self] in
+            self?.closeWrapUpAndWriteTodayDiary()
+        }
+        
         navigationController?.pushViewController(wrapUpVC, animated: true)
     }
-
+    
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private func closeWrapUpAndWriteTodayDiary() {
+        navigationController?.popToViewController(self, animated: true)
+        
+        guard let transitionCoordinator = navigationController?.transitionCoordinator else {
+            writeTodayDiary()
+            return
+        }
+        
+        transitionCoordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.writeTodayDiary()
+        }
+    }
+    
+    private func writeTodayDiary() {
+        let today = Date()
+        
+        viewModel?.fetchTopic(for: today)
+            .receive(on: RunLoop.main)
+            .sink(receiveCompletion: { _ in }, receiveValue: { [weak self] topic in
+                guard let self else { return }
+                
+                self.pendingDraftDate = today
+                self.pendingDraftTopic = topic.map { ($0.topicKor, $0.topicEn) }
+                self.pendingDraftIsRecovery = false
+                
+                self.input.checkDraft.send(today)
+            })
+            .store(in: &viewModel!.cancellables)
+    }
+    
     nonisolated private func fetchNotificationPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getNotificationSettings { settings in

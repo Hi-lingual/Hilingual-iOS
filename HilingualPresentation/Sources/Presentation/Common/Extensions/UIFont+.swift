@@ -94,6 +94,7 @@ extension UIFont {
         case body_m_12
 
         case cap_r_12
+        case cap_r_10
 
         case display_ko_eb_28
     }
@@ -122,6 +123,7 @@ extension UIFont {
         case .body_m_12: return .pretendard(weight: .Medium, size: 12)
 
         case .cap_r_12: return .pretendard(weight: .Regular, size: 12)
+        case .cap_r_10: return .pretendard(weight: .Regular, size: 10)
 
         case .display_ko_eb_28: return .pretendard(weight: .Bold, size: 28)
         }
