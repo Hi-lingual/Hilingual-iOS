@@ -119,12 +119,12 @@ final class WrapUpView: BaseUIView {
         clipsToBounds = true
         sceneView.clipsToBounds = true
         addSubviews(sceneView, logoImageView, closeButton, startButton)
-        sceneView.addSubviews(worldView, subtitleLabel, titleStackView, tooltip)
+        sceneView.addSubviews(worldView, snowView, subtitleLabel, titleStackView, tooltip)
 
         worldView.backgroundColor = .nightSky0
         skyLayer.frame = CGRect(x: 0, y: 0, width: 375, height: 2012)
         worldView.layer.addSublayer(skyLayer)
-        worldView.addSubviews(starsView, snowView)
+        worldView.addSubview(starsView)
 
         setWorld()
         setTitle()
@@ -180,7 +180,7 @@ final class WrapUpView: BaseUIView {
         worldView.bounds = CGRect(x: 0, y: 0, width: 375, height: 2012)
         worldView.center = CGPoint(x: 187.5, y: 1006)
         starsView.frame = CGRect(x: 0, y: 0, width: 375, height: 1250)
-        snowView.frame = CGRect(x: 0, y: 0, width: 375, height: 2012)
+        snowView.frame = CGRect(x: 0, y: 0, width: 375, height: 812)
     }
 
     private func setTitle() {
@@ -202,7 +202,7 @@ final class WrapUpView: BaseUIView {
     }
 
     private func setWorld() {
-        addImage("img_cover_scenery", frame: CGRect(x: -70, y: 1569, width: 515, height: 406))
+        addImage(.imgCoverScenery, frame: CGRect(x: -70, y: 1569, width: 515, height: 406))
         houseView.frame = CGRect(x: 32, y: 1536, width: 312, height: 357)
         worldView.addSubview(houseView)
 
@@ -218,15 +218,15 @@ final class WrapUpView: BaseUIView {
                 windowView?.open()
             }, for: .touchUpInside)
         }
-        addImage("img_cover_mailbox", frame: CGRect(x: 313, y: 1813, width: 42, height: 65))
-        addImage("img_cover_ground", frame: CGRect(x: 0, y: 1863, width: 375, height: 260))
-        addImage("img_cover_tree_big", frame: CGRect(x: 3, y: 1804, width: 44, height: 72))
-        addImage("img_cover_tree_small", frame: CGRect(x: 300, y: 1841, width: 28, height: 46))
-        addImage("img_cover_snowman", frame: CGRect(x: 24, y: 1845, width: 34, height: 44))
+        addImage(.imgCoverMailbox, frame: CGRect(x: 313, y: 1813, width: 42, height: 65))
+        addImage(.imgCoverGround, frame: CGRect(x: 0, y: 1863, width: 375, height: 260))
+        addImage(.imgCoverTreeBig, frame: CGRect(x: 3, y: 1804, width: 44, height: 72))
+        addImage(.imgCoverTreeSmall, frame: CGRect(x: 300, y: 1841, width: 28, height: 46))
+        addImage(.imgCoverSnowman, frame: CGRect(x: 24, y: 1845, width: 34, height: 44))
     }
 
-    private func addImage(_ name: String, frame: CGRect) {
-        let imageView = UIImageView(image: UIImage(named: name, in: .module, compatibleWith: nil))
+    private func addImage(_ resource: ImageResource, frame: CGRect) {
+        let imageView = UIImageView(image: UIImage(resource: resource))
         imageView.frame = frame
         worldView.addSubview(imageView)
     }
@@ -299,7 +299,10 @@ final class WrapUpView: BaseUIView {
         tooltip.alpha = elapsed >= 4.4 ? 1 : 0
         startButton.alpha = progress(elapsed - 4.65, duration: 0.45)
         startButton.isEnabled = elapsed >= 4.65
-        starsView.update(time: reduceMotion ? 0 : now)
+
+        if reduceMotion || elapsed < 3.5 {
+            starsView.update(time: reduceMotion ? 0 : now)
+        }
         snowView.update(time: reduceMotion ? 0 : now)
 
         if reduceMotion {
@@ -359,7 +362,8 @@ private final class WrapUpWindowView: UIControl {
 
     private let spec: Spec
     private let animationKey = "windowOpening"
-    private var shutters: [(view: UIImageView, opensRight: Bool)] = []
+    private let perspective: CGFloat = -1 / 272
+    private var shutters: [(host: UIView, view: UIImageView, opensRight: Bool)] = []
 
     // MARK: - UI Components
 
@@ -425,20 +429,34 @@ private final class WrapUpWindowView: UIControl {
         }
         for shutter in shutters {
             let width = spec.id == 6 ? bounds.width / 2 + 0.425 : bounds.width
-            shutter.view.bounds = CGRect(x: 0, y: 0, width: width, height: bounds.height)
+            let size = CGSize(width: width, height: bounds.height)
+            let hingeX = shutter.opensRight ? width / 2 : -width / 2
+            var projection = CATransform3DIdentity
+            projection.m34 = perspective
+            shutter.host.frame = CGRect(
+                x: shutter.opensRight ? bounds.width - width : 0, y: 0,
+                width: width, height: bounds.height
+            )
+            shutter.host.layer.sublayerTransform = CATransform3DConcat(
+                CATransform3DConcat(CATransform3DMakeTranslation(-hingeX, 0, 0), projection),
+                CATransform3DMakeTranslation(hingeX, 0, 0)
+            )
+            shutter.view.bounds = CGRect(origin: .zero, size: size)
             shutter.view.layer.anchorPoint = CGPoint(x: shutter.opensRight ? 1 : 0, y: 0.5)
-            shutter.view.layer.position = CGPoint(x: shutter.opensRight ? bounds.width : 0, y: bounds.midY)
-            var perspective = CATransform3DIdentity
-            perspective.m34 = -0.3 / bounds.width
-            shutter.view.layer.transform = perspective
+            shutter.view.layer.position = CGPoint(x: shutter.opensRight ? width : 0, y: size.height / 2)
             shutter.view.layer.allowsEdgeAntialiasing = true
+            shutter.view.layer.minificationFilter = .trilinear
+            shutter.view.layer.magnificationFilter = .linear
         }
     }
 
     private func addShutter(name: String, opensRight: Bool) {
+        let host = UIView()
+        host.isUserInteractionEnabled = false
         let imageView = UIImageView(image: UIImage(named: name, in: .module, compatibleWith: nil))
-        addSubview(imageView)
-        shutters.append((imageView, opensRight))
+        host.addSubview(imageView)
+        addSubview(host)
+        shutters.append((host, imageView, opensRight))
     }
 
     // MARK: - Animation
@@ -471,11 +489,11 @@ private final class WrapUpWindowView: UIControl {
                 visibility.toValue = 0
                 animation = visibility
             } else {
+                let angle: CGFloat = (shutter.opensRight ? 1 : -1) * 105 * .pi / 180
                 let rotation = CAKeyframeAnimation(keyPath: "transform.rotation.y")
-                let angle: Double = (shutter.opensRight ? 1 : -1) * 105 * .pi / 180
                 rotation.values = [0, angle, angle, 0]
                 rotation.keyTimes = [0, NSNumber(value: openEnd), NSNumber(value: closeStart), 1]
-                let easing = CAMediaTimingFunction(controlPoints: 1.0 / 3.0, 0, 2.0 / 3.0, 1)
+                let easing = CAMediaTimingFunction(name: .easeInEaseOut)
                 rotation.timingFunctions = [easing, CAMediaTimingFunction(name: .linear), easing]
                 animation = rotation
             }
@@ -527,6 +545,10 @@ final class WrapUpParticleView: UIView {
 
     private let style: Style
     private var time: CFTimeInterval = 0
+    private var snowLayers: [CALayer] = []
+    private var snowSize: CGSize = .zero
+    private let snowFallKey = "snowFall"
+    private let snowSwayKey = "snowSway"
 
     // MARK: - Lifecycle
 
@@ -543,22 +565,29 @@ final class WrapUpParticleView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard style == .snow, bounds.width > 0, bounds.size != snowSize else { return }
+        snowSize = bounds.size
+        buildSnow()
+    }
+
     override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
-        switch style {
-        case .stars: drawStars(in: context)
-        case .snow: drawSnow(in: context)
-        }
+        guard style == .stars, let context = UIGraphicsGetCurrentContext() else { return }
+        drawStars(in: context)
     }
 
     // MARK: - Public Methods
 
     func update(time: CFTimeInterval) {
         self.time = time
-        setNeedsDisplay()
+        switch style {
+        case .stars: setNeedsDisplay()
+        case .snow: updateSnow(animating: time != 0)
+        }
     }
 
-    // MARK: - Drawing
+    // MARK: - Stars
 
     private func drawStars(in context: CGContext) {
         for index in 0..<80 {
@@ -573,18 +602,59 @@ final class WrapUpParticleView: UIView {
         }
     }
 
-    private func drawSnow(in context: CGContext) {
-        for index in 0..<43 {
-            let layer = index < 22 ? 0 : (index < 36 ? 1 : 2)
-            let diameter: CGFloat = [2, 3, 4.5][layer]
-            let opacity: CGFloat = [0.35, 0.6, 0.9][layer]
-            let duration: Double = [19, 14, 10][layer]
-            let amplitude: Double = [4, 8, 12][layer]
-            let phase = (time / duration + random(index + 100)).truncatingRemainder(dividingBy: 1)
-            let x = random(index + 200) * bounds.width + sin(time + Double(index)) * amplitude
-            let y = -12 + phase * (bounds.height + 24)
-            context.setFillColor(UIColor.white.withAlphaComponent(opacity).cgColor)
-            context.fillEllipse(in: CGRect(x: x, y: y, width: diameter, height: diameter))
+    // MARK: - Snow
+
+    private func tier(of index: Int) -> Int {
+        index < 22 ? 0 : (index < 36 ? 1 : 2)
+    }
+
+    private func buildSnow() {
+        snowLayers.forEach { $0.removeFromSuperlayer() }
+        snowLayers = (0..<43).map { index in
+            let level = tier(of: index)
+            let diameter: CGFloat = [2, 3, 4.5][level]
+            let opacity: CGFloat = [0.35, 0.6, 0.9][level]
+            let snowLayer = CALayer()
+            snowLayer.bounds = CGRect(x: 0, y: 0, width: diameter, height: diameter)
+            snowLayer.cornerRadius = diameter / 2
+            snowLayer.backgroundColor = UIColor.white.withAlphaComponent(opacity).cgColor
+            snowLayer.position = CGPoint(
+                x: random(index + 200) * bounds.width,
+                y: -12 + random(index + 100) * (bounds.height + 24)
+            )
+            layer.addSublayer(snowLayer)
+            return snowLayer
+        }
+    }
+
+    private func updateSnow(animating: Bool) {
+        for (index, snowLayer) in snowLayers.enumerated() {
+            guard animating else {
+                snowLayer.removeAllAnimations()
+                continue
+            }
+            guard snowLayer.animation(forKey: snowFallKey) == nil else { continue }
+
+            let level = tier(of: index)
+            let duration: Double = [19, 14, 10][level]
+            let amplitude: CGFloat = [4, 8, 12][level]
+
+            let fall = CABasicAnimation(keyPath: "position.y")
+            fall.fromValue = -12
+            fall.toValue = bounds.height + 12
+            fall.duration = duration
+            fall.timeOffset = random(index + 100) * duration
+            fall.repeatCount = .infinity
+            snowLayer.add(fall, forKey: snowFallKey)
+
+            let sway = CABasicAnimation(keyPath: "position.x")
+            sway.fromValue = snowLayer.position.x - amplitude
+            sway.toValue = snowLayer.position.x + amplitude
+            sway.duration = .pi
+            sway.autoreverses = true
+            sway.repeatCount = .infinity
+            sway.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            snowLayer.add(sway, forKey: snowSwayKey)
         }
     }
 
