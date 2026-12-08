@@ -29,8 +29,6 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
     private enum Asset {
         static var illustration: UIImage { UIImage(resource: .imgWrapupTimecapsuleIos) }
-        static var mailbox: UIImage { UIImage(resource: .imgCoverMailbox) }
-        static var envelope: UIImage { UIImage(resource: .imgCoverEnvelope) }
         static var info: UIImage { UIImage(resource: .icInfo24Ios) }
     }
 
@@ -59,18 +57,21 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
     private let stage = UIView()
     private let introGroup = UIView()
     private let composeGroup = UIView()
+    private let cardView = UIView()
+    private let openEnvelopeView = UIView()
     private let shakeView = UIView()
     private let camView = UIView()
     private let riseView = UIView()
-    private let mailboxImageView = UIImageView()
+    private let mailboxArtView = WrapUpMailboxView(size: CGSize(width: 291 * 1.767, height: 415 * 1.767), variant: .open)
     private let shutterView = UIView()
     private let keyholeLayer = CAShapeLayer()
     private let envClipView = UIView()
+    private let envIntroView = UIView()
     private let envAView = UIView()
     private let envHView = UIView()
     private let envRotateView = UIView()
     private let envScaleView = UIView()
-    private let envImageView = UIImageView()
+    private let envArtView = WrapUpEnvelopeView()
     private let burstView = UIView()
     private let ringLayer = CAShapeLayer()
 
@@ -380,22 +381,25 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
     private func setUpCompose() {
         composeGroup.frame = CGRect(origin: .zero, size: stageSize)
+        openEnvelopeView.frame = CGRect(origin: .zero, size: stageSize)
 
         let body = CAShapeLayer()
         body.path = makeEnvelopeBodyPath()
         body.fillColor = UIColor.white.cgColor
 
-        let card = UIView(frame: CGRect(x: 28, y: 293, width: 319, height: 256))
-        card.backgroundColor = color(0xF5F5F5)
-        card.layer.cornerRadius = 8
+        cardView.frame = CGRect(x: 28, y: 293, width: 319, height: 256)
+        cardView.backgroundColor = color(0xF5F5F5)
+        cardView.layer.cornerRadius = 8
 
         let front = CAShapeLayer()
         front.path = makeEnvelopeFrontPath()
         front.fillColor = blue.cgColor
 
-        composeGroup.layer.addSublayer(body)
-        composeGroup.addSubview(card)
-        composeGroup.layer.addSublayer(front)
+        openEnvelopeView.layer.addSublayer(body)
+        openEnvelopeView.addSubview(cardView)
+        openEnvelopeView.layer.addSublayer(front)
+
+        composeGroup.addSubview(openEnvelopeView)
 
         nickLabel.text = "To. 2027 \(content.nickname)"
         nickLabel.font = UIFont.pretendard(.head_sb_16).withSize(14)
@@ -520,9 +524,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
         riseView.frame = full
 
-        mailboxImageView.image = Asset.mailbox
-        mailboxImageView.contentMode = .scaleToFill
-        mailboxImageView.frame = CGRect(
+        mailboxArtView.frame = CGRect(
             x: 42 * zoom + zoomOffset.x,
             y: 244 * zoom + zoomOffset.y,
             width: 291 * zoom,
@@ -555,7 +557,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         )
         sealedLabel.frame = CGRect(x: 0, y: 554 + sealShiftY, width: stageSize.width, height: 72)
 
-        riseView.addSubview(mailboxImageView)
+        riseView.addSubview(mailboxArtView)
         camView.addSubview(riseView)
         shakeView.addSubviews(camView, shutterView, sealedLabel)
         shakeView.layer.addSublayer(keyholeLayer)
@@ -567,6 +569,9 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         envClipView.layer.bounds = CGRect(x: 0, y: 0, width: 375, height: 812 - 440.87)
         envClipView.layer.opacity = 0
 
+        envIntroView.layer.anchorPoint = .zero
+        envIntroView.frame = full
+
         let envFrame = CGRect(x: 0, y: 0, width: 180, height: 110)
 
         envAView.frame = CGRect(x: 98, y: 396, width: 180, height: 110)
@@ -574,19 +579,18 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         envRotateView.frame = envFrame
         envScaleView.frame = envFrame
 
-        envImageView.image = Asset.envelope
-        envImageView.contentMode = .scaleAspectFit
-        envImageView.frame = envFrame
+        envArtView.frame = envFrame
 
         envAView.layer.transform = CATransform3DMakeTranslation(3, -4, 0)
         envRotateView.layer.transform = CATransform3DMakeRotation(-.pi / 3, 0, 0, 1)
-        envScaleView.layer.transform = CATransform3DMakeScale(0.567, 0.567, 1)
+        envScaleView.layer.transform = CATransform3DMakeScale(0.567, 0.567, 0.567)
 
-        envScaleView.addSubview(envImageView)
+        envScaleView.addSubview(envArtView)
         envRotateView.addSubview(envScaleView)
         envHView.addSubview(envRotateView)
         envAView.addSubview(envHView)
-        envClipView.addSubview(envAView)
+        envIntroView.addSubview(envAView)
+        envClipView.addSubview(envIntroView)
     }
 
     private func setUpHeaderAndCTA() {
@@ -768,15 +772,67 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
             self.headerTitleLabel.text = "2027년에 보내드릴게요!"
         }
 
-        UIView.animate(withDuration: 0.25) {
-            self.composeGroup.alpha = 0
+        let envelopeRect = CGRect(x: 98, y: 396, width: 180, height: 110)
+        let closedWidth: CGFloat = 343
+        let closedHeight = closedWidth * envelopeRect.height / envelopeRect.width
+        let closedRect = CGRect(x: 16, y: 654.5 - closedHeight, width: closedWidth, height: closedHeight)
+        let bigScale = closedWidth / envelopeRect.width
+        let bigTransform = CGAffineTransform(
+            translationX: closedRect.minX - envelopeRect.minX * bigScale,
+            y: closedRect.minY - envelopeRect.minY * bigScale
+        ).scaledBy(x: bigScale, y: bigScale)
+
+        let openTop: CGFloat = 211.8
+        let openBottom: CGFloat = 654.5
+        let squash = closedHeight / (openBottom - openTop)
+        let pivotY = openBottom - composeGroup.bounds.midY
+        let squashTransform = CGAffineTransform(translationX: 0, y: pivotY * (1 - squash))
+            .scaledBy(x: 1, y: squash)
+
+        envAView.layer.transform = CATransform3DIdentity
+        envHView.layer.transform = CATransform3DIdentity
+        envRotateView.layer.transform = CATransform3DIdentity
+        envScaleView.layer.transform = CATransform3DIdentity
+        envIntroView.transform = bigTransform
+        envClipView.layer.bounds = CGRect(origin: .zero, size: stageSize)
+        envClipView.alpha = 0
+        envClipView.isHidden = false
+
+        let texts: [UIView] = [nickLabel, textView, placeholderLabel, counterLabel]
+
+        UIView.animate(withDuration: 0.25, delay: 0, options: .curveEaseIn) {
+            texts.forEach { $0.alpha = 0 }
         }
 
-        schedule(after: 0.3) { [weak self] in
-            self?.startSealTimeline()
+        UIView.animate(withDuration: 0.35, delay: 0, options: .curveEaseInOut) {
+            self.cardView.transform = CGAffineTransform(translationX: 0, y: 96)
         }
 
-        schedule(after: 6.2) { [weak self] in
+        UIView.animate(withDuration: 0.3, delay: 0.3, options: .curveEaseInOut) {
+            self.openEnvelopeView.transform = squashTransform
+            self.openEnvelopeView.alpha = 0
+            self.envClipView.alpha = 1
+        }
+
+        UIView.animate(
+            withDuration: 0.5,
+            delay: 0.65,
+            options: .curveEaseInOut,
+            animations: {
+                self.envIntroView.transform = .identity
+            },
+            completion: { [weak self] _ in
+                guard let self, self.state == .sealing else { return }
+
+                self.composeGroup.alpha = 0
+                self.cardView.transform = .identity
+                self.openEnvelopeView.transform = .identity
+                self.openEnvelopeView.alpha = 1
+                self.startSealTimeline()
+            }
+        )
+
+        schedule(after: 7.05) { [weak self] in
             self?.state = .sealed
         }
     }
@@ -897,6 +953,13 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         let clipped = CGRect(x: 0, y: 0, width: 375, height: 812 - 440.87)
         let zoom: CGFloat = 1.767
 
+        envIntroView.transform = .identity
+        envClipView.layer.opacity = 0
+        envClipView.layer.bounds = clipped
+        envAView.layer.transform = CATransform3DMakeTranslation(3, -4, 0)
+        envRotateView.layer.transform = CATransform3DMakeRotation(-.pi / 3, 0, 0, 1)
+        envScaleView.layer.transform = CATransform3DMakeScale(0.567, 0.567, 0.567)
+
         func animate(
             _ layer: CALayer,
             _ keyPath: String,
@@ -988,7 +1051,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         animate(envScaleView.layer, "transform.scale", from: 1.0, at: 1.3, duration: 0.85, bezier(0.333, 0, 0.667, 1))
 
         let clip = CAKeyframeAnimation(keyPath: "bounds")
-        clip.values = [NSValue(cgRect: full), NSValue(cgRect: clipped), NSValue(cgRect: clipped)]
+        clip.values = [NSValue(cgRect: full), NSValue(cgRect: clipped)]
         clip.keyTimes = [0, 0.672, 1]
         clip.calculationMode = .discrete
         clip.beginTime = origin
@@ -997,9 +1060,8 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         envClipView.layer.add(clip, forKey: "bounds")
 
         let visibility = CAKeyframeAnimation(keyPath: "opacity")
-        visibility.values = [Float(1), Float(0)]
-        visibility.keyTimes = [0, 1]
-        visibility.calculationMode = .discrete
+        visibility.values = [Float(1), Float(1), Float(0)]
+        visibility.keyTimes = [0, 0.999, 1]
         visibility.beginTime = origin
         visibility.duration = 3.2
         visibility.fillMode = .both
