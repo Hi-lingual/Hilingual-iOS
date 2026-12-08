@@ -5,7 +5,6 @@
 //  Created by 신혜연 on 12/3/26.
 //
 
-
 import Combine
 import Foundation
 
@@ -91,6 +90,15 @@ final class WrapUpViewModel {
     var pageSixContent: WrapUpPageSixView.Content {
         .mock
     }
+
+    var pageSevenContent: WrapUpPageSevenView.Content {
+        WrapUpPageSevenView.Content(
+            nickname: nickname,
+            hasDiaries: diaryCount > 0
+        )
+    }
     
     func sealTimeCapsule(_ message: String) {}
+
+    func didTapPageSevenPrimary() {}
 }
