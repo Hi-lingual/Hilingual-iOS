@@ -159,7 +159,7 @@ final class WrapUpPageFourView: BaseUIView {
     private let clockHourLabels: [UILabel] = ["0", "6", "12", "18"].map {
         let label = UILabel()
         label.text = $0
-        label.font = .pretendard(.body_m_12)
+        label.font = .pretendard(.cap_r_10)
         label.textColor = .gray200
         label.textAlignment = .center
         return label
