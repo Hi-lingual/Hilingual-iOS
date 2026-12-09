@@ -393,13 +393,13 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 chapterProgressView.updateChapter(3)
 
             case .five:
-                chapterProgressView.updateChapter(5)
+                chapterProgressView.updateChapter(4)
 
             case .six:
-                chapterProgressView.updateChapter(6)
+                chapterProgressView.updateChapter(5)
 
             case .seven:
-                break
+                chapterProgressView.updateChapter(6)
                 
             case .intro:
                 break
@@ -442,7 +442,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 }
             }
             
-            chapterProgressView.isHidden = page == .seven
+            chapterProgressView.isHidden = false
             logoImageView.isHidden = false
             closeButton.isHidden = false
             bottomButtonStackView.isHidden = false
