@@ -588,12 +588,18 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                     let cardView = WrapUpPageSixView(
                         content: viewModel.pageSixContent
                     )
-                    cardView.onSealed = { [weak self] message in
-                        self?.isTimeCapsuleSealed = true
-                        self?.viewModel.sealTimeCapsule(message)
-                    }
-                    cardView.onExitConfirmed = { [weak self] in
-                        self?.navigationController?.popViewController(animated: true)
+                    cardView.onSealRequested = { [weak self] message, completion in
+                        guard let self else { return }
+
+                        Task { @MainActor in
+                            let isSuccess = await self.viewModel.sealTimeCapsule(message)
+
+                            if isSuccess {
+                                self.isTimeCapsuleSealed = true
+                            }
+
+                            completion(isSuccess)
+                        }
                     }
 
                     pageSixView = cardView

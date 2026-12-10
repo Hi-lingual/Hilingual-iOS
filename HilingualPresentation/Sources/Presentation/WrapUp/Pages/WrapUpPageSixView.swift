@@ -32,8 +32,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         static var info: UIImage { UIImage(resource: .icInfo24Ios) }
     }
 
-    var onSealed: ((String) -> Void)?
-    var onExitConfirmed: (() -> Void)?
+    var onSealRequested: ((String, @escaping @MainActor @Sendable (Bool) -> Void) -> Void)?
 
     var isNavigationLocked: Bool {
         state == .compose || state == .sealing || dialogView != nil
@@ -43,7 +42,6 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
     private var state: State
     private var dialogView: Dialog?
     private var timelineToken = 0
-    private var ctaBottomConstraint: Constraint?
     private var noticeBoxView: UIView?
     private var sparkles: [(layer: CAShapeLayer, delay: TimeInterval)] = []
 
@@ -94,10 +92,6 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         fatalError("init(coder:) has not been implemented")
     }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-
     override func didMoveToWindow() {
         super.didMoveToWindow()
 
@@ -142,13 +136,6 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
             burstView
         )
 
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(keyboardWillChangeFrame(_:)),
-            name: UIResponder.keyboardWillChangeFrameNotification,
-            object: nil
-        )
-
         if state == .sealed {
             applySealedAppearance()
         } else {
@@ -170,7 +157,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         ctaButton.snp.makeConstraints {
             $0.leading.trailing.equalToSuperview().inset(16)
             $0.height.equalTo(58)
-            ctaBottomConstraint = $0.bottom.equalToSuperview().offset(-50).constraint
+            $0.bottom.equalToSuperview().offset(-50)
         }
     }
 
@@ -415,6 +402,14 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         textView.delegate = self
         textView.frame = CGRect(x: 44, y: 335, width: 287, height: 175)
 
+        let toolbar = UIToolbar()
+        toolbar.sizeToFit()
+        toolbar.items = [
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+            UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(dismissKeyboard))
+        ]
+        textView.inputAccessoryView = toolbar
+
         placeholderLabel.text = "Write about your 2026..."
         placeholderLabel.font = UIFont.pretendard(.body_r_15).withSize(14)
         placeholderLabel.textColor = color(0xA0A0A0)
@@ -433,10 +428,10 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
             counterLabel
         )
 
-        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleBackgroundTap(_:)))
         tap.cancelsTouchesInView = false
         tap.delegate = self
-        composeGroup.addGestureRecognizer(tap)
+        addGestureRecognizer(tap)
     }
 
     private func makeEnvelopeBodyPath() -> CGPath {
@@ -672,7 +667,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
             title: "타임캡슐을 보관할까요?",
             content: "저장 후에는 수정하거나 삭제할 수 없어요.\n2027년 연말결산에서 다시 만나요!",
             leftTitle: "아니요",
-            rightTitle: "봉인하기"
+            rightTitle: "보관하기"
         ) { [weak self] in
             self?.beginSealing()
         }
@@ -681,16 +676,53 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
     func handleExitRequest() -> Bool {
         guard state == .compose, dialogView == nil else { return false }
 
+        requestExit()
+        return true
+    }
+
+    private func requestExit() {
+        guard state == .compose, dialogView == nil else { return }
+
+        guard !textView.text.isEmpty else {
+            returnToIntro(clearingText: false)
+            return
+        }
+
         presentDialog(
-            title: "정말 나가시겠어요?",
-            content: "지금 나가면 작성한 내용이 삭제돼요.",
+            title: "지금 나가면 작성한 내용이 삭제돼요.\n정말 나가시겠어요?",
+            content: "",
             leftTitle: "아니요",
             rightTitle: "나가기"
         ) { [weak self] in
-            self?.onExitConfirmed?()
+            self?.returnToIntro(clearingText: true)
+        }
+    }
+
+    private func returnToIntro(clearingText: Bool) {
+        guard state == .compose, dialogView == nil else { return }
+
+        state = .intro
+        endEditing(true)
+
+        if clearingText {
+            textView.text = ""
+            placeholderLabel.isHidden = false
+            counterLabel.text = "0/\(maxLength)"
         }
 
-        return true
+        composeGroup.isUserInteractionEnabled = false
+        ctaButton.isEnabled = true
+
+        UIView.transition(with: ctaButton, duration: 0.2, options: .transitionCrossDissolve) {
+            self.ctaButton.setTitle("타임캡슐 쓰러가기", for: .normal)
+        }
+
+        UIView.animate(withDuration: 0.25) {
+            self.introGroup.alpha = 1
+            self.composeGroup.alpha = 0
+            self.headerTitleLabel.alpha = 0
+            self.ctaButton.alpha = 1
+        }
     }
 
     private func presentDialog(
@@ -707,6 +739,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         let dialog = Dialog()
 
         dialog.configure(
+            style: content.isEmpty ? .titleOnly : .normal,
             title: title,
             content: content,
             leftButtonTitle: leftTitle,
@@ -750,8 +783,37 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
         state = .sealing
         composeGroup.isUserInteractionEnabled = false
-        onSealed?(message)
 
+        guard let onSealRequested else {
+            playSealing()
+            return
+        }
+
+        onSealRequested(message) { [weak self] isSuccess in
+            guard let self, self.state == .sealing else { return }
+
+            if isSuccess {
+                self.playSealing()
+            } else {
+                self.failSealing()
+            }
+        }
+    }
+
+    private func failSealing() {
+        state = .compose
+        composeGroup.isUserInteractionEnabled = true
+
+        let toast = ToastMessage()
+        toast.configure(type: .basic, message: "보관하지 못했어요. 다시 시도해주세요.")
+        addSubview(toast)
+
+        toast.snp.makeConstraints {
+            $0.bottom.equalTo(ctaButton.snp.top).offset(-8)
+        }
+    }
+
+    private func playSealing() {
         UIView.animate(
             withDuration: 0.2,
             animations: {
@@ -848,6 +910,31 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
     // MARK: - Input
 
+    func textView(
+        _ textView: UITextView,
+        shouldChangeTextIn range: NSRange,
+        replacementText text: String
+    ) -> Bool {
+        guard !text.isEmpty else { return true }
+
+        let current = textView.text ?? ""
+        let removedCount = (current as NSString).substring(with: range).count
+        let remaining = maxLength - (current.count - removedCount)
+
+        guard text.count > remaining else { return true }
+
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+
+        if remaining > 0, let swiftRange = Range(range, in: current) {
+            var updated = current
+            updated.replaceSubrange(swiftRange, with: String(text.prefix(remaining)))
+            textView.text = updated
+            textViewDidChange(textView)
+        }
+
+        return false
+    }
+
     func textViewDidChange(_ textView: UITextView) {
         if textView.markedTextRange == nil, textView.text.count > maxLength {
             textView.text = String(textView.text.prefix(maxLength))
@@ -863,28 +950,26 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         _ gestureRecognizer: UIGestureRecognizer,
         shouldReceive touch: UITouch
     ) -> Bool {
-        !(touch.view?.isDescendant(of: textView) ?? false)
+        guard state == .compose, dialogView == nil, let touched = touch.view else { return false }
+
+        return !touched.isDescendant(of: textView) && !touched.isDescendant(of: ctaButton)
+    }
+
+    @objc private func handleBackgroundTap(_ gesture: UITapGestureRecognizer) {
+        let point = gesture.location(in: composeGroup)
+        let envelopeRect = CGRect(x: 16, y: 210, width: 343, height: 444.5)
+
+        endEditing(true)
+
+        guard !envelopeRect.contains(point) else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            self?.requestExit()
+        }
     }
 
     @objc private func dismissKeyboard() {
         endEditing(true)
-    }
-
-    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
-        guard
-            state == .compose,
-            let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-            let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double
-        else { return }
-
-        let local = convert(frame, from: nil)
-        let overlap = max(0, bounds.maxY - local.minY)
-
-        ctaBottomConstraint?.update(offset: overlap > 0 ? -(overlap + 12) : -50)
-
-        UIView.animate(withDuration: duration) {
-            self.layoutIfNeeded()
-        }
     }
 
     // MARK: - Seal Timeline

@@ -98,7 +98,9 @@ final class WrapUpViewModel {
         )
     }
     
-    func sealTimeCapsule(_ message: String) {}
+    func sealTimeCapsule(_ message: String) async -> Bool {
+        true
+    }
 
     func didTapPageSevenPrimary() {}
 }
