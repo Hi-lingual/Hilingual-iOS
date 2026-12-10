@@ -108,7 +108,6 @@ final class WrapUpPageFourView: BaseUIView {
     var onLatestDiaryTap: (() -> Void)?
 
     private let content: Content
-    private var clockRays: [UIView] = []
     private var latestDiaryTextTrailingToCardConstraint: Constraint?
     private var latestDiaryTextTrailingToImageConstraint: Constraint?
 
@@ -141,6 +140,12 @@ final class WrapUpPageFourView: BaseUIView {
 
     private let clockContainerView = UIView()
 
+    private let clockImageView: UIImageView = {
+        let imageView = UIImageView(image: UIImage(resource: .imgClockIos))
+        imageView.contentMode = .scaleAspectFit
+        return imageView
+    }()
+
     private let clockIconImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
@@ -155,15 +160,6 @@ final class WrapUpPageFourView: BaseUIView {
         label.textAlignment = .center
         return label
     }()
-
-    private let clockHourLabels: [UILabel] = ["0", "6", "12", "18"].map {
-        let label = UILabel()
-        label.text = $0
-        label.font = .pretendard(.cap_r_10)
-        label.textColor = .gray200
-        label.textAlignment = .center
-        return label
-    }
 
     private let hourFlipView = FlipDigitView()
     private let minuteFlipView = FlipDigitView()
@@ -235,7 +231,7 @@ final class WrapUpPageFourView: BaseUIView {
 
     override func setUI() {
         backgroundColor = .clear
-        configureClock()
+        clockContainerView.isUserInteractionEnabled = false
 
         addSubviews(
             youLabel,
@@ -246,16 +242,13 @@ final class WrapUpPageFourView: BaseUIView {
         )
 
         clockContainerView.addSubviews(
+            clockImageView,
             clockIconImageView,
             clockDescriptionLabel,
             hourFlipView,
             minuteFlipView,
             colonLabel
         )
-
-        clockHourLabels.forEach {
-            clockContainerView.addSubview($0)
-        }
 
         latestDiaryCardView.addSubviews(
             latestDiaryHeaderView,
@@ -296,37 +289,17 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         clockContainerView.snp.makeConstraints {
-            $0.top.equalTo(subtitleLabel.snp.bottom).offset(12)
+            $0.top.equalTo(subtitleLabel.snp.bottom).offset(52)
             $0.centerX.equalToSuperview()
-            $0.size.equalTo(290)
+            $0.size.equalTo(CGSize(width: 290, height: 175))
         }
 
-        clockHourLabels[0].snp.makeConstraints {
-            $0.centerX.equalToSuperview()
-            $0.top.equalToSuperview().offset(2)
-            $0.size.equalTo(CGSize(width: 24, height: 20))
-        }
-
-        clockHourLabels[1].snp.makeConstraints {
-            $0.centerY.equalToSuperview()
-            $0.trailing.equalToSuperview().offset(-2)
-            $0.size.equalTo(CGSize(width: 24, height: 20))
-        }
-
-        clockHourLabels[2].snp.makeConstraints {
-            $0.centerX.equalToSuperview()
-            $0.bottom.equalToSuperview().offset(-2)
-            $0.size.equalTo(CGSize(width: 28, height: 20))
-        }
-
-        clockHourLabels[3].snp.makeConstraints {
-            $0.centerY.equalToSuperview()
-            $0.leading.equalToSuperview().offset(2)
-            $0.size.equalTo(CGSize(width: 24, height: 20))
+        clockImageView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
         }
 
         clockIconImageView.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(75)
+            $0.top.equalToSuperview().offset(50)
             $0.centerX.equalToSuperview()
             $0.size.equalTo(20)
         }
@@ -337,15 +310,15 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         hourFlipView.snp.makeConstraints {
-            $0.top.equalTo(clockDescriptionLabel.snp.bottom).offset(8)
-            $0.trailing.equalTo(clockContainerView.snp.centerX).offset(-8)
-            $0.size.equalTo(CGSize(width: 56, height: 66))
+            $0.bottom.equalToSuperview()
+            $0.trailing.equalTo(clockContainerView.snp.centerX).offset(-6)
+            $0.size.equalTo(CGSize(width: 66, height: 75))
         }
 
         minuteFlipView.snp.makeConstraints {
             $0.centerY.equalTo(hourFlipView)
-            $0.leading.equalTo(clockContainerView.snp.centerX).offset(8)
-            $0.size.equalTo(CGSize(width: 56, height: 66))
+            $0.leading.equalTo(clockContainerView.snp.centerX).offset(6)
+            $0.size.equalTo(CGSize(width: 66, height: 75))
         }
 
         colonLabel.snp.makeConstraints {
@@ -355,7 +328,7 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         latestDiaryCardView.snp.makeConstraints {
-            $0.top.equalTo(clockHourLabels[2].snp.bottom).offset(12)
+            $0.top.equalTo(clockContainerView.snp.bottom).offset(54)
             $0.leading.trailing.equalToSuperview().inset(16)
             $0.height.equalTo(136)
         }
@@ -400,34 +373,6 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         latestDiaryTextTrailingToImageConstraint?.deactivate()
-    }
-
-    private func configureClock() {
-        clockContainerView.isUserInteractionEnabled = false
-
-        clockRays = (0..<24).map { index in
-            let ray = UIView()
-            ray.backgroundColor = .white
-
-            let isMainRay = index % 4 == 0
-            let isMediumRay = index % 2 == 0
-            let width: CGFloat = isMainRay ? 8 : (isMediumRay ? 6 : 4)
-            let height: CGFloat = isMainRay ? 28 : (isMediumRay ? 18 : 12)
-
-            ray.layer.cornerRadius = width / 2
-            clockContainerView.addSubview(ray)
-
-            ray.snp.makeConstraints {
-                $0.center.equalToSuperview()
-                $0.size.equalTo(CGSize(width: width, height: height))
-            }
-
-            let angle = CGFloat(index) * 15 * .pi / 180
-            ray.transform = CGAffineTransform(rotationAngle: angle)
-                .translatedBy(x: 0, y: -105)
-
-            return ray
-        }
     }
 
     private func configureContent() {
