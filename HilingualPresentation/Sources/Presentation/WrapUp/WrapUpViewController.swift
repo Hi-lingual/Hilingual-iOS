@@ -792,5 +792,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             message: "연말결산이 이미지로 저장되었어요."
         )
         view.addSubview(toast)
+
+        toast.snp.makeConstraints {
+            $0.bottom.equalTo(bottomButtonStackView.snp.top).offset(-8)
+        }
     }
 }
