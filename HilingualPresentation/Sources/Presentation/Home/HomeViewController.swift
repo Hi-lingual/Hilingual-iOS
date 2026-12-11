@@ -292,7 +292,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
-        guard !isLoadingWrapUp else { return }
+        guard WrapUpAvailability.shared.isAvailable, !isLoadingWrapUp else { return }
         isLoadingWrapUp = true
         let indicator = UIActivityIndicatorView(style: .large)
         indicator.center = view.center

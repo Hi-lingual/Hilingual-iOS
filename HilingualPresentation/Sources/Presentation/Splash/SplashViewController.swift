@@ -124,6 +124,7 @@ public final class SplashViewController: BaseUIViewController<SplashViewModel> {
                     print("🔥 RemoteConfig activate 실패: \(error.localizedDescription) → 기본값으로 버전 검사")
                 }
 
+                WrapUpAvailability.shared.refresh()
                 self.evaluateVersion()
             }
         }

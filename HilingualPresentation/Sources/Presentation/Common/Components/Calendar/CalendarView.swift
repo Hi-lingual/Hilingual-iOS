@@ -60,6 +60,11 @@ final class CalendarView: UIView {
         setupCalendarViews()
         bindHeaderActions()
         configureCalendars(for: currentDate)
+        updateWrapUpBanner()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(updateWrapUpBanner),
+            name: WrapUpAvailability.didChange, object: nil
+        )
     }
 
     required init?(coder: NSCoder) {
@@ -174,7 +179,22 @@ final class CalendarView: UIView {
 
     // TODO: 연말결산 이벤트 종료 후 제거
     @objc private func wrapUpBannerTapped() {
+        guard WrapUpAvailability.shared.isAvailable else { return }
         onWrapUpTapped?()
+    }
+
+    @objc private func updateWrapUpBanner() {
+        let isAvailable = WrapUpAvailability.shared.isAvailable
+        bannerView.isHidden = !isAvailable
+        headerView.snp.remakeConstraints {
+            if isAvailable {
+                $0.top.equalTo(bannerView.snp.bottom).offset(12)
+            } else {
+                $0.top.equalToSuperview().offset(16)
+            }
+            $0.horizontalEdges.equalToSuperview()
+        }
+        invalidateIntrinsicContentSize()
     }
 
     // MARK: - Calendar Config
@@ -240,10 +260,10 @@ final class CalendarView: UIView {
 
     override var intrinsicContentSize: CGSize {
         // TODO: 연말결산 이벤트 종료 후 bannerHeight 및 배너 관련 간격 제거
-        let bannerHeight: CGFloat = 72
+        let bannerHeight: CGFloat = bannerView.isHidden ? 0 : 72
         let headerHeight: CGFloat = 28
         let weekHeight: CGFloat = 20
-        let spacing: CGFloat = 16 + 12 + 12 + 8
+        let spacing: CGFloat = 16 + (bannerView.isHidden ? 0 : 12) + 12 + 8
         let contentHeight = calendarViews[1].intrinsicContentSize.height
 
         return CGSize(
