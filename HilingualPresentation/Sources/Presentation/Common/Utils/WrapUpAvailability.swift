@@ -13,6 +13,11 @@ final class WrapUpAvailability: NSObject {
 
     static let shared = WrapUpAvailability()
     static let didChange = Notification.Name("WrapUpAvailabilityDidChange")
+    static let defaults: [String: NSObject] = [
+        "wrapup_enabled": true as NSObject,
+        "wrapup_2026_start_at": "2026-12-15T00:00:00+09:00" as NSObject,
+        "wrapup_2026_end_at": "2027-01-16T00:00:00+09:00" as NSObject
+    ]
 
     private let remoteConfig = RemoteConfig.remoteConfig()
     private var timer: Timer?
@@ -37,11 +42,6 @@ final class WrapUpAvailability: NSObject {
 
     private override init() {
         super.init()
-        remoteConfig.setDefaults([
-            "wrapup_enabled": true as NSObject,
-            "wrapup_2026_start_at": "2026-12-15T00:00:00+09:00" as NSObject,
-            "wrapup_2026_end_at": "2027-01-16T00:00:00+09:00" as NSObject
-        ])
         NotificationCenter.default.addObserver(
             self, selector: #selector(refresh),
             name: UIApplication.didBecomeActiveNotification, object: nil

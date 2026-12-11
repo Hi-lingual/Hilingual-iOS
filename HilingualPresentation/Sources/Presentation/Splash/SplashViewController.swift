@@ -92,14 +92,15 @@ public final class SplashViewController: BaseUIViewController<SplashViewModel> {
     // MARK: - Remote Config Check
 
     private func checkRemoteConfigVersion() {
-        let defaults: [String: NSObject] = [
+        var defaults: [String: NSObject] = [
             "minimum_version_iOS": "1.0.0" as NSObject,
             "latestVersion": "1.0.0" as NSObject,
             "update_title": "새로운 버전이 업데이트 되었어요!" as NSObject,
             "update_message": "안정적인 서비스 사용을 위해 \n최신 버전으로 업데이트 해주세요." as NSObject,
             "update_link": "https://apps.apple.com/kr/app/id6752608763" as NSObject
         ]
-        FeatureFlagService.shared.configureDefaults()
+        defaults.merge(FeatureFlagService.defaults) { _, new in new }
+        defaults.merge(WrapUpAvailability.defaults) { _, new in new }
         remoteConfig.setDefaults(defaults)
 
         remoteConfig.fetch(withExpirationDuration: 0) { [weak self] _, error in
