@@ -234,14 +234,15 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         illustrationView.frame = CGRect(x: 24, y: 221, width: 327, height: 180)
 
         let headline = makeLabel(
-            "2026년의 나를 기록해 주세요",
-            font: UIFont.pretendard(.head_sb_20)
+            "2026년의 나를\n기록해 주세요",
+            font: UIFont.pretendard(.display_ko_eb_28),
+            lines: 2
         )
         headline.frame = CGRect(x: 0, y: 428, width: stageSize.width, height: 72)
 
         let subLabel = makeLabel(
             "2027년 연말결산 때 보내드릴게요!",
-            font: .pretendard(.head_sb_20)
+            font: .pretendard(.body_m_15)
         )
         subLabel.frame = CGRect(x: 0, y: 515, width: stageSize.width, height: 20)
 
@@ -587,7 +588,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
     private func setUpHeaderAndCTA() {
         headerTitleLabel.text = "2026년의 나를 기록해 주세요"
-        headerTitleLabel.font = UIFont.pretendard(.body_m_15).withSize(20)
+        headerTitleLabel.font = UIFont.pretendard(.head_sb_20)
         headerTitleLabel.textColor = .white
         headerTitleLabel.textAlignment = .center
         headerTitleLabel.frame = CGRect(x: 0, y: 149, width: stageSize.width, height: 28)
