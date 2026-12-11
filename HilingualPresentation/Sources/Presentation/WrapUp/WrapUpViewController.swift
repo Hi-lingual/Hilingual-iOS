@@ -285,10 +285,10 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             return
 
         case .two:
-            showPage(viewModel.hasDiaries ? .three : .six)
+            showPage(.three)
 
         case .three:
-            showPage(.four)
+            showPage(viewModel.hasDiaries ? .four : .six)
 
         case .four:
             showPage(.five)
@@ -325,7 +325,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             showPage(.four)
 
         case .six:
-            showPage(viewModel.hasDiaries ? .five : .two)
+            showPage(viewModel.hasDiaries ? .five : .three)
 
         case .seven:
             showPage(.six)
