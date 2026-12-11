@@ -128,28 +128,11 @@ final class WrapUpPageFiveView: BaseUIView {
     private let expandedLongHeight: CGFloat = 526
     private let fadeShift: CGFloat = 24
 
-    private let tipView = UIView()
-
-    private let tipTailView: UIView = {
-        let view = UIView()
-        view.backgroundColor = .white
-        view.layer.cornerRadius = 2
-        view.transform = CGAffineTransform(rotationAngle: .pi / 4)
-        view.isUserInteractionEnabled = false
-        return view
-    }()
-
-    private let tipLabel: UILabel = {
-        let label = UILabel()
-        label.text = "카드를 클릭하면 그날의 일기를 읽을 수 있어요!"
-        label.font = .pretendard(.body_m_15)
-        label.textColor = UIColor(
-            red: 10.0 / 255.0,
-            green: 18.0 / 255.0,
-            blue: 54.0 / 255.0,
-            alpha: 1
-        )
-        return label
+    private let tooltip: WrapUpToolTip = {
+        let tooltip = WrapUpToolTip()
+        tooltip.configure(text: "카드를 클릭하면 그날의 일기를 읽을 수 있어요!", type: .text)
+        tooltip.isUserInteractionEnabled = false
+        return tooltip
     }()
 
     private let firstCard = DiaryCardView(style: .first)
@@ -165,34 +148,13 @@ final class WrapUpPageFiveView: BaseUIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-
-        tipView.layer.shadowPath = UIBezierPath(
-            roundedRect: tipView.bounds,
-            cornerRadius: 19
-        ).cgPath
-    }
-
     override func setUI() {
         backgroundColor = .clear
 
-        tipView.backgroundColor = .white
-        tipView.layer.cornerRadius = 19
-        tipView.layer.shadowColor = UIColor.black.cgColor
-        tipView.layer.shadowOpacity = 0.25
-        tipView.layer.shadowRadius = 8
-        tipView.layer.shadowOffset = CGSize(width: 0, height: 6)
-
         addSubviews(
-            tipView,
+            tooltip,
             firstCard,
             longestCard
-        )
-
-        tipView.addSubviews(
-            tipTailView,
-            tipLabel
         )
 
         firstCard.configure(diary: content.firstDiary)
@@ -222,23 +184,11 @@ final class WrapUpPageFiveView: BaseUIView {
     }
 
     override func setLayout() {
-        tipView.snp.makeConstraints {
+        tooltip.snp.makeConstraints {
             $0.top.equalToSuperview().offset(idleTipTop)
             $0.centerX.equalToSuperview()
-            $0.height.equalTo(38)
             $0.leading.greaterThanOrEqualToSuperview().offset(8)
             $0.trailing.lessThanOrEqualToSuperview().offset(-8)
-        }
-
-        tipLabel.snp.makeConstraints {
-            $0.center.equalToSuperview()
-            $0.leading.trailing.equalToSuperview().inset(16)
-        }
-
-        tipTailView.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(31)
-            $0.centerX.equalToSuperview()
-            $0.size.equalTo(12)
         }
 
         firstCard.snp.makeConstraints {
@@ -389,7 +339,7 @@ final class WrapUpPageFiveView: BaseUIView {
             }
         }
 
-        tipView.layer.removeAllAnimations()
+        tooltip.layer.removeAllAnimations()
     }
 
     private func setTipVisible(_ visible: Bool) {
@@ -398,8 +348,8 @@ final class WrapUpPageFiveView: BaseUIView {
             curve: .ease,
             delay: visible ? 0.35 : 0
         ) {
-            self.tipView.alpha = visible ? 1 : 0
-            self.tipView.transform = visible
+            self.tooltip.alpha = visible ? 1 : 0
+            self.tooltip.transform = visible
                 ? .identity
                 : CGAffineTransform(translationX: 0, y: -6)
         }
@@ -591,8 +541,8 @@ final class WrapUpPageFiveView: BaseUIView {
 
         bringSubviewToFront(longestCard)
 
-        tipView.alpha = 1
-        tipView.transform = .identity
+        tooltip.alpha = 1
+        tooltip.transform = .identity
     }
 
     var shareGroupCenterY: CGFloat {
@@ -604,7 +554,7 @@ final class WrapUpPageFiveView: BaseUIView {
     func prepareForShareLayout() {
         applyIdleState()
 
-        tipView.isHidden = true
+        tooltip.isHidden = true
 
         layoutIfNeeded()
     }
