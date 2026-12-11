@@ -14,10 +14,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         let nickname: String
         let isSealed: Bool
 
-        static let mock = Content(
-            nickname: "하이링",
-            isSealed: false
-        )
+
     }
 
     private enum State {
@@ -785,7 +782,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         composeGroup.isUserInteractionEnabled = false
 
         guard let onSealRequested else {
-            playSealing()
+            failSealing()
             return
         }
 

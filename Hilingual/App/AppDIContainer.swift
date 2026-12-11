@@ -546,6 +546,30 @@ extension AppDIContainer {
     }
 }
 
+// MARK: - WrapUpDIContainer
+
+extension AppDIContainer {
+    private func makeWrapUpService() -> WrapUpService {
+        return DefaultWrapUpService()
+    }
+
+    private func makeWrapUpRepository() -> WrapUpRepository {
+        return DefaultWrapUpRepository(service: makeWrapUpService())
+    }
+
+    private func makeWrapUpUseCase() -> WrapUpUseCase {
+        return DefaultWrapUpUseCase(repository: makeWrapUpRepository())
+    }
+
+    public func makeWrapUpViewController() async throws -> WrapUpViewController {
+        let useCase = makeWrapUpUseCase()
+        let wrapUp = try await useCase.fetchWrapUp()
+        let viewModel = WrapUpViewModel(wrapUp: wrapUp, useCase: useCase)
+        await viewModel.loadDiaryImages()
+        return WrapUpViewController(viewModel: viewModel)
+    }
+}
+
 // MARK: - WidgetDIContainer
 
 extension AppDIContainer {

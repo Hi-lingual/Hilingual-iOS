@@ -11,14 +11,14 @@ import SafariServices
 import SnapKit
 import HilingualCore
 
-final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate {
+public final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate {
 
     // MARK: - Properties
 
     private let viewModel: WrapUpViewModel
     private var cancellables = Set<AnyCancellable>()
 
-    var onWriteDiary: (() -> Void)?
+    public var onWriteDiary: (() -> Void)?
     
     private enum Page {
         case intro
@@ -29,7 +29,6 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         case six
         case seven
 
-        // 화면 명세 P1~P7에 대응하는 이벤트 속성은 P0~P6이다.
         var analyticsPage: AnalyticsEvent.YearendPage {
             switch self {
             case .intro: return .p0
@@ -57,14 +56,13 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     private var pageSevenView: WrapUpPageSevenView?
     private var diaryDetailView: WrapUpDiaryDetailView?
     private var isDiaryDetailVisible = false
-    private var isTimeCapsuleSealed = false
 
     private var isSelectingDiaryCard: Bool {
         currentPage == .five && pageFiveView?.isSelecting == true
     }
 
     private var isPageSixSealed: Bool {
-        isTimeCapsuleSealed || viewModel.pageSixContent.isSealed
+        viewModel.isTimeCapsuleSealed
     }
 
     private var isPageSixLocked: Bool {
@@ -132,17 +130,17 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
 
     // MARK: - Life Cycle
 
-    init(viewModel: WrapUpViewModel) {
+    public init(viewModel: WrapUpViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required public init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func viewDidLoad() {
+    public override func viewDidLoad() {
         super.viewDidLoad()
         setUI()
         setLayout()
@@ -150,7 +148,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         bind(viewModel: viewModel)
     }
 
-    override func viewDidAppear(_ animated: Bool) {
+    public override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         trackCurrentPage()
     }
@@ -158,7 +156,6 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     // MARK: - Analytics
 
     private func trackCurrentPage() {
-        // 공유 시트나 설문에서 복귀한 경우 같은 페이지를 중복 집계하지 않는다.
         guard viewIfLoaded?.window != nil, lastTrackedPage != currentPage else { return }
         AmplitudeManager.shared.send(
             .viewYearend(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
@@ -240,7 +237,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         view.addGestureRecognizer(tap)
     }
     
-    override func viewDidLayoutSubviews() {
+    public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         backgroundGradientLayer.frame = view.bounds
     }
@@ -288,7 +285,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             return
 
         case .two:
-            showPage(.three)
+            showPage(viewModel.hasDiaries ? .three : .six)
 
         case .three:
             showPage(.four)
@@ -328,14 +325,14 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             showPage(.four)
 
         case .six:
-            showPage(.five)
+            showPage(viewModel.hasDiaries ? .five : .two)
 
         case .seven:
             showPage(.six)
         }
     }
 
-    func gestureRecognizer(
+    public func gestureRecognizer(
         _ gestureRecognizer: UIGestureRecognizer,
         shouldReceive touch: UITouch
     ) -> Bool {
@@ -554,7 +551,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 pageSixView?.isHidden = true
                 pageSevenView?.isHidden = true
 
-                let content = viewModel.pageFourContent
+                guard let content = viewModel.pageFourContent else { return }
 
                 configurePageFourBackground(
                     writingType: content.writingType
@@ -587,8 +584,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                 pageSevenView?.isHidden = true
 
                 if pageFiveView == nil {
+                    guard let content = viewModel.pageFiveContent else { return }
                     let cardView = WrapUpPageFiveView(
-                        content: viewModel.pageFiveContent
+                        content: content
                     )
                     cardView.onSelectionStateChanged = { [weak self] isSelected in
                         self?.bottomButtonStackView.isHidden = isSelected
@@ -623,13 +621,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
                         guard let self else { return }
 
                         Task { @MainActor in
-                            let isSuccess = await self.viewModel.sealTimeCapsule(message)
-
-                            if isSuccess {
-                                self.isTimeCapsuleSealed = true
-                            }
-
-                            completion(isSuccess)
+                            completion(await self.viewModel.sealTimeCapsule(message))
                         }
                     }
 
@@ -696,13 +688,11 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         guard currentPage == .four, !isDiaryDetailVisible else { return }
         isDiaryDetailVisible = true
 
-        let page = viewModel.pageFourContent
-        let detailView = WrapUpDiaryDetailView(
-            content: .mock(
-                date: page.latestDiaryDate,
-                time: page.latestDiaryTime
-            )
-        )
+        guard let content = viewModel.latestDiaryContent else {
+            isDiaryDetailVisible = false
+            return
+        }
+        let detailView = WrapUpDiaryDetailView(content: content)
         detailView.onClose = { [weak self] in
             self?.hideDiaryDetail()
         }
@@ -774,7 +764,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
     
     @MainActor
-    private func makeCurrentShareImage() -> UIImage {
+    private func makeCurrentShareImage() -> UIImage? {
         switch currentPage {
         case .intro, .two:
             return WrapUpPageTwoView.makeShareImage(
@@ -787,14 +777,15 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             )
             
         case .four:
-            return WrapUpPageFourView.makeShareImage(
-                content: viewModel.pageFourContent
-            )
+            guard let content = viewModel.pageFourContent else { return nil }
+            return WrapUpPageFourView.makeShareImage(content: content)
 
-        case .five, .six, .seven:
-            return WrapUpPageFiveView.makeShareImage(
-                content: viewModel.pageFiveContent
-            )
+        case .five:
+            guard let content = viewModel.pageFiveContent else { return nil }
+            return WrapUpPageFiveView.makeShareImage(content: content)
+
+        case .six, .seven:
+            return nil
         }
     }
 
@@ -802,7 +793,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         AmplitudeManager.shared.send(
             .clickYearendSave(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
         )
-        let image = makeCurrentShareImage()
+        guard let image = makeCurrentShareImage() else { return }
 
         Task { @MainActor in
             do {
@@ -818,7 +809,7 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         AmplitudeManager.shared.send(
             .clickYearendShare(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
         )
-        let image = makeCurrentShareImage()
+        guard let image = makeCurrentShareImage() else { return }
 
         WrapUpImageExporter.share(
             image,

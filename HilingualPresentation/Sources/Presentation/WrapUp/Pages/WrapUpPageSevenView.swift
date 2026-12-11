@@ -14,10 +14,6 @@ final class WrapUpPageSevenView: BaseUIView {
         let nickname: String
         let hasDiaries: Bool
 
-        static let mock = Content(
-            nickname: "하이링",
-            hasDiaries: true
-        )
     }
 
     private enum Asset {

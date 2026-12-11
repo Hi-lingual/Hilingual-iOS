@@ -31,24 +31,9 @@ final class WrapUpPageFiveView: BaseUIView {
         let firstDiary: Diary
         let longestDiary: Diary
         let hasOnlyOneDiary: Bool
+        let isSameDiary: Bool
 
-        static let mock = Content(
-            firstDiary: Diary(
-                date: "8월 21일 목요일",
-                text: "Today was the most stressful day in 2025 for me. It was the team building day at SOPT."
-            ),
-            longestDiary: Diary(
-                date: "11월 21일 목요일",
-                text: """
-                Today was the most stressful day in 2025 for me. It was the team building day at SOPT. I dreaded this day because I didn't know what to expect. The process was complicated and the groups were only revealed on the day itself, so there was no way to prepare in advance.
 
-                But once we sat down together, things started to feel different. I got to know the people around me, and the day became much more enjoyable than I had expected.
-
-                I kept telling myself to stay calm and just take it one step at a time. In the end, everything worked out better than I could have hoped.
-                """
-            ),
-            hasOnlyOneDiary: false
-        )
     }
 
     private enum OpenState {
@@ -109,8 +94,7 @@ final class WrapUpPageFiveView: BaseUIView {
 
     private var isLongestOnly: Bool {
         !content.hasOnlyOneDiary &&
-        content.firstDiary.date == content.longestDiary.date &&
-        content.firstDiary.text == content.longestDiary.text
+        content.isSameDiary
     }
 
     private var isSingle: Bool {

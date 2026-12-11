@@ -269,23 +269,3 @@ final class WrapUpDiaryDetailView: BaseUIView, UIScrollViewDelegate {
         onClose?()
     }
 }
-
-// MARK: - Mock
-
-extension WrapUpDiaryDetailView.Content {
-
-    static func mock(date: String, time: String) -> Self {
-        Self(
-            headerTitle: "Up Late Writing... at \(time)",
-            date: date,
-            imageURL: URL(string: "https://picsum.photos/id/237/622/336"),
-            text: """
-            Today was the most stressful day in 2025 for me. It was the team building day at SOPT. I dreaded this day because I didn't know what to expect. The process was complicated and the groups were only revealed on the day itself, so setting the team in advance was impossible.
-
-            However, after the first hour, things started to feel a lot lighter. Everyone was nervous in the same way, and that made it easier to talk. By lunch, we had already decided on a team name and a rough plan for the project.
-
-            In the evening, I looked back at the day and realized that most of my worries were bigger in my head than in real life. I want to remember this feeling the next time I'm afraid of something new.
-            """
-        )
-    }
-}

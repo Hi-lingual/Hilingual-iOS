@@ -40,6 +40,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private var rewardedInterstitial: RewardedInterstitialAd?
     private var didEarnRecoveryReward = false
     private var recoveryTransitionOverlay: UIView?
+    private var isLoadingWrapUp = false
     
     // MARK: - Life Cycle
     
@@ -291,18 +292,37 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
-        let viewModel = WrapUpViewModel(
-            diaryCount: 0,
-            nickname: UserDefaults.standard.string(forKey: "currentUser.nickname") ?? "Happy"
-        )
-        
-        let wrapUpVC = WrapUpViewController(viewModel: viewModel)
-        wrapUpVC.hidesBottomBarWhenPushed = true
-        wrapUpVC.onWriteDiary = { [weak self] in
-            self?.closeWrapUpAndWriteTodayDiary()
+        guard !isLoadingWrapUp else { return }
+        isLoadingWrapUp = true
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.center = view.center
+        view.addSubview(indicator)
+        indicator.startAnimating()
+
+        Task { @MainActor [weak self] in
+            guard let self else {
+                indicator.removeFromSuperview()
+                return
+            }
+            defer {
+                self.isLoadingWrapUp = false
+                indicator.removeFromSuperview()
+            }
+            do {
+                let wrapUpVC = try await self.diContainer.makeWrapUpViewController()
+                guard self.navigationController?.topViewController === self else { return }
+                wrapUpVC.hidesBottomBarWhenPushed = true
+                wrapUpVC.onWriteDiary = { [weak self] in
+                    self?.closeWrapUpAndWriteTodayDiary()
+                }
+                self.navigationController?.pushViewController(wrapUpVC, animated: true)
+            } catch {
+                guard self.navigationController?.topViewController === self else { return }
+                self.errorPresenter.show(error, form: .modal, page: .home) { [weak self] in
+                    self?.goToWrapUpView()
+                }
+            }
         }
-        
-        navigationController?.pushViewController(wrapUpVC, animated: true)
     }
     
     // TODO: 연말결산 이벤트 종료 후 제거

@@ -7,7 +7,6 @@
 
 import UIKit
 import SnapKit
-import Kingfisher
 
 final class WrapUpPageFourView: BaseUIView {
 
@@ -87,6 +86,7 @@ final class WrapUpPageFourView: BaseUIView {
         let latestDiaryDate: String
         let latestDiaryTime: String
         let latestDiaryText: String
+        let latestDiaryImage: UIImage?
 
         init(
             writingType: WritingType,
@@ -94,7 +94,8 @@ final class WrapUpPageFourView: BaseUIView {
             averageMinute: Int,
             latestDiaryDate: String,
             latestDiaryTime: String,
-            latestDiaryText: String
+            latestDiaryText: String,
+            latestDiaryImage: UIImage? = nil
         ) {
             self.writingType = writingType
             self.averageHour = averageHour
@@ -102,6 +103,7 @@ final class WrapUpPageFourView: BaseUIView {
             self.latestDiaryDate = latestDiaryDate
             self.latestDiaryTime = latestDiaryTime
             self.latestDiaryText = latestDiaryText
+            self.latestDiaryImage = latestDiaryImage
         }
     }
 
@@ -390,7 +392,7 @@ final class WrapUpPageFourView: BaseUIView {
         latestDiaryDateLabel.text = content.latestDiaryDate
         latestDiaryTextLabel.text = content.latestDiaryText
 
-        configureLatestDiaryImage(with: nil)
+        configureLatestDiaryImage(content.latestDiaryImage)
     }
 
     @objc private func latestDiaryDidTap() {
@@ -495,32 +497,18 @@ final class WrapUpPageFourView: BaseUIView {
         colonLabel.layer.add(animation, forKey: "colonBlink")
     }
 
-    private func configureLatestDiaryImage(with url: URL?) {
-        guard let url else {
-            latestDiaryImageView.kf.cancelDownloadTask()
-            latestDiaryImageView.image = nil
-            latestDiaryImageView.isHidden = true
-
+    private func configureLatestDiaryImage(_ image: UIImage?) {
+        latestDiaryImageView.image = image
+        latestDiaryImageView.isHidden = image == nil
+        if image == nil {
             latestDiaryTextTrailingToImageConstraint?.deactivate()
             latestDiaryTextTrailingToCardConstraint?.activate()
-
-            return
-        }
-
-        latestDiaryImageView.kf.setImage(with: url) { [weak self] result in
-            guard let self else { return }
-
-            switch result {
-            case .success:
-                self.latestDiaryImageView.isHidden = false
-                self.latestDiaryTextTrailingToCardConstraint?.deactivate()
-                self.latestDiaryTextTrailingToImageConstraint?.activate()
-
-            case .failure:
-                self.configureLatestDiaryImage(with: nil)
-            }
+        } else {
+            latestDiaryTextTrailingToCardConstraint?.deactivate()
+            latestDiaryTextTrailingToImageConstraint?.activate()
         }
     }
+
 }
 
 private final class HalfDigitView: UIView {
