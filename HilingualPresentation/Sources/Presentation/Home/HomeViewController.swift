@@ -194,6 +194,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         
         // TODO: 연말결산 이벤트 종료 후 제거
         homeView.calendarView.onWrapUpTapped = { [weak self] in
+            AmplitudeManager.shared.send(.wrapupBannerClick)
             self?.goToWrapUpView()
         }
 

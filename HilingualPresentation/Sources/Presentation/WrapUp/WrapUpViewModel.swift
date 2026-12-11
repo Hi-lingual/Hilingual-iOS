@@ -7,6 +7,7 @@
 
 import Combine
 import Foundation
+import HilingualCore
 
 @MainActor
 final class WrapUpViewModel {
@@ -24,6 +25,17 @@ final class WrapUpViewModel {
 
     private let diaryCount: Int
     private let nickname: String
+
+    var analyticsFlow: AnalyticsEvent.YearendFlow {
+        switch diaryCount {
+        case 10...:
+            return .a
+        case 1...9:
+            return .b
+        default:
+            return .c
+        }
+    }
 
     // MARK: - Mock Data
 

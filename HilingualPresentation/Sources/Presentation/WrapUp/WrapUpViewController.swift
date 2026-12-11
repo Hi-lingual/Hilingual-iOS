@@ -9,6 +9,7 @@ import UIKit
 import Combine
 import SafariServices
 import SnapKit
+import HilingualCore
 
 final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate {
 
@@ -27,11 +28,25 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         case five
         case six
         case seven
+
+        // 화면 명세 P1~P7에 대응하는 이벤트 속성은 P0~P6이다.
+        var analyticsPage: AnalyticsEvent.YearendPage {
+            switch self {
+            case .intro: return .p0
+            case .two: return .p1
+            case .three: return .p2
+            case .four: return .p3
+            case .five: return .p4
+            case .six: return .p5
+            case .seven: return .p6
+            }
+        }
     }
 
     private static let surveyURL = URL(string: "https://forms.gle/wxovvJJxKpojVuM89")
 
     private var currentPage: Page = .intro
+    private var lastTrackedPage: Page?
 
     private var levelCardView: WrapUpPageTwoView?
     private var pageThreeView: WrapUpPageThreeView?
@@ -133,6 +148,22 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
         setLayout()
         setDelegate()
         bind(viewModel: viewModel)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        trackCurrentPage()
+    }
+
+    // MARK: - Analytics
+
+    private func trackCurrentPage() {
+        // 공유 시트나 설문에서 복귀한 경우 같은 페이지를 중복 집계하지 않는다.
+        guard viewIfLoaded?.window != nil, lastTrackedPage != currentPage else { return }
+        AmplitudeManager.shared.send(
+            .viewYearend(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
+        )
+        lastTrackedPage = currentPage
     }
 
     // MARK: - Setup Methods
@@ -655,6 +686,8 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
             view.bringSubviewToFront(closeButton)
             view.bringSubviewToFront(bottomButtonStackView)
         }
+
+        trackCurrentPage()
     }
 
     // MARK: - Diary Detail
@@ -766,6 +799,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
 
     @objc private func saveDidTap() {
+        AmplitudeManager.shared.send(
+            .clickYearendSave(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
+        )
         let image = makeCurrentShareImage()
 
         Task { @MainActor in
@@ -779,6 +815,9 @@ final class WrapUpViewController: UIViewController, UIGestureRecognizerDelegate 
     }
 
     @objc private func shareDidTap() {
+        AmplitudeManager.shared.send(
+            .clickYearendShare(page: currentPage.analyticsPage, flow: viewModel.analyticsFlow)
+        )
         let image = makeCurrentShareImage()
 
         WrapUpImageExporter.share(
