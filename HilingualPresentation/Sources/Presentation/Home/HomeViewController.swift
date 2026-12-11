@@ -24,6 +24,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private let notificationPermissionModal = NotificationReminderModalView()
     private let input = HomeViewModel.Input()
     private var currentDateRequestCancellable: AnyCancellable?
+    private var diaryDetailFetchCancellable: AnyCancellable?
     private var pendingDraftDate: Date?
     private var pendingDraftTopic: (String, String)?
     private var pendingDraftIsRecovery = false
@@ -41,6 +42,10 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private var didEarnRecoveryReward = false
     private var recoveryTransitionOverlay: UIView?
     private var isLoadingWrapUp = false
+    private var diaryInterstitial: InterstitialAd?
+    private var diaryInterstitialLoadedAt: Date?
+    private var isLoadingDiaryInterstitial = false
+    private var pendingDiaryAd: (ad: InterstitialAd, diaryId: Int?)?
     
     // MARK: - Life Cycle
     
@@ -220,13 +225,12 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             guard let self,
                   let date = self.homeView.calendarView.selectedDate else { return }
             
-            self.viewModel?.fetchDiary(for: date)
+            self.diaryDetailFetchCancellable = self.viewModel?.fetchDiary(for: date)
                 .receive(on: RunLoop.main)
                 .sink(receiveCompletion: { _ in }, receiveValue: { [weak self] diary in
                     guard let self, let diary else { return }
-                    self.goToDiaryDetailView(diaryId: diary.diaryId)
+                    self.openDiaryDetail(diaryId: diary.diaryId, isAdWatched: diary.isAdWatched)
                 })
-                .store(in: &self.viewModel!.cancellables)
         }
 
         homeView.selectedInfo.onMoreButtonTapped = { [weak self] _ in
@@ -258,7 +262,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 self.showDialog(for: .unpublish, diaryId: diaryId)
 
             case .delete:
-                break
+                AmplitudeManager.shared.send(.clickHomeDeleteModal)
+                self.dismissMenu()
+                self.showDialog(for: .delete, diaryId: diaryId)
             }
         }
         
@@ -632,6 +638,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                     guard let self else { return }
                     
                     if let diary {
+                        if !diary.isAdWatched { self.preloadDiaryInterstitialIfNeeded() }
                         self.homeView.selectedInfo.updateView(
                             for: date,
                             diaryId: diary.diaryId,
@@ -865,7 +872,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         homeView.selectedInfo.menu.snp.remakeConstraints {
             $0.top.equalTo(homeView.selectedInfo.moreImageView.snp.bottom).offset(4)
             $0.trailing.equalTo(homeView.selectedInfo.moreImageView.snp.trailing)
-            $0.height.equalTo(48)
+            $0.height.equalTo(96)
             $0.width.equalTo(182)
         }
 
@@ -965,15 +972,13 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             dialog.configure(
                 style: .normal,
                 title: "영어 일기를 삭제하시겠어요?",
-                content: "작성한 일기를 삭제한 날짜에는\n다시 일기를 작성할 수 없어요.",
-                leftButtonTitle: "아니요",
-                rightButtonTitle: "삭제하기",
-                leftAction: { [weak dialog] in
-                    dialog?.dismiss()
-                },
-                rightAction: { [weak self] in
+                content: "삭제한 일기를 다시 작성하기 위해서는\n기록 살리기권이 필요해요.",
+                leftButtonTitle: "삭제하기",
+                rightButtonTitle: "아니요",
+                leftAction: { [weak self] in
                     guard let self else { return }
                     
+                    AmplitudeManager.shared.send(.clickHomeDeleteBtn)
                     self.viewModel?.deleteDiary(diaryId: diaryId)
                         .receive(on: RunLoop.main)
                         .sink(receiveCompletion: { [weak self] completion in
@@ -1010,6 +1015,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                             self.dialog.dismiss()
                         })
                         .store(in: &self.viewModel!.cancellables)
+                },
+                rightAction: { [weak dialog] in
+                    dialog?.dismiss()
                 }
             )
         }
@@ -1045,7 +1053,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             .receive(on: RunLoop.main)
             .sink(receiveCompletion: { _ in }, receiveValue: { [weak self] diary in
                 guard let self, let diary else { return }
-                self.goToDiaryDetailView(diaryId: diary.diaryId)
+                self.openDiaryDetail(diaryId: diary.diaryId, isAdWatched: diary.isAdWatched)
             })
             .store(in: &viewModel!.cancellables)
     }
@@ -1087,7 +1095,7 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
         }
     }
     
-    private func goToDiaryDetailView(diaryId: Int) {
+    private func goToDiaryDetailView(diaryId: Int, animated: Bool = true) {
         AmplitudeManager.shared.send(
             .clickHomeDiaryView(
                 entryId: String(diaryId),
@@ -1095,11 +1103,10 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
                 openTime: Date().timeIntervalSince1970
             )
         )
-
+        
         let detailVC = diContainer.makeDiaryDetailViewController(diaryId: diaryId)
         detailVC.hidesBottomBarWhenPushed = true
-
-        navigationController?.pushViewController(detailVC, animated: true)
+        navigationController?.pushViewController(detailVC, animated: animated)
     }
     
     private func goToMyFeedProefileView() {
@@ -1307,12 +1314,69 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
             })
             .store(in: &viewModel!.cancellables)
     }
+    
+    // MARK: - Diary Interstitial
+
+    private var hasValidDiaryInterstitial: Bool {
+        guard diaryInterstitial != nil,
+              let loadedAt = diaryInterstitialLoadedAt else { return false }
+        return Date().timeIntervalSince(loadedAt) < 3600
+    }
+
+    private func preloadDiaryInterstitialIfNeeded() {
+        guard !isLoadingDiaryInterstitial, !hasValidDiaryInterstitial else { return }
+        isLoadingDiaryInterstitial = true
+
+        let unitID = Bundle.main.infoDictionary?["AD_INTERSTITIAL_UNIT_ID"] as? String ?? ""
+
+        InterstitialAd.load(with: unitID, request: Request()) { [weak self] ad, _ in
+            nonisolated(unsafe) let loadedAd = ad
+
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isLoadingDiaryInterstitial = false
+                guard let loadedAd else { return }
+                self.diaryInterstitial = loadedAd
+                self.diaryInterstitialLoadedAt = Date()
+            }
+        }
+    }
+
+    private func openDiaryDetail(diaryId: Int, isAdWatched: Bool) {
+        guard !isAdWatched,
+              hasValidDiaryInterstitial,
+              let ad = diaryInterstitial else {
+            goToDiaryDetailView(diaryId: diaryId)
+            return
+        }
+
+        diaryInterstitial = nil
+        diaryInterstitialLoadedAt = nil
+        pendingDiaryAd = (ad, diaryId)
+        ad.fullScreenContentDelegate = self
+        ad.present(from: self)
+    }
 }
 
 // MARK: - FullScreenContentDelegate
 
 extension HomeViewController: FullScreenContentDelegate {
+    public func adWillDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        guard let pending = pendingDiaryAd, ad === pending.ad,
+              let diaryId = pending.diaryId else { return }
+
+        pendingDiaryAd = (pending.ad, nil)
+        AmplitudeManager.shared.send(.viewAdAction(result: .completed, page: .home))
+        viewModel?.patchDiaryAdWatch(diaryId: diaryId)
+        goToDiaryDetailView(diaryId: diaryId, animated: false)
+    }
+    
     public func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        if let pending = pendingDiaryAd, ad === pending.ad {
+            pendingDiaryAd = nil
+            return
+        }
+
         guard let recoveryDate = pendingRecoveryDate else {
             resetRecoveryAdState()
             return
@@ -1346,6 +1410,16 @@ extension HomeViewController: FullScreenContentDelegate {
         _ ad: FullScreenPresentingAd,
         didFailToPresentFullScreenContentWithError error: Error
     ) {
+        if let pending = pendingDiaryAd, ad === pending.ad {
+            pendingDiaryAd = nil
+            print("🚨 일기 전면 광고 표시 실패: \(error)")
+            AmplitudeManager.shared.send(.viewAdAction(result: .failed, page: .home))
+            if let diaryId = pending.diaryId {
+                goToDiaryDetailView(diaryId: diaryId)
+            }
+            return
+        }
+        
         print("🚨 전면 광고 표시 실패: \(error)")
         resetRecoveryAdState()
         showRecoveryAdFailureDialog()

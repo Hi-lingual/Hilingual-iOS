@@ -48,13 +48,14 @@ final class DiaryWritingView: BaseUIView {
         config.imagePadding = 4
         config.baseForegroundColor = .gray500
         config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
-        
+        config.background.backgroundColor = .clear
+        config.background.strokeColor = .gray200
+        config.background.strokeWidth = 1
+        config.background.cornerRadius = 8
+        config.cornerStyle = .fixed
+
         button.configuration = config
-        button.layer.borderWidth = 1
-        button.layer.borderColor = UIColor.gray200.cgColor
-        button.layer.cornerRadius = 8
-        button.clipsToBounds = true
-        
+
         return button
     }()
     
