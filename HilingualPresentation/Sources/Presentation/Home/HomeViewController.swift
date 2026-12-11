@@ -41,6 +41,8 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private var rewardedInterstitial: RewardedInterstitialAd?
     private var didEarnRecoveryReward = false
     private var recoveryTransitionOverlay: UIView?
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private let wrapUpBanner = WrapUpBanner()
     private var isLoadingWrapUp = false
     private var diaryInterstitial: InterstitialAd?
     private var diaryInterstitialLoadedAt: Date?
@@ -199,10 +201,12 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     public override func addTarget() {
         
         // TODO: 연말결산 이벤트 종료 후 제거
-        homeView.calendarView.onWrapUpTapped = { [weak self] in
-            AmplitudeManager.shared.send(.wrapupBannerClick)
-            self?.goToWrapUpView()
-        }
+        wrapUpBanner.addTarget(self, action: #selector(wrapUpBannerTapped), for: .touchUpInside)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(updateWrapUpBanner),
+            name: WrapUpAvailability.didChange, object: nil
+        )
+        updateWrapUpBanner()
 
         homeView.selectedInfo.cardTopicView.onTapWriteDiary = { [weak self] in
             guard let self else { return }
@@ -296,6 +300,22 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     
     // MARK: - Private Methods
     
+    // TODO: 연말결산 이벤트 종료 후 제거
+    @objc private func updateWrapUpBanner() {
+        let isAvailable = WrapUpAvailability.shared.isAvailable
+        homeView.calendarView.setTopAccessory(
+            isAvailable ? wrapUpBanner : nil,
+            height: isAvailable ? 72 : 0
+        )
+    }
+
+    // TODO: 연말결산 이벤트 종료 후 제거
+    @objc private func wrapUpBannerTapped() {
+        guard WrapUpAvailability.shared.isAvailable else { return }
+        AmplitudeManager.shared.send(.wrapupBannerClick)
+        goToWrapUpView()
+    }
+
     // TODO: 연말결산 이벤트 종료 후 제거
     private func goToWrapUpView() {
         guard WrapUpAvailability.shared.isAvailable, !isLoadingWrapUp else { return }
