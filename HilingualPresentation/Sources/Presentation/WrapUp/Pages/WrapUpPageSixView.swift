@@ -430,6 +430,13 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         tap.cancelsTouchesInView = false
         tap.delegate = self
         addGestureRecognizer(tap)
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillChangeFrame(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
     }
 
     private func makeEnvelopeBodyPath() -> CGPath {
@@ -968,6 +975,37 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
 
     @objc private func dismissKeyboard() {
         endEditing(true)
+    }
+
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard
+            let window,
+            let info = notification.userInfo,
+            let endFrame = (info[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+            let duration = info[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double
+        else { return }
+
+        let curve = (info[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt) ?? 7
+        let options = UIView.AnimationOptions(rawValue: curve << 16)
+
+        let isKeyboardVisible = textView.isFirstResponder && endFrame.minY < window.bounds.height
+        var shift: CGFloat = 0
+
+        if isKeyboardVisible, state == .compose {
+            let keyboardTop = convert(endFrame, from: nil).minY
+            let currentShift = -composeGroup.transform.ty
+            let counterBottom = convert(counterLabel.bounds, from: counterLabel).maxY + currentShift
+
+            shift = max(0, counterBottom + 8 - keyboardTop)
+        }
+
+        UIView.animate(withDuration: duration, delay: 0, options: options) {
+            self.composeGroup.transform = CGAffineTransform(translationX: 0, y: -shift)
+
+            if self.state == .compose {
+                self.headerTitleLabel.alpha = shift > 0 ? 0 : 1
+            }
+        }
     }
 
     // MARK: - Seal Timeline
