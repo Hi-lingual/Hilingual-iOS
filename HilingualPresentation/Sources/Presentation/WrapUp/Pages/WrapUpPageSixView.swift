@@ -77,6 +77,7 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
     private let counterLabel = UILabel()
     private let textView = UITextView()
     private let ctaButton = UIButton(type: .custom)
+    private let loadingIndicator = UIActivityIndicatorView(style: .medium)
 
     init(content: Content) {
         self.content = content
@@ -616,6 +617,14 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         ctaButton.setTitle("타임캡슐 쓰러가기", for: .normal)
         ctaButton.setTitleColor(.hilingualBlack, for: .normal)
         ctaButton.addTarget(self, action: #selector(ctaTapped), for: .touchUpInside)
+
+        loadingIndicator.color = .hilingualBlack
+        loadingIndicator.hidesWhenStopped = true
+        ctaButton.addSubview(loadingIndicator)
+
+        loadingIndicator.snp.makeConstraints {
+            $0.center.equalToSuperview()
+        }
     }
 
     private func applySealedAppearance() {
@@ -794,6 +803,8 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
             return
         }
 
+        startLoading()
+
         onSealRequested(message) { [weak self] isSuccess in
             guard let self, self.state == .sealing else { return }
 
@@ -805,7 +816,19 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
         }
     }
 
+    private func startLoading() {
+        ctaButton.setTitle("", for: .normal)
+        loadingIndicator.startAnimating()
+    }
+
+    private func stopLoading() {
+        loadingIndicator.stopAnimating()
+        ctaButton.setTitle("타임캡슐 보관하기", for: .normal)
+    }
+
     private func failSealing() {
+        stopLoading()
+
         state = .compose
         composeGroup.isUserInteractionEnabled = true
 
@@ -819,6 +842,8 @@ final class WrapUpPageSixView: BaseUIView, UITextViewDelegate, UIGestureRecogniz
     }
 
     private func playSealing() {
+        loadingIndicator.stopAnimating()
+
         UIView.animate(
             withDuration: 0.2,
             animations: {
