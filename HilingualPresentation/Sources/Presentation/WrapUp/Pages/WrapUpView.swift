@@ -55,7 +55,6 @@ final class WrapUpView: BaseUIView {
     let closeButton: UIButton = {
         let button = UIButton()
         button.setImage(UIImage(resource: .icClose24WIos), for: .normal)
-        button.accessibilityLabel = "결산 닫기"
         return button
     }()
 
@@ -394,9 +393,6 @@ private final class WrapUpWindowView: UIControl {
     // MARK: - Setup Methods
 
     private func setUI() {
-        isAccessibilityElement = true
-        accessibilityLabel = "\(spec.id)번 창문 열어보기"
-        accessibilityTraits = .button
         backgroundLayer.fillColor = UIColor.nightSky34.cgColor
         backgroundLayer.opacity = 0
         layer.addSublayer(backgroundLayer)
@@ -566,7 +562,6 @@ final class WrapUpParticleView: UIView {
         backgroundColor = .clear
         isOpaque = false
         isUserInteractionEnabled = false
-        accessibilityElementsHidden = true
     }
 
     required init?(coder: NSCoder) {
