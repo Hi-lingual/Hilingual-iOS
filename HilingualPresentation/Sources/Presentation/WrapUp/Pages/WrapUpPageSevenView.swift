@@ -71,6 +71,13 @@ final class WrapUpPageSevenView: BaseUIView {
         )
     }
 
+    private var wrapUpYear: Int {
+        let components = Calendar.current.dateComponents([.year, .month], from: Date())
+        let year = components.year ?? 0
+
+        return components.month == 1 ? year - 1 : year
+    }
+
     private let content: Content
     private var isPlaying = false
     private var interactionWorkItem: DispatchWorkItem?
@@ -481,11 +488,9 @@ final class WrapUpPageSevenView: BaseUIView {
     }
 
     private func setUpMessage() {
-        let year = Calendar.current.component(.year, from: Date())
-
         let label = makeLabel(
-            "\(year)년 타임캡슐이\n보관되었어요",
-            font: UIFont.pretendard(.head_sb_16).withSize(28),
+            "\(wrapUpYear)년 타임캡슐이\n보관되었어요",
+            font: UIFont.pretendard(.display_ko_eb_28),
             lineHeight: 36,
             lines: 2
         )
@@ -526,7 +531,7 @@ final class WrapUpPageSevenView: BaseUIView {
         let gap: CGFloat
 
         if content.hasDiaries {
-            let year = Calendar.current.component(.year, from: Date()) + 1
+            let year = wrapUpYear + 1
 
             titleLabel = makeLabel(
                 "See you in \(year)",
