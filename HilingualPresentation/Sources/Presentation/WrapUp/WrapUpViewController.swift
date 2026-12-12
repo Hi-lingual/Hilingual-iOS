@@ -79,7 +79,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
 
     // MARK: - UI Components
 
-    private let introView = WrapUpView()
+    private var introView: WrapUpView? = WrapUpView()
     private let chapterProgressView = WrapUpChapterProgressView(currentChapter: 1)
     private let snowView = WrapUpSnowView()
     
@@ -167,14 +167,17 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
 
     private func setUI() {
         view.backgroundColor = .nightBase
-        view.addSubviews(introView)
 
-        introView.onStart = { [weak self] in
-            self?.viewModel.startChapter()
-        }
+        if let introView {
+            view.addSubviews(introView)
 
-        introView.onClose = { [weak self] in
-            self?.navigationController?.popViewController(animated: true)
+            introView.onStart = { [weak self] in
+                self?.viewModel.startChapter()
+            }
+
+            introView.onClose = { [weak self] in
+                self?.navigationController?.popViewController(animated: true)
+            }
         }
 
         closeButton.addTarget(
@@ -207,7 +210,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
     }
 
     private func setLayout() {
-        introView.snp.makeConstraints {
+        introView?.snp.makeConstraints {
             $0.edges.equalToSuperview()
         }
     }
@@ -288,7 +291,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             showPage(.three)
 
         case .three:
-            showPage(viewModel.hasDiaries ? .four : .six)
+            showPage(viewModel.hasDiaryPages ? .four : .six)
 
         case .four:
             showPage(.five)
@@ -325,7 +328,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             showPage(.four)
 
         case .six:
-            showPage(viewModel.hasDiaries ? .five : .three)
+            showPage(viewModel.hasDiaryPages ? .five : .three)
 
         case .seven:
             showPage(.six)
@@ -392,7 +395,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
 
         switch page {
         case .intro:
-            introView.isHidden = false
+            introView?.isHidden = false
 
             levelCardView?.isHidden = true
             pageThreeView?.isHidden = true
@@ -408,7 +411,8 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             snowView.isHidden = true
 
         case .two, .three, .four, .five, .six, .seven:
-            introView.isHidden = true
+            introView?.removeFromSuperview()
+            introView = nil
             
             switch page {
             case .two:

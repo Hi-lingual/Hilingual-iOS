@@ -49,7 +49,9 @@ public final class WrapUpViewModel {
     }
 
     var hasDiaries: Bool { wrapUp.numbers.entries > 0 }
-
+    
+    var hasDiaryPages: Bool { pageFourContent != nil && pageFiveContent != nil }
+    
     var analyticsFlow: AnalyticsEvent.YearendFlow {
         switch wrapUp.numbers.entries {
         case 10...: return .a
