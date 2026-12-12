@@ -23,16 +23,14 @@ enum FeatureFlag: String, CaseIterable {
 @MainActor
 final class FeatureFlagService {
     static let shared = FeatureFlagService()
+    static let defaults: [String: NSObject] = Dictionary(
+        uniqueKeysWithValues: FeatureFlag.allCases.map { ($0.rawValue, $0.defaultValue) }
+    )
 
     private let remoteConfig: RemoteConfig
 
     init(remoteConfig: RemoteConfig = RemoteConfig.remoteConfig()) {
         self.remoteConfig = remoteConfig
-    }
-
-    func configureDefaults() {
-        let defaults = Dictionary(uniqueKeysWithValues: FeatureFlag.allCases.map { ($0.rawValue, $0.defaultValue) })
-        remoteConfig.setDefaults(defaults)
     }
 
     func isEnabled(_ flag: FeatureFlag, nickname: String?) -> Bool {

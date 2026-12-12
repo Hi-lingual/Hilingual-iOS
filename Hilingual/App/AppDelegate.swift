@@ -27,7 +27,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
         #if !DEBUG
         CrashReporter.reporter = FirebaseCrashReporter()
         #endif
-        UIFont.registerPretendardFonts()
+        UIFont.registerFonts()
         
         //        for key in UserDefaults.standard.dictionaryRepresentation().keys {
         //            UserDefaults.standard.removeObject(forKey: key.description)

@@ -13,8 +13,11 @@ final class CalendarView: UIView {
     var onDateSelected: ((Date) -> Void)?
     var onMonthChanged: ((Date) -> Void)?
 
+    private var topAccessory: UIView?
+    private var topAccessoryHeight: CGFloat = 0
+
     private var currentDate = Date()
-    
+
     var filledDates: [Date] = [] {
         didSet {
             calendarViews.forEach { $0.filledDates = filledDates }
@@ -64,13 +67,13 @@ final class CalendarView: UIView {
 
     private func setupUI() {
         backgroundColor = .white
-        
+
         layer.cornerRadius = 12
         layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         layer.masksToBounds = true
 
         addSubviews(headerView, weekStackView, scrollView)
-        
+
         ["일", "월", "화", "수", "목", "금", "토"].forEach { symbol in
             let label = UILabel()
             label.text = symbol
@@ -94,7 +97,7 @@ final class CalendarView: UIView {
             $0.top.equalToSuperview().offset(16)
             $0.horizontalEdges.equalToSuperview()
         }
-        
+
         weekStackView.snp.makeConstraints {
             $0.top.equalTo(headerView.snp.bottom).offset(12)
             $0.leading.trailing.equalToSuperview()
@@ -169,6 +172,31 @@ final class CalendarView: UIView {
 
     // MARK: - Public Methods
 
+    func setTopAccessory(_ view: UIView?, height: CGFloat = 0) {
+        guard topAccessory !== view || topAccessoryHeight != height else { return }
+        topAccessory?.removeFromSuperview()
+        topAccessory = view
+        topAccessoryHeight = view == nil ? 0 : height
+
+        if let view {
+            addSubview(view)
+            view.snp.remakeConstraints {
+                $0.top.equalToSuperview().offset(16)
+                $0.horizontalEdges.equalToSuperview().inset(16)
+                $0.height.equalTo(height)
+            }
+        }
+        headerView.snp.remakeConstraints {
+            if let view {
+                $0.top.equalTo(view.snp.bottom).offset(12)
+            } else {
+                $0.top.equalToSuperview().offset(16)
+            }
+            $0.horizontalEdges.equalToSuperview()
+        }
+        invalidateIntrinsicContentSize()
+    }
+
     var selectedDate: Date? {
         get { return calendarViews[1].selectedDate }
         set {
@@ -184,7 +212,10 @@ final class CalendarView: UIView {
         headerView.setCurrentDate(currentDate)
         calendarViews[1].setSelectedDate(date)
 
-        scrollView.setContentOffset(CGPoint(x: scrollView.bounds.width, y: 0), animated: false)
+        scrollView.setContentOffset(
+            CGPoint(x: scrollView.bounds.width, y: 0),
+            animated: false
+        )
         updateScrollViewHeight()
     }
 
@@ -206,21 +237,24 @@ final class CalendarView: UIView {
         scrollViewHeightConstraint?.update(offset: contentHeight)
         invalidateIntrinsicContentSize()
     }
-    
+
     override var intrinsicContentSize: CGSize {
         let headerHeight: CGFloat = 28
         let weekHeight: CGFloat = 20
-        let spacing: CGFloat = 16 + 12 + 8
+        let spacing: CGFloat = 16 + (topAccessory == nil ? 0 : 12) + 12 + 8
         let contentHeight = calendarViews[1].intrinsicContentSize.height
-        return CGSize(width: UIView.noIntrinsicMetric,
-                      height: headerHeight + weekHeight + spacing + contentHeight)
+
+        return CGSize(
+            width: UIView.noIntrinsicMetric,
+            height: topAccessoryHeight + headerHeight + weekHeight + spacing + contentHeight
+        )
     }
 }
 
 // MARK: - UIScrollViewDelegate
 
 extension CalendarView: UIScrollViewDelegate {
-    
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if scrollView == self.scrollView, scrollView.contentOffset.y != 0 {
             scrollView.contentOffset.y = 0
@@ -243,11 +277,15 @@ extension CalendarView: UIScrollViewDelegate {
         headerView.setCurrentDate(currentDate)
 
         let firstDayOfMonth = Calendar.current.date(
-            from: Calendar.current.dateComponents([.year, .month], from: currentDate))!
+            from: Calendar.current.dateComponents([.year, .month], from: currentDate)
+        )!
         calendarViews[1].setSelectedDate(firstDayOfMonth)
         onDateSelected?(firstDayOfMonth)
 
-        scrollView.setContentOffset(CGPoint(x: pageWidth, y: 0), animated: false)
+        scrollView.setContentOffset(
+            CGPoint(x: pageWidth, y: 0),
+            animated: false
+        )
         updateScrollViewHeight()
 
         onMonthChanged?(currentDate)

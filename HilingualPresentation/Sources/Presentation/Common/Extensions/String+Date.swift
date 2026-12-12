@@ -44,4 +44,16 @@ extension String {
         guard let fallbackDate = calendar.date(from: fallback) else { return nil }
         return fallbackDate.toFormattedString("yyyy-MM-dd")
     }
+    
+    func toDiaryDisplayDate() -> String? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy.MM.dd"
+
+        guard let date = formatter.date(from: self) else {
+            return nil
+        }
+
+        return date.toFormattedString("M월 d일 EEEE")
+    }
 }

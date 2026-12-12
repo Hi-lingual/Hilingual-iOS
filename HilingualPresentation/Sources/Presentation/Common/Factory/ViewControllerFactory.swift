@@ -15,6 +15,7 @@ public protocol ViewControllerFactory {
     func makeLoginOnBoardingViewController() -> LoginOnBoardingViewController
     func makeOnboardingViewController() -> OnBoardingViewController
     func makeHomeViewController() -> HomeViewController
+    func makeWrapUpViewController() async throws -> WrapUpViewController
     func makeMypageViewController() -> MypageViewController
     func makeLoadingViewController() -> LoadingViewController
     func makeWordBookViewController() -> WordBookViewController
