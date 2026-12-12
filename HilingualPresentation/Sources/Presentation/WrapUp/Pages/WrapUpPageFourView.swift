@@ -166,14 +166,9 @@ final class WrapUpPageFourView: BaseUIView {
     private let hourFlipView = FlipDigitView()
     private let minuteFlipView = FlipDigitView()
 
-    private let colonLabel: UILabel = {
-        let label = UILabel()
-        label.text = ":"
-        label.font = .anton(.display_en_40)
-        label.textColor = .white
-        label.textAlignment = .center
-        return label
-    }()
+    private let colonView = UIView()
+    private let colonTopDotView = UIView()
+    private let colonBottomDotView = UIView()
 
     private let latestDiaryCardView: UIControl = {
         let view = UIControl()
@@ -235,6 +230,16 @@ final class WrapUpPageFourView: BaseUIView {
         backgroundColor = .clear
         clockContainerView.isUserInteractionEnabled = false
 
+        [colonTopDotView, colonBottomDotView].forEach {
+            $0.backgroundColor = .white
+            $0.layer.cornerRadius = 2.5
+        }
+
+        colonView.addSubviews(
+            colonTopDotView,
+            colonBottomDotView
+        )
+
         addSubviews(
             youLabel,
             typeLabel,
@@ -249,7 +254,7 @@ final class WrapUpPageFourView: BaseUIView {
             clockDescriptionLabel,
             hourFlipView,
             minuteFlipView,
-            colonLabel
+            colonView
         )
 
         latestDiaryCardView.addSubviews(
@@ -323,10 +328,20 @@ final class WrapUpPageFourView: BaseUIView {
             $0.size.equalTo(CGSize(width: 66, height: 75))
         }
 
-        colonLabel.snp.makeConstraints {
+        colonView.snp.makeConstraints {
             $0.centerX.equalTo(clockContainerView)
             $0.centerY.equalTo(hourFlipView)
-            $0.width.equalTo(12)
+            $0.size.equalTo(CGSize(width: 5, height: 18))
+        }
+
+        colonTopDotView.snp.makeConstraints {
+            $0.top.horizontalEdges.equalToSuperview()
+            $0.size.equalTo(5)
+        }
+
+        colonBottomDotView.snp.makeConstraints {
+            $0.bottom.horizontalEdges.equalToSuperview()
+            $0.size.equalTo(5)
         }
 
         latestDiaryCardView.snp.makeConstraints {
@@ -413,7 +428,7 @@ final class WrapUpPageFourView: BaseUIView {
         hourFlipView.prepareForFlip()
         minuteFlipView.prepareForFlip()
 
-        colonLabel.alpha = 1
+        colonView.alpha = 1
 
         latestDiaryCardView.alpha = 0
         latestDiaryCardView.transform = CGAffineTransform(translationX: 0, y: 70)
@@ -451,9 +466,7 @@ final class WrapUpPageFourView: BaseUIView {
         hourFlipView.playFlip(after: 1.3)
         minuteFlipView.playFlip(after: 1.58)
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
-            self?.startColonBlinkAnimation()
-        }
+        startColonBlinkAnimation(after: 2.2)
 
         UIView.animate(
             withDuration: 0.6,
@@ -477,15 +490,15 @@ final class WrapUpPageFourView: BaseUIView {
         hourFlipView.showFinalState()
         minuteFlipView.showFinalState()
 
-        colonLabel.alpha = 1
-        colonLabel.layer.removeAnimation(forKey: "colonBlink")
+        colonView.alpha = 1
+        colonView.layer.removeAnimation(forKey: "colonBlink")
 
         latestDiaryCardView.alpha = 1
         latestDiaryCardView.transform = .identity
     }
 
-    private func startColonBlinkAnimation() {
-        colonLabel.layer.removeAnimation(forKey: "colonBlink")
+    private func startColonBlinkAnimation(after delay: TimeInterval) {
+        colonView.layer.removeAnimation(forKey: "colonBlink")
 
         let animation = CABasicAnimation(keyPath: "opacity")
         animation.fromValue = 1
@@ -493,8 +506,9 @@ final class WrapUpPageFourView: BaseUIView {
         animation.duration = 0.5
         animation.autoreverses = true
         animation.repeatCount = .infinity
+        animation.beginTime = colonView.layer.convertTime(CACurrentMediaTime(), from: nil) + delay
 
-        colonLabel.layer.add(animation, forKey: "colonBlink")
+        colonView.layer.add(animation, forKey: "colonBlink")
     }
 
     private func configureLatestDiaryImage(_ image: UIImage?) {
@@ -531,7 +545,7 @@ private final class HalfDigitView: UIView {
         backgroundColor = .white
         clipsToBounds = true
 
-        label.font = .anton(.display_en_40)
+        label.font = .anton(.display_en_50)
         label.textColor = .hilingualOrange
         label.textAlignment = .center
         label.numberOfLines = 1
