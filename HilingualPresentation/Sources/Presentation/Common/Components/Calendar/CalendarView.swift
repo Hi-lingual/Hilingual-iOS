@@ -13,8 +13,8 @@ final class CalendarView: UIView {
     var onDateSelected: ((Date) -> Void)?
     var onMonthChanged: ((Date) -> Void)?
 
-    // TODO: 연말결산 이벤트 종료 후 제거
-    var onWrapUpTapped: (() -> Void)?
+    private var topAccessory: UIView?
+    private var topAccessoryHeight: CGFloat = 0
 
     private var currentDate = Date()
 
@@ -33,9 +33,6 @@ final class CalendarView: UIView {
     }
 
     // MARK: - UI Components
-
-    // TODO: 연말결산 이벤트 종료 후 배너 및 관련 레이아웃 제거
-    private let bannerView = WrapUpBanner()
 
     private let headerView = CalendarHeaderView()
 
@@ -60,11 +57,6 @@ final class CalendarView: UIView {
         setupCalendarViews()
         bindHeaderActions()
         configureCalendars(for: currentDate)
-        updateWrapUpBanner()
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(updateWrapUpBanner),
-            name: WrapUpAvailability.didChange, object: nil
-        )
     }
 
     required init?(coder: NSCoder) {
@@ -80,15 +72,7 @@ final class CalendarView: UIView {
         layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         layer.masksToBounds = true
 
-        // TODO: 연말결산 이벤트 종료 후 bannerView 제거
-        addSubviews(bannerView, headerView, weekStackView, scrollView)
-
-        // TODO: 연말결산 이벤트 종료 후 제거
-        bannerView.addTarget(
-            self,
-            action: #selector(wrapUpBannerTapped),
-            for: .touchUpInside
-        )
+        addSubviews(headerView, weekStackView, scrollView)
 
         ["일", "월", "화", "수", "목", "금", "토"].forEach { symbol in
             let label = UILabel()
@@ -109,15 +93,8 @@ final class CalendarView: UIView {
     }
 
     private func setupLayout() {
-        // TODO: 연말결산 이벤트 종료 후 제거
-        bannerView.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(16)
-            $0.horizontalEdges.equalToSuperview().inset(16)
-        }
-
         headerView.snp.makeConstraints {
-            // TODO: 연말결산 이벤트 종료 후 기존 상단 제약조건으로 복구
-            $0.top.equalTo(bannerView.snp.bottom).offset(12)
+            $0.top.equalToSuperview().offset(16)
             $0.horizontalEdges.equalToSuperview()
         }
 
@@ -175,28 +152,6 @@ final class CalendarView: UIView {
         scrollView.contentOffset = CGPoint(x: scrollView.bounds.width, y: 0)
     }
 
-    // MARK: - Actions
-
-    // TODO: 연말결산 이벤트 종료 후 제거
-    @objc private func wrapUpBannerTapped() {
-        guard WrapUpAvailability.shared.isAvailable else { return }
-        onWrapUpTapped?()
-    }
-
-    @objc private func updateWrapUpBanner() {
-        let isAvailable = WrapUpAvailability.shared.isAvailable
-        bannerView.isHidden = !isAvailable
-        headerView.snp.remakeConstraints {
-            if isAvailable {
-                $0.top.equalTo(bannerView.snp.bottom).offset(12)
-            } else {
-                $0.top.equalToSuperview().offset(16)
-            }
-            $0.horizontalEdges.equalToSuperview()
-        }
-        invalidateIntrinsicContentSize()
-    }
-
     // MARK: - Calendar Config
 
     private func configureCalendars(for date: Date) {
@@ -216,6 +171,31 @@ final class CalendarView: UIView {
     }
 
     // MARK: - Public Methods
+
+    func setTopAccessory(_ view: UIView?, height: CGFloat = 0) {
+        guard topAccessory !== view || topAccessoryHeight != height else { return }
+        topAccessory?.removeFromSuperview()
+        topAccessory = view
+        topAccessoryHeight = view == nil ? 0 : height
+
+        if let view {
+            addSubview(view)
+            view.snp.remakeConstraints {
+                $0.top.equalToSuperview().offset(16)
+                $0.horizontalEdges.equalToSuperview().inset(16)
+                $0.height.equalTo(height)
+            }
+        }
+        headerView.snp.remakeConstraints {
+            if let view {
+                $0.top.equalTo(view.snp.bottom).offset(12)
+            } else {
+                $0.top.equalToSuperview().offset(16)
+            }
+            $0.horizontalEdges.equalToSuperview()
+        }
+        invalidateIntrinsicContentSize()
+    }
 
     var selectedDate: Date? {
         get { return calendarViews[1].selectedDate }
@@ -259,16 +239,14 @@ final class CalendarView: UIView {
     }
 
     override var intrinsicContentSize: CGSize {
-        // TODO: 연말결산 이벤트 종료 후 bannerHeight 및 배너 관련 간격 제거
-        let bannerHeight: CGFloat = bannerView.isHidden ? 0 : 72
         let headerHeight: CGFloat = 28
         let weekHeight: CGFloat = 20
-        let spacing: CGFloat = 16 + (bannerView.isHidden ? 0 : 12) + 12 + 8
+        let spacing: CGFloat = 16 + (topAccessory == nil ? 0 : 12) + 12 + 8
         let contentHeight = calendarViews[1].intrinsicContentSize.height
 
         return CGSize(
             width: UIView.noIntrinsicMetric,
-            height: bannerHeight + headerHeight + weekHeight + spacing + contentHeight
+            height: topAccessoryHeight + headerHeight + weekHeight + spacing + contentHeight
         )
     }
 }

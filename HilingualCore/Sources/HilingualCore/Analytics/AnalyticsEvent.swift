@@ -43,6 +43,8 @@ public enum AnalyticsEvent {
     case clickVocabularySortChanged(previousSortType: VocabSortType, sortType: VocabSortType)
     case clickVocaLookup(page: Page)
     case clickHomeMoreMenu(menuName: HomeMenuName)
+    case clickHomeDeleteModal
+    case clickHomeDeleteBtn
     case clickHomeDiaryView(entryId: String, entrySource: EntrySource, openTime: TimeInterval)
     case clickHomeDiaryWrite(openTime: TimeInterval)
     case clickHomeProfile
@@ -109,6 +111,10 @@ extension AnalyticsEvent {
             return "click_vocabulary.voca_lookup"
         case .clickHomeMoreMenu:
             return "click_home.more_menu"
+        case .clickHomeDeleteModal:
+            return "click_home.delete_modal"
+        case .clickHomeDeleteBtn:
+            return "click_home.delete_btn"
         case .clickHomeDiaryView:
             return "click_home.diary_view"
         case .clickHomeDiaryWrite:
@@ -297,6 +303,8 @@ extension AnalyticsEvent {
             return [
                 "open_time": openTime
             ]
+        case .clickHomeDeleteModal, .clickHomeDeleteBtn:
+            return nil
         case .clickHomeProfile:
             return nil
         case .clickHomeSwitchLanguage:
