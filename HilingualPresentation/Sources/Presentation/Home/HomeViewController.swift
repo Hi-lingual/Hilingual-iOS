@@ -41,6 +41,9 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     private var rewardedInterstitial: RewardedInterstitialAd?
     private var didEarnRecoveryReward = false
     private var recoveryTransitionOverlay: UIView?
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private let wrapUpBanner = WrapUpBanner()
+    private var isLoadingWrapUp = false
     private var diaryInterstitial: InterstitialAd?
     private var diaryInterstitialLoadedAt: Date?
     private var isLoadingDiaryInterstitial = false
@@ -196,6 +199,14 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     // MARK: - Action
 
     public override func addTarget() {
+        
+        // TODO: 연말결산 이벤트 종료 후 제거
+        wrapUpBanner.addTarget(self, action: #selector(wrapUpBannerTapped), for: .touchUpInside)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(updateWrapUpBanner),
+            name: WrapUpAvailability.didChange, object: nil
+        )
+        updateWrapUpBanner()
 
         homeView.selectedInfo.cardTopicView.onTapWriteDiary = { [weak self] in
             guard let self else { return }
@@ -288,7 +299,89 @@ public final class HomeViewController: BaseUIViewController<HomeViewModel> {
     }
     
     // MARK: - Private Methods
+    
+    // TODO: 연말결산 이벤트 종료 후 제거
+    @objc private func updateWrapUpBanner() {
+        let isAvailable = WrapUpAvailability.shared.isAvailable
+        homeView.calendarView.setTopAccessory(
+            isAvailable ? wrapUpBanner : nil,
+            height: isAvailable ? 72 : 0
+        )
+    }
 
+    // TODO: 연말결산 이벤트 종료 후 제거
+    @objc private func wrapUpBannerTapped() {
+        guard WrapUpAvailability.shared.isAvailable else { return }
+        AmplitudeManager.shared.send(.wrapupBannerClick)
+        goToWrapUpView()
+    }
+
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private func goToWrapUpView() {
+        guard WrapUpAvailability.shared.isAvailable, !isLoadingWrapUp else { return }
+        isLoadingWrapUp = true
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.center = view.center
+        view.addSubview(indicator)
+        indicator.startAnimating()
+
+        Task { @MainActor [weak self] in
+            guard let self else {
+                indicator.removeFromSuperview()
+                return
+            }
+            defer {
+                self.isLoadingWrapUp = false
+                indicator.removeFromSuperview()
+            }
+            do {
+                let wrapUpVC = try await self.diContainer.makeWrapUpViewController()
+                guard self.navigationController?.topViewController === self else { return }
+                wrapUpVC.hidesBottomBarWhenPushed = true
+                wrapUpVC.onWriteDiary = { [weak self] in
+                    self?.closeWrapUpAndWriteTodayDiary()
+                }
+                self.navigationController?.pushViewController(wrapUpVC, animated: true)
+            } catch {
+                guard self.navigationController?.topViewController === self else { return }
+                self.errorPresenter.show(error, form: .modal, page: .home) { [weak self] in
+                    self?.goToWrapUpView()
+                }
+            }
+        }
+    }
+    
+    // TODO: 연말결산 이벤트 종료 후 제거
+    private func closeWrapUpAndWriteTodayDiary() {
+        navigationController?.popToViewController(self, animated: true)
+        
+        guard let transitionCoordinator = navigationController?.transitionCoordinator else {
+            writeTodayDiary()
+            return
+        }
+        
+        transitionCoordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.writeTodayDiary()
+        }
+    }
+    
+    private func writeTodayDiary() {
+        let today = Date()
+        
+        viewModel?.fetchTopic(for: today)
+            .receive(on: RunLoop.main)
+            .sink(receiveCompletion: { _ in }, receiveValue: { [weak self] topic in
+                guard let self else { return }
+                
+                self.pendingDraftDate = today
+                self.pendingDraftTopic = topic.map { ($0.topicKor, $0.topicEn) }
+                self.pendingDraftIsRecovery = false
+                
+                self.input.checkDraft.send(today)
+            })
+            .store(in: &viewModel!.cancellables)
+    }
+    
     nonisolated private func fetchNotificationPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getNotificationSettings { settings in

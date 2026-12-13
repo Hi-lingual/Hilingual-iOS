@@ -17,6 +17,7 @@ final class Dialog: UIView {
         case normal
         case error
         case withImage
+        case titleOnly
     }
 
     // MARK: - Properties
@@ -164,6 +165,32 @@ final class Dialog: UIView {
                 $0.width.equalTo(141)
             }
 
+        case .titleOnly:
+            dialogErrorImageView.isHidden = true
+            dialogContentLabel.isHidden = true
+            leftButton.isHidden = false
+
+            dialogTitleLabel.snp.makeConstraints {
+                $0.top.equalToSuperview().inset(34)
+                $0.horizontalEdges.equalToSuperview().inset(24)
+            }
+
+            buttonStackView.snp.makeConstraints {
+                $0.top.equalTo(dialogTitleLabel.snp.bottom).offset(32)
+                $0.horizontalEdges.equalToSuperview().inset(24)
+                $0.bottom.equalToSuperview().inset(24)
+            }
+
+            leftButton.snp.makeConstraints {
+                $0.height.equalTo(48)
+                $0.width.equalTo(141)
+            }
+
+            rightButton.snp.makeConstraints {
+                $0.height.equalTo(48)
+                $0.width.equalTo(141)
+            }
+
         case .error:
             dialogErrorImageView.isHidden = false
             dialogContentLabel.isHidden = true
@@ -284,6 +311,7 @@ extension Dialog {
                    leftAction: (() -> Void)? = nil, rightAction: (() -> Void)? = nil) {
 
         dialogTitleLabel.text = title
+        dialogTitleLabel.numberOfLines = style == .titleOnly ? 0 : 1
         dialogContentLabel.text = content
 
         if let image = image {

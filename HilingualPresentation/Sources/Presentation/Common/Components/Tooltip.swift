@@ -109,19 +109,3 @@ final class TriangleView: UIView {
         return CGSize(width: 13, height: 7)
     }
 }
-// MARK: - Preview
-
-fileprivate final class TooltipPreviewViewController: UIViewController {
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        view.backgroundColor = .white
-
-        let tooltip = Tooltip("10자 이상 작성해야 피드백 요청이 가능해요!")
-
-        view.addSubview(tooltip)
-        tooltip.snp.makeConstraints {
-            $0.center.equalToSuperview()
-        }
-    }
-}
