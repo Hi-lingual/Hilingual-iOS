@@ -80,7 +80,9 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
     // MARK: - UI Components
 
     private var introView: WrapUpView? = WrapUpView()
-    private let chapterProgressView = WrapUpChapterProgressView(currentChapter: 1)
+    private lazy var chapterProgressView = WrapUpChapterProgressView(
+        totalChapters: viewModel.hasDiaries ? 6 : 3
+    )
     private let snowView = WrapUpSnowView()
     
     private let logoImageView: UIImageView = {
@@ -371,6 +373,28 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
 
     // MARK: - Chapter
     
+    private func progressChapter(for page: Page) -> Int {
+        switch page {
+        case .intro, .two:
+            return 1
+
+        case .three:
+            return 2
+
+        case .four:
+            return 3
+
+        case .five:
+            return 4
+
+        case .six:
+            return viewModel.hasDiaries ? 5 : 2
+
+        case .seven:
+            return viewModel.hasDiaries ? 6 : 3
+        }
+    }
+
     private func configurePageFourBackground(
         writingType: WrapUpPageFourView.Content.WritingType
     ) {
@@ -418,28 +442,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             introView?.removeFromSuperview()
             introView = nil
             
-            switch page {
-            case .two:
-                chapterProgressView.updateChapter(1)
-                
-            case .three:
-                chapterProgressView.updateChapter(2)
-                
-            case .four:
-                chapterProgressView.updateChapter(3)
-
-            case .five:
-                chapterProgressView.updateChapter(4)
-
-            case .six:
-                chapterProgressView.updateChapter(5)
-
-            case .seven:
-                chapterProgressView.updateChapter(6)
-                
-            case .intro:
-                break
-            }
+            chapterProgressView.updateChapter(progressChapter(for: page))
             
             if chapterProgressView.superview == nil {
                 view.addSubviews(
