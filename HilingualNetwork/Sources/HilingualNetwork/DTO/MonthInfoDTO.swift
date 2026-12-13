@@ -9,7 +9,7 @@ import Foundation
 
 public struct MonthInfoDTO: Decodable {
     public let code: Int
-    public let data: DateListDTO?
+    public let data: DateListDTO
     public let message: String
 }
 

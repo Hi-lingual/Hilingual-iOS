@@ -26,7 +26,7 @@ public final class LoginViewModel: BaseViewModel {
 
     private let socialLoginUseCase: SocialLoginUseCase
     private let deviceUseCase: DeviceUseCase
-    private let tokenStore: TokenStoreUseCase
+    private let tokenStoreUseCase: TokenStoreUseCase
 
     private let homeSubject = PassthroughSubject<Void, Never>()
     private let onboardingSubject = PassthroughSubject<Void, Never>()
@@ -36,11 +36,11 @@ public final class LoginViewModel: BaseViewModel {
     public init(
         socialLoginUseCase: SocialLoginUseCase,
         deviceUseCase: DeviceUseCase,
-        tokenStore: TokenStoreUseCase
+        tokenStoreUseCase: TokenStoreUseCase
     ) {
         self.socialLoginUseCase = socialLoginUseCase
         self.deviceUseCase = deviceUseCase
-        self.tokenStore = tokenStore
+        self.tokenStoreUseCase = tokenStoreUseCase
     }
 
     public func transform(input: Input) -> Output {
@@ -120,9 +120,8 @@ public final class LoginViewModel: BaseViewModel {
         HomeRecoveryStorage.clearSessionCache()
         saveLoginState(result)
         if let userId = result.userId {
-            Task { @MainActor in
-                AmplitudeManager.shared.updateUserId(userId)
-            }
+            tokenStoreUseCase.saveUserId(userId)
+            UserIdentity.set(userId)
         }
         navigateAfterLogin(result)
     }
@@ -134,7 +133,7 @@ public final class LoginViewModel: BaseViewModel {
     }
 
     private func saveLoginState(_ result: LoginResponseEntity) {
-        tokenStore.save(
+        tokenStoreUseCase.save(
             accessToken: result.accessToken,
             refreshToken: result.refreshToken
         )

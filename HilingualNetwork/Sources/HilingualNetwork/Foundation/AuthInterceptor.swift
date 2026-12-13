@@ -9,6 +9,7 @@ import Foundation
 import Moya
 import Alamofire
 import Combine
+import HilingualCore
 
 public final class AuthInterceptor: RequestInterceptor {
     public static let shared = AuthInterceptor()
@@ -61,7 +62,7 @@ public final class AuthInterceptor: RequestInterceptor {
 
         let refreshToken = UserDefaultHandler.refreshToken
         if refreshToken.isEmpty {
-            completeAllWithFailure(NetworkError.refreshFailed)
+            completeAllWithFailure(HilingualError.unauthorized)
             return
         }
 
@@ -104,8 +105,7 @@ public final class AuthInterceptor: RequestInterceptor {
     // MARK: - 세션 만료 이벤트 발행
 
     private func expireSession() {
-        UserDefaultHandler.accessToken = ""
-        UserDefaultHandler.refreshToken = ""
+        UserDefaultHandler.clearSession()
 
         NotificationCenter.default.post(name: .sessionExpired, object: nil)
     }

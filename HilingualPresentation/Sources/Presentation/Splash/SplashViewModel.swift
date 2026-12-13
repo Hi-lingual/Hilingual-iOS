@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import HilingualCore
 import HilingualDomain
 
 public final class SplashViewModel: BaseViewModel {
@@ -26,9 +27,10 @@ public final class SplashViewModel: BaseViewModel {
 
     // MARK: - Dependencies
 
-    private let tokenStore: TokenStoreUseCase
+    private let tokenStoreUseCase: TokenStoreUseCase
     private let socialLoginUseCase: SocialLoginUseCase
     private let deviceUseCase: DeviceUseCase
+    private let fetchUserProfileUseCase: FetchUserProfileUseCase
 
     // MARK: - Subjects
 
@@ -40,13 +42,15 @@ public final class SplashViewModel: BaseViewModel {
     // MARK: - Init
 
     public init(
-        tokenStore: TokenStoreUseCase,
+        tokenStoreUseCase: TokenStoreUseCase,
         socialLoginUseCase: SocialLoginUseCase,
-        deviceUseCase: DeviceUseCase
+        deviceUseCase: DeviceUseCase,
+        fetchUserProfileUseCase: FetchUserProfileUseCase
     ) {
-        self.tokenStore = tokenStore
+        self.tokenStoreUseCase = tokenStoreUseCase
         self.socialLoginUseCase = socialLoginUseCase
         self.deviceUseCase = deviceUseCase
+        self.fetchUserProfileUseCase = fetchUserProfileUseCase
         super.init()
     }
 
@@ -70,8 +74,8 @@ public final class SplashViewModel: BaseViewModel {
     // MARK: - Logic
 
     private func handleAutoLogin() {
-        let accessToken = tokenStore.loadAccessToken()
-        let refreshToken = tokenStore.loadRefreshToken()
+        let accessToken = tokenStoreUseCase.loadAccessToken()
+        let refreshToken = tokenStoreUseCase.loadRefreshToken()
 
         print("[SplashVM] 엑세스 토큰: \(accessToken.isEmpty ? "없음" : "있음")")
         print("[SplashVM] 리프래시 토큰: \(refreshToken.isEmpty ? "없음" : "있음")")
@@ -87,6 +91,10 @@ public final class SplashViewModel: BaseViewModel {
                 loginOnBoardingSubject.send()
             }
             return
+        }
+
+        if let userId = tokenStoreUseCase.loadUserId() {
+            UserIdentity.set(userId)
         }
 
         print("[SplashVM] 🔁 토큰 재발급 시도")
@@ -108,7 +116,7 @@ public final class SplashViewModel: BaseViewModel {
                 receiveValue: { [weak self] response in
                     print("[SplashVM] ✅ 자동 로그인 성공")
 
-                    self?.tokenStore.save(
+                    self?.tokenStoreUseCase.save(
                         accessToken: response.accessToken,
                         refreshToken: response.refreshToken
                     )
@@ -127,7 +135,7 @@ public final class SplashViewModel: BaseViewModel {
 
                     if isProfileCompleted {
                         print("[SplashVM] 홈 화면 이동")
-                        self?.homeSubject.send()
+                        self?.enterHome()
                     } else {
                         print("[SplashVM] 로그인 화면 이동")
                         self?.loginSubject.send()
@@ -136,6 +144,26 @@ public final class SplashViewModel: BaseViewModel {
             )
             .store(in: &cancellables)
     }
+
+    private func enterHome() {
+        guard tokenStoreUseCase.loadUserId() == nil else {
+            homeSubject.send()
+            return
+        }
+        fetchUserProfileUseCase.fetchMyProfile()
+            .sink(
+                receiveCompletion: { [weak self] _ in
+                    self?.homeSubject.send()
+                },
+                receiveValue: { [weak self] profile in
+                    guard let userId = profile.userId else { return }
+                    self?.tokenStoreUseCase.saveUserId(userId)
+                    UserIdentity.set(userId)
+                }
+            )
+            .store(in: &cancellables)
+    }
+
     private func syncDevice(after response: LoginResponseEntity) -> AnyPublisher<LoginResponseEntity, Error> {
         return deviceUseCase.updateCurrentDevice()
             .handleEvents(receiveOutput: {

@@ -60,6 +60,7 @@ final class ErrorPresenter {
         dismiss()
 
         let container: UIView = host.navigationController?.view ?? host.view
+        container.subviews.filter { $0 is FullPageErrorView }.forEach { $0.removeFromSuperview() }
 
         navBarWasHidden = host.navigationController?.isNavigationBarHidden ?? true
         host.navigationController?.setNavigationBarHidden(true, animated: false)

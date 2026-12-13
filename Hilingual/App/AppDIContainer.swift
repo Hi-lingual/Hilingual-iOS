@@ -239,9 +239,10 @@ extension AppDIContainer {
 
     func makeSplashViewModel() -> SplashViewModel {
         return SplashViewModel(
-            tokenStore: makeTokenStoreUseCase(),
+            tokenStoreUseCase: makeTokenStoreUseCase(),
             socialLoginUseCase: makeSocialLoginUseCase(),
-            deviceUseCase: makeDeviceUseCase()
+            deviceUseCase: makeDeviceUseCase(),
+            fetchUserProfileUseCase: makefetchUserProfileUseCase()
         )
     }
 }
@@ -296,7 +297,7 @@ extension AppDIContainer {
         return LoginViewModel(
             socialLoginUseCase: makeSocialLoginUseCase(),
             deviceUseCase: makeDeviceUseCase(),
-            tokenStore: makeTokenStoreUseCase()
+            tokenStoreUseCase: makeTokenStoreUseCase()
         )
     }
 
@@ -345,7 +346,8 @@ extension AppDIContainer {
         OnBoardingViewModel(
             useCase: makeOnBoardingUseCase(),
             deviceUseCase: makeDeviceUseCase(),
-            uploadImageUseCase: makeUploadImageUseCase()
+            uploadImageUseCase: makeUploadImageUseCase(),
+            tokenStoreUseCase: makeTokenStoreUseCase()
         )
     }
 }

@@ -8,6 +8,7 @@
 import Foundation
 import Moya
 import Combine
+import HilingualCore
 
 public protocol PresignedURLService {
     func requestPresignedURL(contentType: String, purpose: String) -> AnyPublisher<(fileKey: String, uploadUrl: String), Error>
@@ -31,11 +32,18 @@ public final class DefaultPresignedURLService: BaseService<PresignedURLAPI>, Pre
         request.httpBody = imageData
 
         return URLSession.shared.dataTaskPublisher(for: request)
-            .tryMap { result in
-                guard let response = result.response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
-                    throw URLError(.badServerResponse)
-                }
+            .mapError { NetworkError.transport($0) }
+            .flatMap { result in
+                Self.classify(status: (result.response as? HTTPURLResponse)?.statusCode ?? 0, data: result.data)
+                    .map { _ in () }
+                    .publisher
             }
+            .handleEvents(receiveCompletion: { completion in
+                if case .failure(let error) = completion {
+                    ErrorReporter.report(error, at: "PUT s3-upload")
+                }
+            })
+            .mapError { $0.toHilingualError() as Error }
             .eraseToAnyPublisher()
     }
 }
