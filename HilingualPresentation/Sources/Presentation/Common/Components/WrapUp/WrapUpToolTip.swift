@@ -111,7 +111,7 @@ final class WrapUpToolTip: UIView {
 
         tailView.snp.makeConstraints {
             $0.size.equalTo(12)
-            $0.centerX.equalToSuperview().offset(4)
+            $0.centerX.equalToSuperview()
             $0.centerY.equalTo(tooltip.snp.bottom).offset(-1)
         }
 
