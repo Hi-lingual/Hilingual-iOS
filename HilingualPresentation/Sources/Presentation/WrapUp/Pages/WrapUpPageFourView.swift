@@ -126,8 +126,6 @@ final class WrapUpPageFourView: BaseUIView {
         label.font = .anton(.display_en_40)
         label.textColor = .white
         label.textAlignment = .center
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.7
         return label
     }()
 
@@ -278,27 +276,24 @@ final class WrapUpPageFourView: BaseUIView {
 
     override func setLayout() {
         youLabel.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(10)
+            $0.top.equalToSuperview().offset(8)
             $0.centerX.equalToSuperview()
-            $0.height.equalTo(16)
         }
 
         typeLabel.snp.makeConstraints {
-            $0.top.equalTo(youLabel.snp.bottom).offset(8)
+            $0.top.equalTo(youLabel.snp.bottom).offset(-3)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(24)
-            $0.height.equalTo(42)
         }
 
         subtitleLabel.snp.makeConstraints {
-            $0.top.equalTo(typeLabel.snp.bottom).offset(12)
+            $0.top.equalTo(typeLabel.snp.bottom).offset(6)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(20)
-            $0.height.equalTo(23)
         }
 
         clockContainerView.snp.makeConstraints {
-            $0.top.equalTo(subtitleLabel.snp.bottom).offset(69)
+            $0.top.equalTo(subtitleLabel.snp.bottom).offset(71)
             $0.centerX.equalToSuperview()
             $0.size.equalTo(CGSize(width: 290, height: 175))
         }
@@ -591,9 +586,6 @@ private final class FlipDigitView: UIView {
     private let oldTopFlap = HalfDigitView(position: .top)
     private let newBottomFlap = HalfDigitView(position: .bottom)
 
-    private let middleShadowView = UIView()
-    private let middleLineView = UIView()
-
     private var displayedDigit: String?
     private var nextDigit: String = ""
     private var flipToken = 0
@@ -736,22 +728,6 @@ private final class FlipDigitView: UIView {
 
         oldTopFlap.isHidden = true
         newBottomFlap.isHidden = true
-
-        cardView.addSubview(middleShadowView)
-        middleShadowView.backgroundColor = UIColor.black.withAlphaComponent(0.06)
-        middleShadowView.snp.makeConstraints {
-            $0.leading.trailing.equalToSuperview()
-            $0.centerY.equalToSuperview()
-            $0.height.equalTo(2)
-        }
-
-        cardView.addSubview(middleLineView)
-        middleLineView.backgroundColor = UIColor.black.withAlphaComponent(0.12)
-        middleLineView.snp.makeConstraints {
-            $0.leading.trailing.equalToSuperview()
-            $0.centerY.equalToSuperview()
-            $0.height.equalTo(1)
-        }
     }
 }
 
