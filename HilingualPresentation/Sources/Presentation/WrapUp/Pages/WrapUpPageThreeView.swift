@@ -186,6 +186,18 @@ final class WrapUpPageThreeView: BaseUIView {
         return label
     }
 
+    private static func abbreviatedText(_ value: Int) -> String {
+        let value = max(value, 0)
+
+        guard value >= 1000 else { return String(value) }
+
+        let tenths = value / 100
+        let whole = tenths / 10
+        let decimal = tenths % 10
+
+        return decimal == 0 ? "\(whole)K" : "\(whole).\(decimal)K"
+    }
+
     private func configureHeader() {
         if isSmallSteps {
             firstWordLabel.text = "Small"
@@ -199,17 +211,17 @@ final class WrapUpPageThreeView: BaseUIView {
     }
 
     private func configureStatCards() {
-        let cards: [(String, Int, String, UIColor)] = [
-            ("You wrote", content.diaryCount, "Entries", .lamp),
-            ("You wrote", content.letterCount, "Letters", .mist),
-            ("Your longest streaks", content.longestStreak, "Entries", .hilingualOrange),
-            ("You've learned", content.vocabCount, "Vocab", .white)
+        let cards: [(String, String, String, UIColor)] = [
+            ("You wrote", String(max(content.diaryCount, 0)), "Entries", .lamp),
+            ("You wrote", Self.abbreviatedText(content.letterCount), "Letters", .mist),
+            ("Your longest streaks", String(max(content.longestStreak, 0)), "Entries", .hilingualOrange),
+            ("You've learned", Self.abbreviatedText(content.vocabCount), "Vocab", .white)
         ]
 
         let views = cards.map {
             makeStatCard(
                 title: $0.0,
-                value: $0.1,
+                valueText: $0.1,
                 unit: $0.2,
                 valueColor: $0.3
             )
@@ -235,7 +247,7 @@ final class WrapUpPageThreeView: BaseUIView {
 
     private func makeStatCard(
         title: String,
-        value: Int,
+        valueText: String,
         unit: String,
         valueColor: UIColor
     ) -> UIView {
@@ -251,7 +263,7 @@ final class WrapUpPageThreeView: BaseUIView {
         titleLabel.text = title
 
         let numberView = RollingNumberView(
-            value: value,
+            text: valueText,
             font: .anton(.display_en_50),
             color: valueColor
         )
@@ -521,7 +533,7 @@ private final class RollingNumberView: UIView {
         digits.last?.duration ?? 0.95
     }
 
-    init(value: Int, font: UIFont, color: UIColor) {
+    init(text: String, font: UIFont, color: UIColor) {
         super.init(frame: .zero)
 
         stackView.axis = .horizontal
@@ -534,13 +546,24 @@ private final class RollingNumberView: UIView {
             $0.edges.equalToSuperview()
         }
 
-        let characters = Array(String(max(value, 0)))
+        let digitCount = text.filter { Int(String($0)) != nil }.count
+        var digitIndex = 0
 
-        for (index, character) in characters.enumerated() {
-            let target = Int(String(character)) ?? 0
-            let loops = characters.count == 1 ? 1 : index
+        for character in text {
+            guard let target = Int(String(character)) else {
+                stackView.addArrangedSubview(
+                    makeSymbol(
+                        character: character,
+                        font: font,
+                        color: color
+                    )
+                )
+                continue
+            }
+
+            let loops = digitCount == 1 ? 1 : digitIndex
             let steps = loops * 10 + target
-            let duration = 0.95 + 0.17 * Double(index)
+            let duration = 0.95 + 0.17 * Double(digitIndex)
 
             let digit = makeDigit(
                 character: character,
@@ -551,6 +574,7 @@ private final class RollingNumberView: UIView {
             )
 
             digits.append(digit)
+            digitIndex += 1
         }
     }
 
@@ -608,6 +632,21 @@ private final class RollingNumberView: UIView {
     }
 
     // MARK: - Private
+
+    private func makeSymbol(
+        character: Character,
+        font: UIFont,
+        color: UIColor
+    ) -> UILabel {
+        let label = UILabel()
+        label.font = font
+        label.textColor = color
+        label.textAlignment = .center
+        label.text = String(character)
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return label
+    }
 
     private func makeDigit(
         character: Character,
