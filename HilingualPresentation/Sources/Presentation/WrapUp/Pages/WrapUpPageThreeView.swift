@@ -187,15 +187,12 @@ final class WrapUpPageThreeView: BaseUIView {
     }
 
     private static func abbreviatedText(_ value: Int) -> String {
-        let value = max(value, 0)
-
-        guard value >= 1000 else { return String(value) }
-
-        let tenths = value / 100
-        let whole = tenths / 10
-        let decimal = tenths % 10
-
-        return decimal == 0 ? "\(whole)K" : "\(whole).\(decimal)K"
+        max(value, 0).formatted(
+            .number
+                .notation(.compactName)
+                .precision(.fractionLength(0...1))
+                .locale(Locale(identifier: "en_US"))
+        )
     }
 
     private func configureHeader() {
@@ -470,7 +467,7 @@ extension WrapUpPageThreeView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
 
             context.setFillColor(UIColor.nightBase.cgColor)
@@ -486,6 +483,8 @@ extension WrapUpPageThreeView {
             card.layer.render(in: context)
             context.restoreGState()
         }
+
+        return image.convertedToDisplayP3()
     }
 }
 
@@ -574,6 +573,7 @@ private final class RollingNumberView: UIView {
             )
 
             digits.append(digit)
+            trimSlack(of: character, font: font)
             digitIndex += 1
         }
     }
@@ -632,6 +632,29 @@ private final class RollingNumberView: UIView {
     }
 
     // MARK: - Private
+
+    private func trimSlack(of character: Character, font: UIFont) {
+        func width(_ text: String) -> CGFloat {
+            ceil((text as NSString).size(withAttributes: [.font: font]).width)
+        }
+
+        let widest = (0...9).map { width(String($0)) }.max() ?? 0
+        let trim = (widest - width(String(character))) / 2
+
+        guard trim > 0 else { return }
+
+        let views = stackView.arrangedSubviews
+
+        if views.count > 1 {
+            let previous = views[views.count - 2]
+            stackView.setCustomSpacing(
+                stackView.customSpacing(after: previous) - trim,
+                after: previous
+            )
+        }
+
+        stackView.setCustomSpacing(-trim, after: views[views.count - 1])
+    }
 
     private func makeSymbol(
         character: Character,
