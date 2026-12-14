@@ -47,7 +47,7 @@ final class WrapUpView: BaseUIView {
     private let snowView = WrapUpParticleView(style: .snow)
 
     private let logoImageView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(resource: .imgLogoSmallIos))
+        let imageView = UIImageView(image: UIImage(resource: .imgLogoIos))
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
