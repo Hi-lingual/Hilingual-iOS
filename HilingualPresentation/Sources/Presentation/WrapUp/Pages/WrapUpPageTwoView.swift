@@ -541,7 +541,7 @@ enum WrapUpLevel {
         case .justVibing: "쓰고 싶은 날, 부담 없이 꺼내 쓰는 타입이에요"
         case .onARoll: "영어 일기가 일상에 자리 잡기 시작했어요"
         case .lockedIn: "한번 시작하면 멈추지 않는 꾸준함을 가졌어요"
-        case .builtDifferent: "올해 하이링구얼을 가장 꽉 채워 쓴 사람 중 하나에요"
+        case .builtDifferent: "올해 하이링구얼을 가장 꽉 채워 쓴 사람 중 하나예요"
         }
     }
 
@@ -596,7 +596,7 @@ extension WrapUpPageTwoView {
     }
 }
 
-private extension UIImage {
+extension UIImage {
 
     func convertedToDisplayP3() -> UIImage {
         guard let cgImage,
