@@ -555,12 +555,7 @@ enum WrapUpLevel {
     }
 
     var background: WrapUpPageTwoView.Content.Background {
-        switch self {
-        case .builtDifferent:
-            .gradient(start: .nightCardGradientStart, end: .nightCardGradientEnd)
-        default:
-                .solid(UIColor.hilingualBlue)
-        }
+        .solid(UIColor.hilingualBlue)
     }
 }
 
@@ -583,7 +578,7 @@ extension WrapUpPageTwoView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
 
             context.setFillColor(UIColor.nightBase.cgColor)
@@ -596,6 +591,35 @@ extension WrapUpPageTwoView {
 
             card.drawHierarchy(in: card.bounds, afterScreenUpdates: true)
         }
+
+        return image.convertedToDisplayP3()
+    }
+}
+
+private extension UIImage {
+
+    func convertedToDisplayP3() -> UIImage {
+        guard let cgImage,
+              let colorSpace = CGColorSpace(name: CGColorSpace.displayP3),
+              let context = CGContext(
+                data: nil,
+                width: cgImage.width,
+                height: cgImage.height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else {
+            return self
+        }
+
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+
+        guard let converted = context.makeImage() else {
+            return self
+        }
+
+        return UIImage(cgImage: converted, scale: scale, orientation: .up)
     }
 }
 
