@@ -475,7 +475,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
                 }
 
                 saveButton.snp.makeConstraints {
-                    $0.width.equalTo(56)
+                    $0.width.equalTo(58)
                 }
             }
             
