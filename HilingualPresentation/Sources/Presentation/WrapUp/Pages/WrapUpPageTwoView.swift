@@ -220,11 +220,11 @@ final class WrapUpPageTwoView: BaseUIView {
         titleLabel.snp.makeConstraints {
             $0.top.equalTo(youLabel.snp.bottom).offset(8)
             $0.centerX.equalToSuperview()
-            $0.height.greaterThanOrEqualTo(50)
+            $0.height.equalTo(50)
         }
         
         subtitleLabel.snp.makeConstraints {
-            $0.top.equalTo(titleLabel.snp.bottom).offset(12)
+            $0.top.equalTo(titleLabel.snp.bottom)
             $0.centerX.equalToSuperview()
         }
         
