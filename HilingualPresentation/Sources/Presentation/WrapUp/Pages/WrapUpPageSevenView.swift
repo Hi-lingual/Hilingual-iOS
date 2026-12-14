@@ -577,9 +577,6 @@ final class WrapUpPageSevenView: BaseUIView {
         subLabel.frame = CGRect(x: 0, y: titleHeight + gap, width: 375, height: 45)
 
         copyView.addSubviews(titleLabel, subLabel)
-
-        let tap = UITapGestureRecognizer(target: self, action: #selector(copyDidTap))
-        copyView.addGestureRecognizer(tap)
     }
 
     private func setUpButtons() {
@@ -857,10 +854,5 @@ final class WrapUpPageSevenView: BaseUIView {
 
     @objc private func closeDidTap() {
         onCloseTap?()
-    }
-
-    @objc private func copyDidTap() {
-        guard !isPlaying else { return }
-        play()
     }
 }

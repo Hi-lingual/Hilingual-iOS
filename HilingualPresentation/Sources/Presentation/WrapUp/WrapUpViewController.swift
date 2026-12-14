@@ -61,10 +61,6 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
         currentPage == .five && pageFiveView?.isSelecting == true
     }
 
-    private var isPageSixSealed: Bool {
-        viewModel.isTimeCapsuleSealed
-    }
-
     private var isPageSixLocked: Bool {
         currentPage == .six && pageSixView?.isNavigationLocked == true
     }
@@ -74,7 +70,7 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
     }
 
     private var isNavigationBlocked: Bool {
-        isDiaryDetailVisible || isSelectingDiaryCard || isPageSixLocked || isPageSevenLocked
+        isDiaryDetailVisible || isSelectingDiaryCard || isPageSixLocked
     }
 
     // MARK: - UI Components
@@ -263,17 +259,19 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
     }
 
     @objc private func handleScreenTap(_ gesture: UITapGestureRecognizer) {
+        let location = gesture.location(in: view)
+
+        if isDiaryDetailVisible {
+            if let detailView = diaryDetailView, !detailView.frame.contains(location) {
+                hideDiaryDetail()
+            }
+            return
+        }
+
         if isSelectingDiaryCard {
             pageFiveView?.closeSelection()
             return
         }
-
-        if currentPage == .six, isPageSixSealed, !isNavigationBlocked {
-            showPage(.seven)
-            return
-        }
-
-        let location = gesture.location(in: view)
 
         if location.x >= view.bounds.midX {
             moveToNextPage()
@@ -302,11 +300,11 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
             showPage(.six)
 
         case .six:
-            guard isPageSixSealed else { return }
             showPage(.seven)
 
         case .seven:
-            return
+            guard !isPageSevenLocked else { return }
+            navigationController?.popViewController(animated: true)
         }
     }
 
@@ -734,20 +732,11 @@ public final class WrapUpViewController: UIViewController, UIGestureRecognizerDe
         diaryDetailView = nil
         bottomButtonStackView.isHidden = false
 
-        let changes = {
-            detailView?.alpha = 0
-            self.pageFourView?.alpha = 1
-        }
+        detailView?.layer.removeAllAnimations()
+        detailView?.removeFromSuperview()
 
-        guard animated else {
-            changes()
-            detailView?.removeFromSuperview()
-            return
-        }
-
-        UIView.animate(withDuration: 0.2, animations: changes) { _ in
-            detailView?.removeFromSuperview()
-        }
+        pageFourView?.layer.removeAllAnimations()
+        pageFourView?.alpha = 1
     }
 
     // MARK: - Page Seven

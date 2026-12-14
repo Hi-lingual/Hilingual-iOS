@@ -379,7 +379,7 @@ final class WrapUpPageFourView: BaseUIView {
 
             latestDiaryTextTrailingToImageConstraint = $0.trailing
                 .equalTo(latestDiaryImageView.snp.leading)
-                .offset(-4)
+                .offset(-6)
                 .constraint
         }
 
@@ -389,7 +389,7 @@ final class WrapUpPageFourView: BaseUIView {
             $0.size.equalTo(CGSize(width: 64, height: 64))
         }
 
-        latestDiaryTextTrailingToImageConstraint?.deactivate()
+        configureLatestDiaryImage(content.latestDiaryImage)
     }
 
     private func configureContent() {
