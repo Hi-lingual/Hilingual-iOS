@@ -280,23 +280,25 @@ final class WrapUpPageFourView: BaseUIView {
         youLabel.snp.makeConstraints {
             $0.top.equalToSuperview().offset(10)
             $0.centerX.equalToSuperview()
+            $0.height.equalTo(16)
         }
 
         typeLabel.snp.makeConstraints {
             $0.top.equalTo(youLabel.snp.bottom).offset(8)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(24)
-            $0.height.equalTo(52)
+            $0.height.equalTo(42)
         }
 
         subtitleLabel.snp.makeConstraints {
             $0.top.equalTo(typeLabel.snp.bottom).offset(12)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(20)
+            $0.height.equalTo(23)
         }
 
         clockContainerView.snp.makeConstraints {
-            $0.top.equalTo(subtitleLabel.snp.bottom).offset(52)
+            $0.top.equalTo(subtitleLabel.snp.bottom).offset(69)
             $0.centerX.equalToSuperview()
             $0.size.equalTo(CGSize(width: 290, height: 175))
         }
