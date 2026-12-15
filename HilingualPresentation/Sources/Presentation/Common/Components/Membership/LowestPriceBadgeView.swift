@@ -12,7 +12,7 @@ final class LowestPriceBadgeView: BaseUIView {
     }()
 
     override func setUI() {
-        backgroundColor = UIColor(red: 239 / 255, green: 115 / 255, blue: 69 / 255, alpha: 1)
+        backgroundColor = .hilingualOrange
         layer.cornerRadius = 10
         addSubview(titleLabel)
     }
