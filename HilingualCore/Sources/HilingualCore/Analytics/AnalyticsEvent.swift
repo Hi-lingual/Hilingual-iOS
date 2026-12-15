@@ -43,6 +43,8 @@ public enum AnalyticsEvent {
     case clickVocabularySortChanged(previousSortType: VocabSortType, sortType: VocabSortType)
     case clickVocaLookup(page: Page)
     case clickHomeMoreMenu(menuName: HomeMenuName)
+    case clickHomeDeleteModal
+    case clickHomeDeleteBtn
     case clickHomeDiaryView(entryId: String, entrySource: EntrySource, openTime: TimeInterval)
     case clickHomeDiaryWrite(openTime: TimeInterval)
     case clickHomeProfile
@@ -58,6 +60,12 @@ public enum AnalyticsEvent {
     case clickCardshareImageDownload
     case clickMilestoneImageShare
     case clickMilestoneImageDownload
+
+    // MARK: 연말결산
+    case wrapupBannerClick
+    case clickYearendShare(page: YearendPage, flow: YearendFlow)
+    case clickYearendSave(page: YearendPage, flow: YearendFlow)
+    case viewYearend(page: YearendPage, flow: YearendFlow)
 }
 
 extension AnalyticsEvent {
@@ -67,6 +75,14 @@ extension AnalyticsEvent {
 
     var name: String {
         switch self {
+        case .wrapupBannerClick:
+            return "wrapup_banner_click"
+        case .clickYearendShare:
+            return "click_yearend.share"
+        case .clickYearendSave:
+            return "click_yearend.save"
+        case .viewYearend:
+            return "view_yearend.page"
         case .viewPage:
             return "view_page"
         case let .clickProfileView(_, _, _, page):
@@ -95,6 +111,10 @@ extension AnalyticsEvent {
             return "click_vocabulary.voca_lookup"
         case .clickHomeMoreMenu:
             return "click_home.more_menu"
+        case .clickHomeDeleteModal:
+            return "click_home.delete_modal"
+        case .clickHomeDeleteBtn:
+            return "click_home.delete_btn"
         case .clickHomeDiaryView:
             return "click_home.diary_view"
         case .clickHomeDiaryWrite:
@@ -144,6 +164,15 @@ extension AnalyticsEvent {
 
     var properties: [String: Any]? {
         switch self {
+        case .wrapupBannerClick:
+            return nil
+        case let .clickYearendShare(page, flow),
+             let .clickYearendSave(page, flow),
+             let .viewYearend(page, flow):
+            return [
+                "page": page.rawValue,
+                "flow": flow.rawValue
+            ]
         case let .viewPage(page):
             return [
                 "page": page.analyticsPropertyName
@@ -274,6 +303,8 @@ extension AnalyticsEvent {
             return [
                 "open_time": openTime
             ]
+        case .clickHomeDeleteModal, .clickHomeDeleteBtn:
+            return nil
         case .clickHomeProfile:
             return nil
         case .clickHomeSwitchLanguage:
@@ -337,6 +368,22 @@ extension AnalyticsEvent {
                 "en": en
             ]
         }
+    }
+
+    public enum YearendPage: String, Sendable {
+        case p0 = "P0"
+        case p1 = "P1"
+        case p2 = "P2"
+        case p3 = "P3"
+        case p4 = "P4"
+        case p5 = "P5"
+        case p6 = "P6"
+    }
+
+    public enum YearendFlow: String, Sendable {
+        case a = "A"
+        case b = "B"
+        case c = "C"
     }
 
     public enum TabName: String, Sendable {
