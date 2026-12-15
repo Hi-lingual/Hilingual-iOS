@@ -96,6 +96,13 @@ final class MypageView: BaseUIView {
         return imageView
     }()
 
+    private let membershipCrownImageView: UIImageView = {
+        let imageView = UIImageView(image: UIImage(resource: .icMembershipN20Ios))
+        imageView.backgroundColor = .white
+        imageView.layer.cornerRadius = 10
+        return imageView
+    }()
+
     let nicknameLabel: UILabel = {
         let label = UILabel()
         label.attributedText = .pretendard(.head_sb_18, text: "내 닉네임")
@@ -120,7 +127,7 @@ final class MypageView: BaseUIView {
 
     private let versionIconView: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(resource: .icInfo24Ios)
+        imageView.image = UIImage(resource: .icInfo24Ios).withRenderingMode(.alwaysTemplate)
         imageView.tintColor = .gray700
         return imageView
     }()
@@ -129,7 +136,7 @@ final class MypageView: BaseUIView {
         let label = UILabel()
         label.text = "1.01.01"
         label.font = .pretendard(.body_r_14)
-        label.textColor = .gray400
+        label.textColor = UIColor(red: 110 / 255, green: 110 / 255, blue: 110 / 255, alpha: 1)
         return label
     }()
 
@@ -140,14 +147,14 @@ final class MypageView: BaseUIView {
                 string: "로그아웃",
                 attributes: [
                     .font: UIFont.pretendard(.body_r_14),
-                    .foregroundColor: UIColor.gray700,
+                    .foregroundColor: UIColor.gray400,
                     .underlineStyle: NSUnderlineStyle.single.rawValue
                 ]
             ),
             for: .normal
         )
-        button.setImage(UIImage(resource: .icLogout24Ios), for: .normal)
-        button.tintColor = .black
+        button.setImage(UIImage(resource: .icLogout24Ios).withRenderingMode(.alwaysTemplate), for: .normal)
+        button.tintColor = .gray400
         button.contentHorizontalAlignment = .leading
         button.semanticContentAttribute = .forceLeftToRight
         button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8)
@@ -203,7 +210,7 @@ final class MypageView: BaseUIView {
         [profileCardView, membershipBannerView, membershipStatusCardView].forEach {
             cardStackView.addArrangedSubview($0)
         }
-        profileCardView.addSubviews(profileImageView, nicknameLabel, editButton)
+        profileCardView.addSubviews(profileImageView, membershipCrownImageView, nicknameLabel, editButton)
         [
             makeActivityRowView([diaryCountCardView, learningDaysCardView]),
             makeActivityRowView([savedWordCardView, myFeedCardView])
@@ -252,6 +259,12 @@ final class MypageView: BaseUIView {
             $0.verticalEdges.equalToSuperview().inset(16)
             $0.leading.equalToSuperview().inset(12)
             $0.size.equalTo(60)
+        }
+
+        membershipCrownImageView.snp.makeConstraints {
+            $0.top.equalTo(profileImageView).offset(-1)
+            $0.trailing.equalTo(profileImageView).offset(1)
+            $0.size.equalTo(20)
         }
 
         nicknameLabel.snp.makeConstraints {
@@ -346,13 +359,13 @@ final class MypageView: BaseUIView {
 
     private func makeMenuRowView(title: String, icon: UIImage, action: @escaping () -> Void) -> UIControl {
         let container = UIControl()
-        
+
         let iconView = UIImageView(image: icon.withRenderingMode(.alwaysTemplate))
         iconView.tintColor = .gray700
 
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .pretendard(.body_r_14)
+        titleLabel.font = .pretendard(.body_r_15)
         titleLabel.textColor = .gray700
 
         let chevron = UIImageView(image: UIImage(resource: .icArrowRightG24Ios))
@@ -427,9 +440,12 @@ extension MypageView {
         case .free:
             membershipBannerView.isHidden = false
             membershipStatusCardView.isHidden = true
-        case .subscribed:
+            membershipCrownImageView.isHidden = true
+        case .subscribed(let plan):
             membershipBannerView.isHidden = true
             membershipStatusCardView.isHidden = false
+            membershipCrownImageView.isHidden = false
+            membershipStatusCardView.configure(plan: plan)
         }
     }
 
