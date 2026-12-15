@@ -227,8 +227,7 @@ final class PaywallView: BaseUIView {
             (UIImage(resource: .icGrammar24Ios), "문법, 철자 상세 피드백", "5개에서 최대 10개까지 받아요"),
             (UIImage(resource: .icAdfree24Ios), "광고 전체 제거", "앱의 모든 광고가 사라져요"),
             (UIImage(resource: .icLength24Ios), "5,000자까지 작성", "1,000자에서 5배로 늘어나요"),
-            // TODO : 에셋 수정
-            (UIImage(systemName: "arrow.counterclockwise"), "기록 살리기 3회 추가", "놓친 날에도 연속 기록을 지켜요")
+            (UIImage(resource: .icReturn20Ios), "기록 살리기 3회 추가", "놓친 날에도 연속 기록을 지켜요")
         ]
 
         benefits.forEach { benefit in

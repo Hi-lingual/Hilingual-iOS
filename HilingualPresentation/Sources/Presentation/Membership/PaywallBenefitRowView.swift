@@ -20,7 +20,7 @@ final class PaywallBenefitRowView: BaseUIView {
     private let iconImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.contentMode = .scaleAspectFit
-        imageView.tintColor = .black
+        imageView.tintColor = .gray700
         return imageView
     }()
 
