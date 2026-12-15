@@ -10,75 +10,97 @@ import SnapKit
 
 final class MembershipPageIndicatorView: BaseUIView {
 
-    private enum Metric {
-        static let dotSize: CGFloat = 6
-        static let selectedWidth: CGFloat = 16
-        static let spacing: CGFloat = 10
-    }
-
-    private let stackView: UIStackView = {
-        let stackView = UIStackView()
-        stackView.axis = .horizontal
-        stackView.spacing = Metric.spacing
-        return stackView
-    }()
-
-    private var barViews: [UIView] = []
-    private var widthConstraints: [Constraint] = []
+    private let canvasView = PageIndicatorCanvasView()
+    private var widthConstraint: Constraint?
 
     override func setUI() {
         isUserInteractionEnabled = false
-        addSubview(stackView)
+        addSubview(canvasView)
     }
 
     override func setLayout() {
-        stackView.snp.makeConstraints {
-            $0.edges.equalToSuperview()
-            $0.height.equalTo(Metric.dotSize)
+        snp.makeConstraints {
+            $0.height.equalTo(6)
+            widthConstraint = $0.width.equalTo(0).constraint
+        }
+
+        canvasView.snp.makeConstraints {
+            $0.edges.equalToSuperview().inset(-PageIndicatorCanvasView.padding)
         }
     }
 
     func configure(numberOfPages: Int) {
-        stackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        barViews.removeAll()
-        widthConstraints.removeAll()
-
-        for _ in 0..<numberOfPages {
-            let slotView = UIView()
-            let barView = UIView()
-            barView.layer.cornerRadius = Metric.dotSize / 2
-
-            stackView.addArrangedSubview(slotView)
-            slotView.addSubview(barView)
-
-            slotView.snp.makeConstraints {
-                $0.width.equalTo(Metric.selectedWidth)
-            }
-
-            barView.snp.makeConstraints {
-                $0.center.equalToSuperview()
-                $0.height.equalTo(Metric.dotSize)
-                widthConstraints.append($0.width.equalTo(Metric.dotSize).constraint)
-            }
-
-            barViews.append(barView)
-        }
-
+        canvasView.numberOfPages = numberOfPages
+        widthConstraint?.update(offset: canvasView.contentWidth)
         setCurrentPage(0, animated: false)
     }
 
     func setCurrentPage(_ page: Int, animated: Bool) {
-        guard barViews.indices.contains(page) else { return }
+        guard (0..<canvasView.numberOfPages).contains(page) else { return }
 
-        for (index, barView) in barViews.enumerated() {
-            let isSelected = index == page
-            widthConstraints[index].update(offset: isSelected ? Metric.selectedWidth : Metric.dotSize)
-            barView.backgroundColor = isSelected ? .black : .gray200
+        guard animated else {
+            canvasView.currentPage = page
+            return
         }
 
-        guard animated else { return }
-        UIView.animate(withDuration: 0.25) {
-            self.layoutIfNeeded()
+        UIView.transition(
+            with: canvasView,
+            duration: 0.25,
+            options: [.transitionCrossDissolve, .beginFromCurrentState]
+        ) {
+            self.canvasView.currentPage = page
+        }
+    }
+}
+
+private final class PageIndicatorCanvasView: UIView {
+
+    static let padding: CGFloat = 4
+
+    private let dotSize: CGFloat = 6
+    private let selectedWidth: CGFloat = 16
+    private let spacing: CGFloat = 10
+
+    var numberOfPages = 0 {
+        didSet { setNeedsDisplay() }
+    }
+
+    var currentPage = 0 {
+        didSet { setNeedsDisplay() }
+    }
+
+    var contentWidth: CGFloat {
+        guard numberOfPages > 0 else { return 0 }
+        return CGFloat(numberOfPages) * selectedWidth + CGFloat(numberOfPages - 1) * spacing
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isOpaque = false
+        contentMode = .redraw
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func draw(_ rect: CGRect) {
+        for index in 0..<numberOfPages {
+            let isSelected = index == currentPage
+            let width = isSelected ? selectedWidth : dotSize
+            let slotX = Self.padding + CGFloat(index) * (selectedWidth + spacing)
+            let frame = CGRect(
+                x: slotX + (selectedWidth - width) / 2,
+                y: Self.padding,
+                width: width,
+                height: dotSize
+            )
+
+            let color: UIColor = isSelected ? .black : .gray200
+            color.setFill()
+            UIBezierPath(roundedRect: frame, cornerRadius: dotSize / 2).fill()
         }
     }
 }

@@ -136,7 +136,7 @@ final class MypageView: BaseUIView {
         let label = UILabel()
         label.text = "1.01.01"
         label.font = .pretendard(.body_r_14)
-        label.textColor = UIColor(red: 110 / 255, green: 110 / 255, blue: 110 / 255, alpha: 1)
+        label.textColor = UIColor.gray400
         return label
     }()
 
@@ -147,14 +147,14 @@ final class MypageView: BaseUIView {
                 string: "로그아웃",
                 attributes: [
                     .font: UIFont.pretendard(.body_r_14),
-                    .foregroundColor: UIColor.gray400,
+                    .foregroundColor: UIColor.gray700,
                     .underlineStyle: NSUnderlineStyle.single.rawValue
                 ]
             ),
             for: .normal
         )
         button.setImage(UIImage(resource: .icLogout24Ios).withRenderingMode(.alwaysTemplate), for: .normal)
-        button.tintColor = .gray400
+        button.tintColor = .gray700
         button.contentHorizontalAlignment = .leading
         button.semanticContentAttribute = .forceLeftToRight
         button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8)
