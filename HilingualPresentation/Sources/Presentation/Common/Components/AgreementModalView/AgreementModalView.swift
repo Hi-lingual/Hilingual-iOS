@@ -125,14 +125,14 @@ final class AgreementModalView: UIView {
         }
 
         serviceAgree.onTapLink = { [weak self] in
-            guard let url = URL(string: "https://hilingual.notion.site/230829677ebf817a8091f49423cbbb11"),
+            guard let url = ExternalLink.termsOfService,
                   let vc = self?.parentViewController() else { return }
             let safariVC = SFSafariViewController(url: url)
             vc.present(safariVC, animated: true)
         }
 
         privacyAgree.onTapLink = { [weak self] in
-            guard let url = URL(string: "https://hilingual.notion.site/230829677ebf8104b52ce74c65c27607"),
+            guard let url = ExternalLink.privacyPolicy,
                   let vc = self?.parentViewController() else { return }
             let safariVC = SFSafariViewController(url: url)
             vc.present(safariVC, animated: true)

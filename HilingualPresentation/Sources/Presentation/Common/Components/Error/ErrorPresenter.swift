@@ -155,7 +155,7 @@ final class ErrorPresenter {
 
     private func openSupport() {
         guard let host,
-              let url = URL(string: "https://pf.kakao.com/_kNTvn/chat") else { return }
+              let url = ExternalLink.support else { return }
         let safariVC = SFSafariViewController(url: url)
         host.present(safariVC, animated: true)
     }
