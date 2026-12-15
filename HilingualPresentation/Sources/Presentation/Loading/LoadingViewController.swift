@@ -135,6 +135,7 @@ public final class LoadingViewController: BaseUIViewController<LoadingViewModel>
             .receive(on: RunLoop.main)
             .sink { [weak self] error in
                 guard let self else { return }
+                self.loadingView.pauseLoadingAnimation()
                 self.errorPresenter.show(
                     error,
                     form: .fullPageFeedback,

@@ -231,6 +231,11 @@ final class LoadingView: BaseUIView {
         rotationTimer = nil
     }
 
+    func pauseLoadingAnimation() {
+        stopRotation()
+        animationView.pause()
+    }
+
     @MainActor
     private func applyContent(at index: Int) {
         let content = loadingContents[index]
