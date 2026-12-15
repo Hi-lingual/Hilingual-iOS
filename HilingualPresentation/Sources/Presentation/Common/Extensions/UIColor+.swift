@@ -13,6 +13,7 @@ enum HilingualColor: String {
     case hilingualOrange = "HilingualOrange"
     case hilingualOrange50 = "HilingualOrange50"
     case hilingualBlue = "HilingualBlue"
+    case hilingualBlue50 = "HilingualBlue50"
     
     case noun_bg = "Noun_bg"
     case pronoun_bg = "Pronoun_bg"
@@ -71,6 +72,7 @@ extension UIColor {
     static var hilingualOrange: UIColor { .color(.hilingualOrange) }
     static var hilingualOrange50: UIColor { .color(.hilingualOrange50) }
     static var hilingualBlue: UIColor { .color(.hilingualBlue) }
+    static var hilingualBlue50: UIColor { .color(.hilingualBlue50) }
     
     static var noun_bg: UIColor { .color(.noun_bg) }
     static var pronoun_bg: UIColor { .color(.pronoun_bg) }
