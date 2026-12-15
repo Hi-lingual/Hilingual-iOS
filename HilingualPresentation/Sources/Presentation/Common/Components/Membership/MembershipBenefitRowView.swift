@@ -1,5 +1,5 @@
 //
-//  PaywallBenefitRowView.swift
+//  MembershipBenefitRowView.swift
 //  HilingualPresentation
 //
 //  Created by 신혜연 on 12/15/26.
@@ -8,7 +8,7 @@
 import UIKit
 import SnapKit
 
-final class PaywallBenefitRowView: BaseUIView {
+final class MembershipBenefitRowView: BaseUIView {
 
     private let iconContainerView: UIView = {
         let view = UIView()
@@ -76,8 +76,8 @@ final class PaywallBenefitRowView: BaseUIView {
         }
     }
 
-    func configure(icon: UIImage?, title: String, description: String) {
-        iconImageView.image = icon?.withRenderingMode(.alwaysTemplate)
+    func configure(icon: UIImage, title: String, description: String) {
+        iconImageView.image = icon.withRenderingMode(.alwaysTemplate)
         titleLabel.text = title
         descriptionLabel.text = description
     }
