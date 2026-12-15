@@ -386,8 +386,9 @@ final class WrapUpPageFourView: BaseUIView {
         latestDiaryDateLabel.text = content.latestDiaryDate
         latestDiaryTextLabel.attributedText = Self.bodyText(
             content.latestDiaryText
-                .replacingOccurrences(of: "\r\n", with: " ")
-                .replacingOccurrences(of: "\n", with: " ")
+                .components(separatedBy: .newlines)
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
         )
     }
 
