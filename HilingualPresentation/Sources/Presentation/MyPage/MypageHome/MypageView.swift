@@ -41,11 +41,41 @@ final class MypageView: BaseUIView {
         return label
     }()
 
+    private let cardStackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        stackView.spacing = 12
+        return stackView
+    }()
+
     private let profileCardView: UIView = {
         let view = UIView()
         view.backgroundColor = .white
         view.layer.cornerRadius = 12
         return view
+    }()
+
+    let membershipBannerView = MembershipBannerView()
+    let membershipStatusCardView = MembershipStatusCardView()
+
+    private let activityTitleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "나의 활동"
+        label.font = .pretendard(.head_sb_16)
+        label.textColor = .black
+        return label
+    }()
+
+    private let diaryCountCardView = MypageActivityCardView(title: "작성한 일기", unit: "개", showsChevron: false)
+    private let learningDaysCardView = MypageActivityCardView(title: "누적 학습일", unit: "일", showsChevron: false)
+    let savedWordCardView = MypageActivityCardView(title: "저장한 단어", unit: "개", showsChevron: true)
+    let myFeedCardView = MypageActivityCardView(title: "나의 피드", unit: "개", showsChevron: true)
+
+    private let activityStackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        stackView.spacing = 8
+        return stackView
     }()
 
     private let menuCardView: UIView = {
@@ -69,7 +99,7 @@ final class MypageView: BaseUIView {
     let nicknameLabel: UILabel = {
         let label = UILabel()
         label.attributedText = .pretendard(.head_sb_18, text: "내 닉네임")
-        label.textColor = .black
+        label.textColor = .gray850
         return label
     }()
 
@@ -80,27 +110,17 @@ final class MypageView: BaseUIView {
         return button
     }()
 
-    let feedButton: UIButton = {
-        let button = UIButton()
-        button.setTitle("나의 피드", for: .normal)
-        button.setTitleColor(.white, for: .normal)
-        button.backgroundColor = .black
-        button.titleLabel?.font = .pretendard(.body_m_14)
-        button.layer.cornerRadius = 4
-        return button
-    }()
-
     let versionLabel: UILabel = {
         let label = UILabel()
         label.text = "버전 정보"
-        label.font = .pretendard(.body_r_14)
-        label.textColor = .gray700
+        label.font = .pretendard(.body_r_15)
+        label.textColor = .black
         return label
     }()
 
     private let versionIconView: UIImageView = {
         let imageView = UIImageView()
-        imageView.image = UIImage(named: "ic_info_24_ios", in: .module, compatibleWith: nil)
+        imageView.image = UIImage(resource: .icInfo24Ios)
         imageView.tintColor = .gray700
         return imageView
     }()
@@ -115,11 +135,19 @@ final class MypageView: BaseUIView {
 
     let logoutButton: UIButton = {
         let button = UIButton()
-        button.setTitle("로그아웃", for: .normal)
-        button.setTitleColor(.black, for: .normal)
-        button.setImage(UIImage(named: "ic_logout_24_ios", in: .module, compatibleWith: nil), for: .normal)
+        button.setAttributedTitle(
+            NSAttributedString(
+                string: "로그아웃",
+                attributes: [
+                    .font: UIFont.pretendard(.body_r_14),
+                    .foregroundColor: UIColor.gray700,
+                    .underlineStyle: NSUnderlineStyle.single.rawValue
+                ]
+            ),
+            for: .normal
+        )
+        button.setImage(UIImage(resource: .icLogout24Ios), for: .normal)
         button.tintColor = .black
-        button.titleLabel?.font = .systemFont(ofSize: 14)
         button.contentHorizontalAlignment = .leading
         button.semanticContentAttribute = .forceLeftToRight
         button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8)
@@ -127,15 +155,15 @@ final class MypageView: BaseUIView {
         return button
     }()
 
-    private let menuItems: [(item: MenuItem, title: String, icon: String)] = {
-        var items: [(item: MenuItem, title: String, icon: String)] = [
-            (.notification, "알림 설정", "ic_bell_24_ios"),
-            (.blockedUsers, "차단한 유저", "ic_block_black_24_ios"),
-            (.support, "고객센터", "ic_customer_24_ios"),
-            (.policy, "개인정보 처리방침 및 이용약관", "ic_document_24_ios")
+    private let menuItems: [(item: MenuItem, title: String, icon: UIImage)] = {
+        var items: [(item: MenuItem, title: String, icon: UIImage)] = [
+            (.notification, "알림 설정", UIImage(resource: .icBell24Ios)),
+            (.blockedUsers, "차단한 유저", UIImage(resource: .icBlockBlack24Ios)),
+            (.support, "고객센터", UIImage(resource: .icCustomer24Ios)),
+            (.policy, "개인정보 처리방침 및 이용약관", UIImage(resource: .icDocument24Ios))
         ]
         #if DEBUG
-        items.append((.debug, "DEBUG", "ic_setting_24_ios"))
+        items.append((.debug, "DEBUG", UIImage(resource: .icSetting24Ios)))
         #endif
         return items
     }()
@@ -161,8 +189,27 @@ final class MypageView: BaseUIView {
         
         addSubviews(scrollView, bannerContainerView)
         scrollView.addSubview(contentView)
-        contentView.addSubviews(titleLabel, profileCardView, menuCardView, versionIconView, versionLabel, versionValueLabel, logoutButton)
-        profileCardView.addSubviews(profileImageView, nicknameLabel, editButton, feedButton)
+        contentView.addSubviews(
+            titleLabel,
+            cardStackView,
+            activityTitleLabel,
+            activityStackView,
+            menuCardView,
+            versionIconView,
+            versionLabel,
+            versionValueLabel,
+            logoutButton
+        )
+        [profileCardView, membershipBannerView, membershipStatusCardView].forEach {
+            cardStackView.addArrangedSubview($0)
+        }
+        profileCardView.addSubviews(profileImageView, nicknameLabel, editButton)
+        [
+            makeActivityRowView([diaryCountCardView, learningDaysCardView]),
+            makeActivityRowView([savedWordCardView, myFeedCardView])
+        ].forEach {
+            activityStackView.addArrangedSubview($0)
+        }
         bannerContainerView.addSubview(bannerView)
         bannerView.addSubview(bannerPlaceholderImageView)
         bannerContainerView.isHidden = false
@@ -177,6 +224,7 @@ final class MypageView: BaseUIView {
         }
 
         addGesture()
+        updateMembershipStatus(.free)
     }
 
     override func setLayout() {
@@ -195,36 +243,41 @@ final class MypageView: BaseUIView {
             $0.leading.equalToSuperview().inset(18)
         }
 
-        profileCardView.snp.makeConstraints {
+        cardStackView.snp.makeConstraints {
             $0.top.equalTo(titleLabel.snp.bottom).offset(30)
             $0.leading.trailing.equalToSuperview().inset(16)
         }
 
         profileImageView.snp.makeConstraints {
-            $0.top.leading.equalToSuperview().inset(12)
+            $0.verticalEdges.equalToSuperview().inset(16)
+            $0.leading.equalToSuperview().inset(12)
             $0.size.equalTo(60)
         }
 
         nicknameLabel.snp.makeConstraints {
             $0.leading.equalTo(profileImageView.snp.trailing).offset(10)
+            $0.trailing.lessThanOrEqualTo(editButton.snp.leading).offset(-8)
             $0.centerY.equalTo(profileImageView)
         }
 
         editButton.snp.makeConstraints {
-            $0.trailing.equalToSuperview().inset(12)
+            $0.trailing.equalToSuperview().inset(16)
             $0.centerY.equalTo(nicknameLabel)
             $0.size.equalTo(24)
         }
 
-        feedButton.snp.makeConstraints {
-            $0.top.equalTo(profileImageView.snp.bottom).offset(16)
-            $0.leading.trailing.equalToSuperview().inset(12)
-            $0.height.equalTo(37)
-            $0.bottom.equalToSuperview().inset(20)
+        activityTitleLabel.snp.makeConstraints {
+            $0.top.equalTo(cardStackView.snp.bottom).offset(20)
+            $0.leading.equalToSuperview().inset(20)
+        }
+
+        activityStackView.snp.makeConstraints {
+            $0.top.equalTo(activityTitleLabel.snp.bottom).offset(12)
+            $0.leading.trailing.equalToSuperview().inset(16)
         }
 
         menuCardView.snp.makeConstraints {
-            $0.top.equalTo(profileCardView.snp.bottom).offset(16)
+            $0.top.equalTo(activityStackView.snp.bottom).offset(12)
             $0.leading.trailing.equalToSuperview().inset(16)
         }
         
@@ -233,18 +286,18 @@ final class MypageView: BaseUIView {
                 $0.leading.trailing.equalToSuperview()
                 $0.height.equalTo(52)
                 if index == 0 {
-                    $0.top.equalToSuperview()
+                    $0.top.equalToSuperview().inset(2)
                 } else {
                     $0.top.equalTo(menuRows[index - 1].snp.bottom)
                 }
                 if index == menuRows.count - 1 {
-                    $0.bottom.equalToSuperview()
+                    $0.bottom.equalToSuperview().inset(2)
                 }
             }
         }
 
         versionIconView.snp.makeConstraints {
-            $0.top.equalTo(menuCardView.snp.bottom).offset(20)
+            $0.top.equalTo(menuCardView.snp.bottom).offset(22)
             $0.leading.equalToSuperview().inset(28)
             $0.size.equalTo(24)
         }
@@ -260,7 +313,7 @@ final class MypageView: BaseUIView {
         }
 
         logoutButton.snp.makeConstraints {
-            $0.top.equalTo(versionLabel.snp.bottom).offset(20)
+            $0.top.equalTo(versionIconView.snp.bottom).offset(18)
             $0.leading.trailing.equalToSuperview().inset(28)
             $0.height.equalTo(44)
             $0.bottom.equalToSuperview().inset(40)
@@ -283,18 +336,26 @@ final class MypageView: BaseUIView {
 
     // MARK: - Private Method
 
-    private func makeMenuRowView(title: String, icon: String, action: @escaping () -> Void) -> UIControl {
-        let container = UIControl()
+    private func makeActivityRowView(_ cardViews: [UIView]) -> UIStackView {
+        let stackView = UIStackView(arrangedSubviews: cardViews)
+        stackView.axis = .horizontal
+        stackView.spacing = 11
+        stackView.distribution = .fillEqually
+        return stackView
+    }
 
-        let iconView = UIImageView(image: UIImage(named: icon, in: .module, compatibleWith: nil))
-        iconView.tintColor = .black
+    private func makeMenuRowView(title: String, icon: UIImage, action: @escaping () -> Void) -> UIControl {
+        let container = UIControl()
+        
+        let iconView = UIImageView(image: icon.withRenderingMode(.alwaysTemplate))
+        iconView.tintColor = .gray700
 
         let titleLabel = UILabel()
         titleLabel.text = title
         titleLabel.font = .pretendard(.body_r_14)
-        titleLabel.textColor = .black
+        titleLabel.textColor = .gray700
 
-        let chevron = UIImageView(image: UIImage(named: "ic_arrow_right_g_24_ios", in: .module, compatibleWith: nil))
+        let chevron = UIImageView(image: UIImage(resource: .icArrowRightG24Ios))
         chevron.tintColor = .gray300
 
         container.addSubviews(iconView, titleLabel, chevron)
@@ -309,7 +370,7 @@ final class MypageView: BaseUIView {
             $0.centerY.equalToSuperview()
         }
         chevron.snp.makeConstraints {
-            $0.trailing.equalToSuperview().inset(12)
+            $0.trailing.equalToSuperview().inset(8)
             $0.centerY.equalToSuperview()
             $0.size.equalTo(24)
         }
@@ -350,14 +411,32 @@ extension MypageView {
         if let urlString = profileImageURL, let url = URL(string: urlString) {
             profileImageView.kf.setImage(
                 with: url,
-                placeholder: UIImage(named: "img_profile_normal_ios", in: .module, compatibleWith: nil),
+                placeholder: UIImage(resource: .imgProfileNormalIos),
                 options: [
                     .transition(.fade(0.2)),
                     .cacheOriginalImage
                 ]
             )
         } else {
-            profileImageView.image = UIImage(named: "img_profile_normal_ios", in: .module, compatibleWith: nil)
+            profileImageView.image = UIImage(resource: .imgProfileNormalIos)
         }
+    }
+
+    func updateMembershipStatus(_ status: MembershipStatus) {
+        switch status {
+        case .free:
+            membershipBannerView.isHidden = false
+            membershipStatusCardView.isHidden = true
+        case .subscribed:
+            membershipBannerView.isHidden = true
+            membershipStatusCardView.isHidden = false
+        }
+    }
+
+    func updateActivity(diaryCount: Int?, learningDays: Int?, savedWordCount: Int?, feedCount: Int?) {
+        diaryCountCardView.updateValue(diaryCount)
+        learningDaysCardView.updateValue(learningDays)
+        savedWordCardView.updateValue(savedWordCount)
+        myFeedCardView.updateValue(feedCount)
     }
 }
