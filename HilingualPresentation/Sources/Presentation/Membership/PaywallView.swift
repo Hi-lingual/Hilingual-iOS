@@ -1,13 +1,14 @@
+//
+//  PaywallView.swift
+//  HilingualPresentation
+//
+//  Created by 신혜연 on 12/15/26.
+//
+
 import UIKit
 import SnapKit
 
 final class PaywallView: BaseUIView {
-
-    let backButton: UIButton = {
-        let button = UIButton()
-        button.setImage(UIImage(resource: .icArrowLeftB44Ios), for: .normal)
-        return button
-    }()
 
     private let scrollView: UIScrollView = {
         let scrollView = UIScrollView()
@@ -95,7 +96,7 @@ final class PaywallView: BaseUIView {
     override func setUI() {
         backgroundColor = .white
 
-        addSubviews(backButton, scrollView, bottomView)
+        addSubviews(scrollView, bottomView)
         scrollView.addSubview(contentView)
         contentView.addSubviews(
             titleLabel,
@@ -116,14 +117,8 @@ final class PaywallView: BaseUIView {
     }
 
     override func setLayout() {
-        backButton.snp.makeConstraints {
-            $0.top.equalTo(safeAreaLayoutGuide)
-            $0.leading.equalToSuperview().inset(4)
-            $0.size.equalTo(44)
-        }
-
         scrollView.snp.makeConstraints {
-            $0.top.equalTo(backButton.snp.bottom)
+            $0.top.equalTo(safeAreaLayoutGuide)
             $0.horizontalEdges.equalToSuperview()
             $0.bottom.equalTo(bottomView.snp.top)
         }

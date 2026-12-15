@@ -1,3 +1,10 @@
+//
+//  PaywallViewController.swift
+//  HilingualPresentation
+//
+//  Created by 신혜연 on 12/15/26.
+//
+
 import Combine
 import SafariServices
 import UIKit
@@ -22,10 +29,14 @@ public final class PaywallViewController: BaseUIViewController<PaywallViewModel>
 
     public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: false)
+        navigationController?.setNavigationBarHidden(false, animated: false)
     }
 
     // MARK: - Custom Method
+
+    public override func navigationType() -> NavigationType? {
+        return .backOnly
+    }
 
     public override func setUI() {
         super.setUI()
@@ -43,7 +54,6 @@ public final class PaywallViewController: BaseUIViewController<PaywallViewModel>
     }
 
     public override func addTarget() {
-        paywallView.backButton.addTarget(self, action: #selector(backButtonTapped), for: .touchUpInside)
         paywallView.annualPlanView.addTarget(self, action: #selector(annualPlanTapped), for: .touchUpInside)
         paywallView.monthlyPlanView.addTarget(self, action: #selector(monthlyPlanTapped), for: .touchUpInside)
         paywallView.startButton.addTarget(self, action: #selector(startButtonTapped), for: .touchUpInside)
@@ -70,15 +80,6 @@ public final class PaywallViewController: BaseUIViewController<PaywallViewModel>
     }
 
     // MARK: - Actions
-
-    @objc
-    public override func backButtonTapped() {
-        if let navigationController, navigationController.viewControllers.count > 1 {
-            navigationController.popViewController(animated: true)
-        } else {
-            dismiss(animated: true)
-        }
-    }
 
     @objc
     private func annualPlanTapped() {
