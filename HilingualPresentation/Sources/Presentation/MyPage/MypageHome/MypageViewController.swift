@@ -9,6 +9,7 @@ import Combine
 import Foundation
 import SafariServices
 import GoogleMobileAds
+import HilingualCore
 
 public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     
@@ -201,6 +202,8 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
 
     @objc
     private func membershipBannerTapped() {
+        AmplitudeManager.shared.send(.clickMypageMembershipUnsubscribeBanner)
+
         let paywallVC = self.diContainer.makePaywallViewController()
         paywallVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(paywallVC, animated: true)

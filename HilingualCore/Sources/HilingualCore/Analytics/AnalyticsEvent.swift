@@ -66,6 +66,9 @@ public enum AnalyticsEvent {
     case clickYearendShare(page: YearendPage, flow: YearendFlow)
     case clickYearendSave(page: YearendPage, flow: YearendFlow)
     case viewYearend(page: YearendPage, flow: YearendFlow)
+    
+    // MARK: 구독제
+    case clickMypageMembershipUnsubscribeBanner
 }
 
 extension AnalyticsEvent {
@@ -145,6 +148,8 @@ extension AnalyticsEvent {
             return "click_milestone.image_share"
         case .clickMilestoneImageDownload:
             return "click_milestone.image_download"
+        case .clickMypageMembershipUnsubscribeBanner:
+            return "click_mypage.membership.unsubscribe_banner"
         default:
             // 공통 이벤트: caseName을 snake_case로 변환
             // (click_back, click_empathy_action, click_dropdown, bookmark_action,
@@ -340,11 +345,12 @@ extension AnalyticsEvent {
                 "widget_count_total": totalCount
             ]
         case .clickCardshareImagePreview,
-             .clickCardshareImageExport,
-             .clickCardshareImageShare,
-             .clickCardshareImageDownload,
-             .clickMilestoneImageShare,
-             .clickMilestoneImageDownload:
+                .clickCardshareImageExport,
+                .clickCardshareImageShare,
+                .clickCardshareImageDownload,
+                .clickMilestoneImageShare,
+                .clickMilestoneImageDownload,
+                .clickMypageMembershipUnsubscribeBanner:
             return nil
         }
     }
