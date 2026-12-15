@@ -79,7 +79,7 @@ final class ErrorPresenter {
             with: spec.content,
             hasTabBar: hasTabBar,
             onButtonTap: { [weak self] in
-                self?.track(Self.mainCTAAction(for: error), page: page)
+                self?.track(Self.mainCTAAction(for: error, role: spec.role), page: page)
                 switch spec.role {
                 case .retry:
                     retry?()
@@ -126,11 +126,11 @@ final class ErrorPresenter {
         AmplitudeManager.shared.send(.clickErrorCTA(page: page, action: action))
     }
 
-    private static func mainCTAAction(for error: HilingualError) -> AnalyticsEvent.ErrorCTAAction {
+    private static func mainCTAAction(for error: HilingualError, role: ErrorButtonRole) -> AnalyticsEvent.ErrorCTAAction {
         switch error {
         case .dataNotFound: return .emptyDataConfirm
         case .network: return .networkErrorRetry
-        default: return .serverErrorRetry
+        default: return role == .goBack ? .serverErrorGoBack : .serverErrorRetry
         }
     }
 
