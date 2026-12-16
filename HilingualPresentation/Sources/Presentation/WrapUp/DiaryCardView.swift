@@ -309,8 +309,13 @@ final class DiaryCardView: UIControl, UIScrollViewDelegate {
     func configure(diary: WrapUpPageFiveView.Content.Diary) {
         dateLabel.text = diary.date
 
+        let summaryText = diary.text
+            .components(separatedBy: .newlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+
         summaryLabel.attributedText = Self.bodyText(
-            diary.text,
+            summaryText,
             lineBreakMode: .byTruncatingTail
         )
 

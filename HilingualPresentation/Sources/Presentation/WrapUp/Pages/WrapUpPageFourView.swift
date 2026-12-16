@@ -110,8 +110,6 @@ final class WrapUpPageFourView: BaseUIView {
     var onLatestDiaryTap: (() -> Void)?
 
     private let content: Content
-    private var latestDiaryTextTrailingToCardConstraint: Constraint?
-    private var latestDiaryTextTrailingToImageConstraint: Constraint?
 
     private let youLabel: UILabel = {
         let label = UILabel()
@@ -126,8 +124,6 @@ final class WrapUpPageFourView: BaseUIView {
         label.font = .anton(.display_en_40)
         label.textColor = .white
         label.textAlignment = .center
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.7
         return label
     }()
 
@@ -203,7 +199,7 @@ final class WrapUpPageFourView: BaseUIView {
         let label = UILabel()
         label.font = .pretendard(.body_r_15)
         label.textColor = .hilingualBlack
-        label.numberOfLines = 2
+        label.numberOfLines = 3
         return label
     }()
 
@@ -278,25 +274,24 @@ final class WrapUpPageFourView: BaseUIView {
 
     override func setLayout() {
         youLabel.snp.makeConstraints {
-            $0.top.equalToSuperview().offset(10)
+            $0.top.equalToSuperview().offset(8)
             $0.centerX.equalToSuperview()
         }
 
         typeLabel.snp.makeConstraints {
-            $0.top.equalTo(youLabel.snp.bottom).offset(8)
+            $0.top.equalTo(youLabel.snp.bottom).offset(-3)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(24)
-            $0.height.equalTo(52)
         }
 
         subtitleLabel.snp.makeConstraints {
-            $0.top.equalTo(typeLabel.snp.bottom).offset(12)
+            $0.top.equalTo(typeLabel.snp.bottom).offset(6)
             $0.centerX.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(20)
         }
 
         clockContainerView.snp.makeConstraints {
-            $0.top.equalTo(subtitleLabel.snp.bottom).offset(52)
+            $0.top.equalTo(subtitleLabel.snp.bottom).offset(57)
             $0.centerX.equalToSuperview()
             $0.size.equalTo(CGSize(width: 290, height: 175))
         }
@@ -345,14 +340,15 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         latestDiaryCardView.snp.makeConstraints {
-            $0.top.equalTo(clockContainerView.snp.bottom).offset(54)
+            $0.top.greaterThanOrEqualTo(clockContainerView.snp.bottom).offset(24).priority(.high)
             $0.leading.trailing.equalToSuperview().inset(16)
-            $0.height.equalTo(136)
+            $0.bottom.equalToSuperview().inset(24)
+            $0.height.equalTo(169)
         }
 
         latestDiaryHeaderView.snp.makeConstraints {
             $0.top.leading.trailing.equalToSuperview()
-            $0.height.equalTo(40)
+            $0.height.equalTo(39)
         }
 
         latestDiaryHeaderLabel.snp.makeConstraints {
@@ -362,34 +358,17 @@ final class WrapUpPageFourView: BaseUIView {
         }
 
         latestDiaryDateLabel.snp.makeConstraints {
-            $0.top.equalTo(latestDiaryHeaderView.snp.bottom).offset(16)
-            $0.leading.equalToSuperview().offset(12)
-            $0.trailing.equalToSuperview().inset(12)
-        }
-
-        latestDiaryTextLabel.snp.makeConstraints {
-            $0.top.equalTo(latestDiaryDateLabel.snp.bottom).offset(4)
-            $0.leading.equalToSuperview().inset(12)
-            $0.bottom.lessThanOrEqualToSuperview().inset(16)
-
-            latestDiaryTextTrailingToCardConstraint = $0.trailing
-                .equalToSuperview()
-                .inset(12)
-                .constraint
-
-            latestDiaryTextTrailingToImageConstraint = $0.trailing
-                .equalTo(latestDiaryImageView.snp.leading)
-                .offset(-4)
-                .constraint
+            $0.top.equalToSuperview().offset(52)
+            $0.leading.trailing.equalToSuperview().inset(16)
         }
 
         latestDiaryImageView.snp.makeConstraints {
-            $0.trailing.equalToSuperview().inset(17)
-            $0.centerY.equalToSuperview().offset(10)
-            $0.size.equalTo(CGSize(width: 64, height: 64))
+            $0.trailing.equalToSuperview().inset(16)
+            $0.bottom.equalToSuperview().inset(16)
+            $0.size.equalTo(74)
         }
 
-        latestDiaryTextTrailingToImageConstraint?.deactivate()
+        configureLatestDiaryImage(content.latestDiaryImage)
     }
 
     private func configureContent() {
@@ -405,9 +384,12 @@ final class WrapUpPageFourView: BaseUIView {
             "Up Late Writing... at \(content.latestDiaryTime)"
 
         latestDiaryDateLabel.text = content.latestDiaryDate
-        latestDiaryTextLabel.text = content.latestDiaryText
-
-        configureLatestDiaryImage(content.latestDiaryImage)
+        latestDiaryTextLabel.attributedText = Self.bodyText(
+            content.latestDiaryText
+                .components(separatedBy: .newlines)
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+        )
     }
 
     @objc private func latestDiaryDidTap() {
@@ -514,13 +496,41 @@ final class WrapUpPageFourView: BaseUIView {
     private func configureLatestDiaryImage(_ image: UIImage?) {
         latestDiaryImageView.image = image
         latestDiaryImageView.isHidden = image == nil
-        if image == nil {
-            latestDiaryTextTrailingToImageConstraint?.deactivate()
-            latestDiaryTextTrailingToCardConstraint?.activate()
-        } else {
-            latestDiaryTextTrailingToCardConstraint?.deactivate()
-            latestDiaryTextTrailingToImageConstraint?.activate()
+
+        latestDiaryTextLabel.snp.remakeConstraints {
+            $0.leading.equalToSuperview().inset(16)
+
+            if image == nil {
+                $0.top.equalTo(latestDiaryDateLabel.snp.bottom).offset(12)
+                $0.trailing.equalToSuperview().inset(16)
+                $0.bottom.lessThanOrEqualToSuperview().inset(16)
+            } else {
+                $0.top.greaterThanOrEqualTo(latestDiaryDateLabel.snp.bottom).offset(12)
+                $0.centerY.equalTo(latestDiaryImageView)
+                $0.trailing.equalTo(latestDiaryImageView.snp.leading).offset(-8)
+            }
         }
+    }
+
+    private static func bodyText(_ text: String) -> NSAttributedString {
+        let font = UIFont.pretendard(.body_r_15)
+        let lineHeight: CGFloat = 21
+
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = lineHeight
+        paragraph.maximumLineHeight = lineHeight
+        paragraph.lineBreakMode = .byTruncatingTail
+
+        return NSAttributedString(
+            string: text,
+            attributes: [
+                .font: font,
+                .foregroundColor: UIColor.hilingualBlack,
+                .paragraphStyle: paragraph,
+                .kern: 0.15,
+                .baselineOffset: (lineHeight - font.lineHeight) / 4
+            ]
+        )
     }
 
 }
@@ -588,9 +598,6 @@ private final class FlipDigitView: UIView {
 
     private let oldTopFlap = HalfDigitView(position: .top)
     private let newBottomFlap = HalfDigitView(position: .bottom)
-
-    private let middleShadowView = UIView()
-    private let middleLineView = UIView()
 
     private var displayedDigit: String?
     private var nextDigit: String = ""
@@ -734,22 +741,6 @@ private final class FlipDigitView: UIView {
 
         oldTopFlap.isHidden = true
         newBottomFlap.isHidden = true
-
-        cardView.addSubview(middleShadowView)
-        middleShadowView.backgroundColor = UIColor.black.withAlphaComponent(0.06)
-        middleShadowView.snp.makeConstraints {
-            $0.leading.trailing.equalToSuperview()
-            $0.centerY.equalToSuperview()
-            $0.height.equalTo(2)
-        }
-
-        cardView.addSubview(middleLineView)
-        middleLineView.backgroundColor = UIColor.black.withAlphaComponent(0.12)
-        middleLineView.snp.makeConstraints {
-            $0.leading.trailing.equalToSuperview()
-            $0.centerY.equalToSuperview()
-            $0.height.equalTo(1)
-        }
     }
 }
 
@@ -764,7 +755,7 @@ extension WrapUpPageFourView {
     ) -> UIImage {
 
         let size = shareCanvasSize
-        let contentHeight: CGFloat = 560
+        let contentHeight: CGFloat = 573
         let verticalInset = (size.height - contentHeight) / 2
 
         let view = WrapUpPageFourView(content: content)
@@ -783,7 +774,7 @@ extension WrapUpPageFourView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(
+        let image = UIGraphicsImageRenderer(
             size: size,
             format: format
         ).image { renderer in
@@ -805,5 +796,7 @@ extension WrapUpPageFourView {
             view.layer.render(in: context)
             context.restoreGState()
         }
+
+        return image.convertedToDisplayP3()
     }
 }

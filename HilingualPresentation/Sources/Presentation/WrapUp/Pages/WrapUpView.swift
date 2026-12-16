@@ -47,7 +47,7 @@ final class WrapUpView: BaseUIView {
     private let snowView = WrapUpParticleView(style: .snow)
 
     private let logoImageView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(resource: .imgLogoSmallIos))
+        let imageView = UIImageView(image: UIImage(resource: .imgLogoIos))
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
@@ -220,7 +220,18 @@ final class WrapUpView: BaseUIView {
                 windowView?.open()
             }, for: .touchUpInside)
         }
-        addImage(.imgCoverMailbox, frame: CGRect(x: 313, y: 1813, width: 42, height: 65), to: worldFrontView)
+
+        let mailboxView = WrapUpMailboxView(
+            size: CGSize(width: 52.87, height: 75.31),
+            variant: .sealed
+        )
+        mailboxView.frame = CGRect(x: 313.52, y: 1813.62, width: 52.87, height: 75.31)
+        mailboxView.layer.shadowColor = UIColor.white.cgColor
+        mailboxView.layer.shadowOffset = .zero
+        mailboxView.layer.shadowRadius = 4
+        mailboxView.layer.shadowOpacity = 0.69
+        worldFrontView.addSubview(mailboxView)
+
         addImage(.imgCoverGround, frame: CGRect(x: 0, y: 1863, width: 375, height: 260), to: worldFrontView)
         addImage(.imgCoverTreeBig, frame: CGRect(x: 3, y: 1804, width: 44, height: 72), to: worldFrontView)
         addImage(.imgCoverTreeSmall, frame: CGRect(x: 300, y: 1841, width: 28, height: 46), to: worldFrontView)

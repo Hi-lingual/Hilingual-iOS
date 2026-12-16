@@ -186,6 +186,15 @@ final class WrapUpPageThreeView: BaseUIView {
         return label
     }
 
+    private static func abbreviatedText(_ value: Int) -> String {
+        max(value, 0).formatted(
+            .number
+                .notation(.compactName)
+                .precision(.fractionLength(0...1))
+                .locale(Locale(identifier: "en_US"))
+        )
+    }
+
     private func configureHeader() {
         if isSmallSteps {
             firstWordLabel.text = "Small"
@@ -199,17 +208,17 @@ final class WrapUpPageThreeView: BaseUIView {
     }
 
     private func configureStatCards() {
-        let cards: [(String, Int, String, UIColor)] = [
-            ("You wrote", content.diaryCount, "Entries", .lamp),
-            ("You wrote", content.letterCount, "Letters", .mist),
-            ("Your longest streaks", content.longestStreak, "Entries", .hilingualOrange),
-            ("You've learned", content.vocabCount, "Vocab", .white)
+        let cards: [(String, String, String, UIColor)] = [
+            ("You wrote", String(max(content.diaryCount, 0)), "Entries", .lamp),
+            ("You wrote", Self.abbreviatedText(content.letterCount), "Letters", .mist),
+            ("Your longest streaks", String(max(content.longestStreak, 0)), "Entries", .hilingualOrange),
+            ("You've learned", Self.abbreviatedText(content.vocabCount), "Vocab", .white)
         ]
 
         let views = cards.map {
             makeStatCard(
                 title: $0.0,
-                value: $0.1,
+                valueText: $0.1,
                 unit: $0.2,
                 valueColor: $0.3
             )
@@ -235,7 +244,7 @@ final class WrapUpPageThreeView: BaseUIView {
 
     private func makeStatCard(
         title: String,
-        value: Int,
+        valueText: String,
         unit: String,
         valueColor: UIColor
     ) -> UIView {
@@ -251,7 +260,7 @@ final class WrapUpPageThreeView: BaseUIView {
         titleLabel.text = title
 
         let numberView = RollingNumberView(
-            value: value,
+            text: valueText,
             font: .anton(.display_en_50),
             color: valueColor
         )
@@ -458,7 +467,7 @@ extension WrapUpPageThreeView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
 
             context.setFillColor(UIColor.nightBase.cgColor)
@@ -474,6 +483,8 @@ extension WrapUpPageThreeView {
             card.layer.render(in: context)
             context.restoreGState()
         }
+
+        return image.convertedToDisplayP3()
     }
 }
 
@@ -521,7 +532,7 @@ private final class RollingNumberView: UIView {
         digits.last?.duration ?? 0.95
     }
 
-    init(value: Int, font: UIFont, color: UIColor) {
+    init(text: String, font: UIFont, color: UIColor) {
         super.init(frame: .zero)
 
         stackView.axis = .horizontal
@@ -534,13 +545,24 @@ private final class RollingNumberView: UIView {
             $0.edges.equalToSuperview()
         }
 
-        let characters = Array(String(max(value, 0)))
+        let digitCount = text.filter { Int(String($0)) != nil }.count
+        var digitIndex = 0
 
-        for (index, character) in characters.enumerated() {
-            let target = Int(String(character)) ?? 0
-            let loops = characters.count == 1 ? 1 : index
+        for character in text {
+            guard let target = Int(String(character)) else {
+                stackView.addArrangedSubview(
+                    makeSymbol(
+                        character: character,
+                        font: font,
+                        color: color
+                    )
+                )
+                continue
+            }
+
+            let loops = digitCount == 1 ? 1 : digitIndex
             let steps = loops * 10 + target
-            let duration = 0.95 + 0.17 * Double(index)
+            let duration = 0.95 + 0.17 * Double(digitIndex)
 
             let digit = makeDigit(
                 character: character,
@@ -551,6 +573,8 @@ private final class RollingNumberView: UIView {
             )
 
             digits.append(digit)
+            trimSlack(of: character, font: font)
+            digitIndex += 1
         }
     }
 
@@ -608,6 +632,44 @@ private final class RollingNumberView: UIView {
     }
 
     // MARK: - Private
+
+    private func trimSlack(of character: Character, font: UIFont) {
+        func width(_ text: String) -> CGFloat {
+            ceil((text as NSString).size(withAttributes: [.font: font]).width)
+        }
+
+        let widest = (0...9).map { width(String($0)) }.max() ?? 0
+        let trim = (widest - width(String(character))) / 2
+
+        guard trim > 0 else { return }
+
+        let views = stackView.arrangedSubviews
+
+        if views.count > 1 {
+            let previous = views[views.count - 2]
+            stackView.setCustomSpacing(
+                stackView.customSpacing(after: previous) - trim,
+                after: previous
+            )
+        }
+
+        stackView.setCustomSpacing(-trim, after: views[views.count - 1])
+    }
+
+    private func makeSymbol(
+        character: Character,
+        font: UIFont,
+        color: UIColor
+    ) -> UILabel {
+        let label = UILabel()
+        label.font = font
+        label.textColor = color
+        label.textAlignment = .center
+        label.text = String(character)
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return label
+    }
 
     private func makeDigit(
         character: Character,

@@ -220,11 +220,11 @@ final class WrapUpPageTwoView: BaseUIView {
         titleLabel.snp.makeConstraints {
             $0.top.equalTo(youLabel.snp.bottom).offset(8)
             $0.centerX.equalToSuperview()
-            $0.height.greaterThanOrEqualTo(50)
+            $0.height.equalTo(50)
         }
         
         subtitleLabel.snp.makeConstraints {
-            $0.top.equalTo(titleLabel.snp.bottom).offset(12)
+            $0.top.equalTo(titleLabel.snp.bottom)
             $0.centerX.equalToSuperview()
         }
         
@@ -541,7 +541,7 @@ enum WrapUpLevel {
         case .justVibing: "쓰고 싶은 날, 부담 없이 꺼내 쓰는 타입이에요"
         case .onARoll: "영어 일기가 일상에 자리 잡기 시작했어요"
         case .lockedIn: "한번 시작하면 멈추지 않는 꾸준함을 가졌어요"
-        case .builtDifferent: "올해 하이링구얼을 가장 꽉 채워 쓴 사람 중 하나에요"
+        case .builtDifferent: "올해 하이링구얼을 가장 꽉 채워 쓴 사람 중 하나예요"
         }
     }
 
@@ -555,12 +555,7 @@ enum WrapUpLevel {
     }
 
     var background: WrapUpPageTwoView.Content.Background {
-        switch self {
-        case .builtDifferent:
-            .gradient(start: .nightCardGradientStart, end: .nightCardGradientEnd)
-        default:
-                .solid(UIColor.hilingualBlue)
-        }
+        .solid(UIColor.hilingualBlue)
     }
 }
 
@@ -583,7 +578,7 @@ extension WrapUpPageTwoView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
             let context = renderer.cgContext
 
             context.setFillColor(UIColor.nightBase.cgColor)
@@ -596,6 +591,35 @@ extension WrapUpPageTwoView {
 
             card.drawHierarchy(in: card.bounds, afterScreenUpdates: true)
         }
+
+        return image.convertedToDisplayP3()
+    }
+}
+
+extension UIImage {
+
+    func convertedToDisplayP3() -> UIImage {
+        guard let cgImage,
+              let colorSpace = CGColorSpace(name: CGColorSpace.displayP3),
+              let context = CGContext(
+                data: nil,
+                width: cgImage.width,
+                height: cgImage.height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else {
+            return self
+        }
+
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+
+        guard let converted = context.makeImage() else {
+            return self
+        }
+
+        return UIImage(cgImage: converted, scale: scale, orientation: .up)
     }
 }
 
