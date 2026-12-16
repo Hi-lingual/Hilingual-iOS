@@ -20,7 +20,7 @@ final class PaywallReviewSectionView: BaseUIView {
         static let horizontalInset: CGFloat = 16
         static let cardSpacing: CGFloat = 8
         static let starCount = 5
-        static let autoScrollSeconds: UInt64 = 3
+        static let autoScrollSeconds: Double = 3
     }
 
     private let ratingContainerView = UIView()
@@ -147,7 +147,7 @@ final class PaywallReviewSectionView: BaseUIView {
 
         autoScrollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: Metric.autoScrollSeconds * 1_000_000_000)
+                try? await Task.sleep(for: .seconds(Metric.autoScrollSeconds))
                 guard !Task.isCancelled, let self else { return }
                 self.scrollToNextCard()
             }
