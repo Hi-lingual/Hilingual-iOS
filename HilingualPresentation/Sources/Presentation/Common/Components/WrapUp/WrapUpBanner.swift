@@ -87,10 +87,6 @@ final class WrapUpBanner: UIControl {
         backgroundColor = .nightBase
         layer.cornerRadius = 8
         clipsToBounds = true
-
-        isAccessibilityElement = true
-        accessibilityTraits = .button
-        accessibilityLabel = "나의 WRAP UP 확인하기"
     }
 
     private func setUI() {
