@@ -81,12 +81,12 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
                 self.navigationController?.pushViewController(vc, animated: true)
                 
             case .support:
-                guard let url = URL(string: "https://pf.kakao.com/_kNTvn/chat") else { return }
+                guard let url = ExternalLink.support else { return }
                 let safariVC = SFSafariViewController(url: url)
                 self.present(safariVC, animated: true)
                 
             case .policy:
-                guard let url = URL(string: "https://hilingual.notion.site/230829677ebf8104b52ce74c65c27607") else { return }
+                guard let url = ExternalLink.privacyPolicy else { return }
                 let safariVC = SFSafariViewController(url: url)
                 self.present(safariVC, animated: true)
 

@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SafariServices
 import SnapKit
 import HilingualCore
 
@@ -31,13 +32,18 @@ final class ErrorPresenter {
 
         guard error != .unauthorized else { return }
 
-        let resolvedForm: ErrorDisplayForm = (error == .network && form == .modal) ? .toast : form
+        let resolvedForm: ErrorDisplayForm
+        if error == .network, case .modal = form {
+            resolvedForm = .toast
+        } else {
+            resolvedForm = form
+        }
 
         switch resolvedForm {
         case .fullPage:
             presentFullPage(spec: ErrorContentPolicy.fullPage(for: error), error: error, page: page, retry: retry)
         case .fullPageFeedback:
-            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(), error: error, page: page, retry: retry)
+            presentFullPage(spec: ErrorContentPolicy.feedbackFullPage(for: error), error: error, page: page, retry: retry)
         case .modal:
             presentModal(error: error, page: page, retry: retry)
         case .toast:
@@ -69,15 +75,22 @@ final class ErrorPresenter {
         let hasTabBar = host.customTabBarController != nil && navStackCount <= 1
 
         let errorView = FullPageErrorView(frame: container.bounds)
-        errorView.configure(with: spec.content, hasTabBar: hasTabBar) { [weak self] in
-            self?.track(Self.mainCTAAction(for: error), page: page)
-            switch spec.role {
-            case .retry:
-                retry?()
-            case .goBack:
-                self?.goBack()
+        errorView.configure(
+            with: spec.content,
+            hasTabBar: hasTabBar,
+            onButtonTap: { [weak self] in
+                self?.track(Self.mainCTAAction(for: error, role: spec.role), page: page)
+                switch spec.role {
+                case .retry:
+                    retry?()
+                case .goBack:
+                    self?.goBack()
+                }
+            },
+            onSupportLinkTap: { [weak self] in
+                self?.openSupport()
             }
-        }
+        )
 
         errorView.configureBackButton(onTap: navStackCount > 1 ? { [weak self] in
             self?.track(Self.backCTAAction(for: error), page: page)
@@ -113,11 +126,11 @@ final class ErrorPresenter {
         AmplitudeManager.shared.send(.clickErrorCTA(page: page, action: action))
     }
 
-    private static func mainCTAAction(for error: HilingualError) -> AnalyticsEvent.ErrorCTAAction {
+    private static func mainCTAAction(for error: HilingualError, role: ErrorButtonRole) -> AnalyticsEvent.ErrorCTAAction {
         switch error {
         case .dataNotFound: return .emptyDataConfirm
         case .network: return .networkErrorRetry
-        default: return .serverErrorRetry
+        default: return role == .goBack ? .serverErrorGoBack : .serverErrorRetry
         }
     }
 
@@ -136,6 +149,15 @@ final class ErrorPresenter {
         let toast = ToastMessage()
         host.view.addSubview(toast)
         toast.configure(type: .basic, message: ErrorContentPolicy.toastMessage(for: error))
+    }
+
+    // MARK: - Support
+
+    private func openSupport() {
+        guard let host,
+              let url = ExternalLink.support else { return }
+        let safariVC = SFSafariViewController(url: url)
+        host.present(safariVC, animated: true)
     }
 
     // MARK: - Navigation
