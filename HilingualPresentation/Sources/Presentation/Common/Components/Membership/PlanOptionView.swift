@@ -95,8 +95,6 @@ final class PlanOptionView: UIControl {
     }
 
     private func setUI() {
-        isAccessibilityElement = true
-
         addSubviews(cardView, radioView, titleLabel, priceStackView, badgeView)
         radioView.addSubview(radioDotView)
         priceStackView.addArrangedSubview(priceLabel)
