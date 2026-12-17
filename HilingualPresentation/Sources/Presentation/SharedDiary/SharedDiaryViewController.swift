@@ -34,6 +34,7 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
     private lazy var diaryDetailViewController: DiaryDetailViewController = {
         let vc = diContainer.makeDiaryDetailViewController(diaryId: diaryId)
         vc.showsActionButton = false
+        vc.isMyDiary = false
         vc.feedbackPage = .postedDiary
         return vc
     }()
@@ -166,6 +167,7 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
                     )
 
                     self.isMine = entity.isMine
+                    self.diaryDetailViewController.isMyDiary = entity.isMine
                     self.userId = Int64(entity.profile.userId)
                 }
             )
@@ -330,7 +332,7 @@ public final class SharedDiaryViewController: BaseUIViewController<SharedDiaryVi
             },
             rightAction: { [weak self] in
                 self?.dialog.dismiss()
-                guard let url = URL(string: "https://hilingual.notion.site/230829677ebf801c965be24b0ef444e9") else { return }
+                guard let url = ExternalLink.report else { return }
                 let safariVC = SFSafariViewController(url: url)
                 self?.present(safariVC, animated: true)
             }

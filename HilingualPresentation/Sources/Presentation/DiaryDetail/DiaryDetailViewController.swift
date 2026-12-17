@@ -55,6 +55,11 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
     private var segmentedControl: SegmentedControl!
 
     public var showsActionButton: Bool = true
+    public var isMyDiary: Bool = true {
+        didSet {
+            feedbackViewController?.isMyDiary = isMyDiary
+        }
+    }
 
     private var entryId: String = ""
     private var entrySource: String = "unknown"
@@ -88,6 +93,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
         super.viewDidLoad()
         
         feedbackViewController.showsAdBanner = !showsActionButton
+        feedbackViewController.isMyDiary = isMyDiary
         recommendedExpressionViewController.showsAdBanner = !showsActionButton
 
         hideKeyboardWhenTappedAround()
@@ -118,7 +124,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
         feedbackViewController.onToggleChanged = { [weak self] isEnabled in
             guard let self else { return }
             self.toggleClickCount += 1
-            
+
             AmplitudeManager.shared.send(
                 .clickToggle(
                     page: self.feedbackPage,
@@ -126,6 +132,19 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
                     toggleState: isEnabled
                 )
             )
+        }
+
+        feedbackViewController.onExportTapped = { [weak self] in
+            guard let self,
+                  let data = self.feedbackViewController.currentDiaryData,
+                  let topic = self.feedbackViewController.currentTopicEn else { return }
+            AmplitudeManager.shared.send(.clickCardshareImagePreview)
+            let exportVC = self.diContainer.makeDiaryExportViewController(
+                diaryId: self.diaryId,
+                data: data,
+                topic: topic
+            )
+            self.navigationController?.pushViewController(exportVC, animated: true)
         }
         
         recommendedExpressionViewController.onBookmarkToggle = { [weak self] phraseId, isBookmarked in
@@ -143,6 +162,11 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
         if showsActionButton {
             button.addTarget(self, action: #selector(postButtonTapped), for: .touchUpInside)
         }
+    }
+    
+    public override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        MilestonePopupPresenter.presentIfNeeded(from: self)
     }
 
     public override func viewWillAppear(_ animated: Bool) {
@@ -359,7 +383,7 @@ public final class DiaryDetailViewController: BaseUIViewController<DiaryDetailVi
             },
             rightAction: { [weak self] in
                 self?.dialog.dismiss()
-                guard let url = URL(string: "https://hilingual.notion.site/230829677ebf801c965be24b0ef444e9") else { return }
+                guard let url = ExternalLink.report else { return }
                 let safariVC = SFSafariViewController(url: url)
                 self?.present(safariVC, animated: true)
             }

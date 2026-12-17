@@ -27,7 +27,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
         #if !DEBUG
         CrashReporter.reporter = FirebaseCrashReporter()
         #endif
-        UIFont.registerPretendardFonts()
+        UIFont.registerFonts()
         
         //        for key in UserDefaults.standard.dictionaryRepresentation().keys {
         //            UserDefaults.standard.removeObject(forKey: key.description)
@@ -35,7 +35,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
         _ = CoreDataStorage.shared
         
         AppDIContainer.shared.configureFCMTokenSync()
-        
+        AppDIContainer.shared.configureWidgetSync()
+        AppDIContainer.shared.makeLocalPushUseCase().cancelLegacyPushes()
+
         Messaging.messaging().delegate = self
         UNUserNotificationCenter.current().delegate = self
         UIApplication.shared.registerForRemoteNotifications()
@@ -49,7 +51,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
         print("[FCM] 토큰 갱신: \(fcmToken)")
         
         Task { @MainActor in
-            FCMTokenManager.shared.currentToken = fcmToken
+            FCMTokenManager.shared.token = fcmToken
         }
     }
     
@@ -88,23 +90,13 @@ extension AppDelegate: @preconcurrency UNUserNotificationCenterDelegate {
         let userInfo = response.notification.request.content.userInfo
         print("🔔 [푸시 탭됨!]")
         print("📱 전체 데이터: \(userInfo)")
-        
-        guard let link = userInfo["link"] as? String,
-              let url = URL(string: link),
-              let destination = DeeplinkParser.parse(url: url) else {
+
+        guard let destination = DeeplinkManager.shared.handlePushTap(userInfo: userInfo) else {
             print("⚠️ link 파싱 실패")
             completionHandler()
             return
         }
-
         print("[Deeplink] 푸시 탭 → \(destination)")
-
-        let analytics = destination.pushNotificationAnalytics
-        AmplitudeManager.shared.send(
-            .clickPushNotification(notificationType: analytics.type, page: analytics.page)
-        )
-
-        DeeplinkManager.shared.pendingDestination = destination
         completionHandler()
     }
 }

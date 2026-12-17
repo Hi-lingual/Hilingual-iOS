@@ -216,7 +216,7 @@ public final class FeedViewController: BaseUIViewController<FeedViewModel> {
 
     private func openReportPage() {
         guard let url =
-                URL(string: "https://hilingual.notion.site/230829677ebf801c965be24b0ef444e9")
+                ExternalLink.report
         else { return }
         let safariVC = SFSafariViewController(url: url)
         self.present(safariVC, animated: true)

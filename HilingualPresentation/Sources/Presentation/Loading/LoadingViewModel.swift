@@ -9,6 +9,10 @@ import Foundation
 import Combine
 import HilingualDomain
 
+public extension Notification.Name {
+    static let hilingualDiaryDidChange = Notification.Name("hilingual.diary.didChange")
+}
+
 public final class LoadingViewModel: BaseViewModel {
 
     // MARK: - Dependencies
@@ -16,15 +20,22 @@ public final class LoadingViewModel: BaseViewModel {
     private let diaryWritingUseCase: DiaryWritingUseCase
     private let uploadImageUseCase: UploadImageUseCase
     private let diaryAdWatchUseCase: DiaryAdWatchUseCase
+    private let diaryReminderUseCase: DiaryReminderUseCase
     
     // MARK: - Properties
     
     private let stateSubject = CurrentValueSubject<State, Never>(.loading)
     private let diaryIdSubject = CurrentValueSubject<Int?, Never>(nil)
     public let feedbackCompletedSubject = PassthroughSubject<Result<Void, Error>, Never>()
-    
+    private let totalDiariesSubject = CurrentValueSubject<Int, Never>(0)
+    private let feedbackErrorSubject = PassthroughSubject<Error, Never>()
+
     public var statePublisher: AnyPublisher<State, Never> { stateSubject.eraseToAnyPublisher() }
     public var diaryIdPublisher: AnyPublisher<Int?, Never> { diaryIdSubject.eraseToAnyPublisher() }
+    public var totalDiariesPublisher: AnyPublisher<Int, Never> { totalDiariesSubject.eraseToAnyPublisher() }
+    var feedbackErrorPublisher: AnyPublisher<Error, Never> {
+        feedbackErrorSubject.eraseToAnyPublisher()
+    }
     
     private var originalText: String?
     private var date: String?
@@ -41,11 +52,13 @@ public final class LoadingViewModel: BaseViewModel {
     public init(
         diaryWritingUseCase: DiaryWritingUseCase,
         uploadImageUseCase: UploadImageUseCase,
-        diaryAdWatchUseCase: DiaryAdWatchUseCase
+        diaryAdWatchUseCase: DiaryAdWatchUseCase,
+        diaryReminderUseCase: DiaryReminderUseCase
     ) {
         self.diaryWritingUseCase = diaryWritingUseCase
         self.uploadImageUseCase = uploadImageUseCase
         self.diaryAdWatchUseCase = diaryAdWatchUseCase
+        self.diaryReminderUseCase = diaryReminderUseCase
         super.init()
     }
 
@@ -54,7 +67,6 @@ public final class LoadingViewModel: BaseViewModel {
     public enum State {
         case loading
         case success
-        case error
     }
     
     // MARK: - Input / Output
@@ -160,39 +172,41 @@ public final class LoadingViewModel: BaseViewModel {
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] completion in
                     guard let self else { return }
-                    if case .failure = completion {
+                    if case .failure(let error) = completion {
                         Task { @MainActor in
-                            await self.handleFeedbackCompleted(success: false)
+                            await self.handleFeedbackCompleted(success: false, error: error)
                         }
                     }
                 } receiveValue: { [weak self] response in
                     guard let self else { return }
                     self.diaryIdSubject.send(response.diaryId)
+                    self.totalDiariesSubject.send(response.totalDiaries)
                     Task { @MainActor in
                         await self.handleFeedbackCompleted(success: true)
                     }
                 }
                 .store(in: &cancellables)
-            
+
         } else {
             let entity = DiaryWritingEntity(
                 originalText: originalText,
                 date: date,
                 fileKey: nil
             )
-            
+
             postDiary(entity, isRecoveryWriting: isRecoveryWriting)
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] completion in
                     guard let self else { return }
-                    if case .failure = completion {
+                    if case .failure(let error) = completion {
                         Task { @MainActor in
-                            await self.handleFeedbackCompleted(success: false)
+                            await self.handleFeedbackCompleted(success: false, error: error)
                         }
                     }
                 } receiveValue: { [weak self] response in
                     guard let self else { return }
                     self.diaryIdSubject.send(response.diaryId)
+                    self.totalDiariesSubject.send(response.totalDiaries)
                     Task { @MainActor in
                         await self.handleFeedbackCompleted(success: true)
                     }
@@ -219,14 +233,26 @@ public final class LoadingViewModel: BaseViewModel {
     }
 
     @MainActor
-    private func handleFeedbackCompleted(success: Bool) async {
+    private func handleFeedbackCompleted(success: Bool, error: Error? = nil) async {
         if success {
             clearRecoveryDateIfNeeded()
+            skipTodayReminderIfWritingToday()
             errorCount = 0
+            NotificationCenter.default.post(name: .hilingualDiaryDidChange, object: nil)
             stateSubject.send(.success)
         } else {
             errorCount += 1
-            stateSubject.send(.error)
+            guard let error else { return }
+            feedbackErrorSubject.send(error)
         }
+    }
+
+    @MainActor
+    private func skipTodayReminderIfWritingToday() {
+        guard let date,
+              let writtenDate = DisplayDateFormatter.parseAPIDate(date),
+              Calendar.current.isDateInToday(writtenDate) else { return }
+
+        diaryReminderUseCase.skipTodayReminderIfNeeded(for: writtenDate)
     }
 }

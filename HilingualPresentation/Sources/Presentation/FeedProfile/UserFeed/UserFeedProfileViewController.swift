@@ -256,7 +256,7 @@ public final class UserFeedProfileViewController: BaseUIViewController<FeedProfi
 
     private func openReportPage() {
         guard let url =
-                URL(string: "https://hilingual.notion.site/230829677ebf801c965be24b0ef444e9")
+                ExternalLink.report
         else { return }
         let safariVC = SFSafariViewController(url: url)
         present(safariVC, animated: true)

@@ -31,6 +31,10 @@ final class AppDIContainer: ViewControllerFactory {
         FCMTokenSyncService.shared.configure(deviceUseCase: makeDeviceUseCase())
     }
 
+    func configureWidgetSync() {
+        WidgetSyncService.shared.configure(useCase: makeWidgetUseCase())
+    }
+
     public func makeTabBarViewController() -> HilingualPresentation.TabBarViewController {
         return TabBarViewController(diContainer: self)
     }
@@ -73,6 +77,20 @@ final class AppDIContainer: ViewControllerFactory {
         )
     }
     
+    public func makeDiaryExportViewController(
+        diaryId: Int,
+        data: DiaryViewData,
+        topic: String
+    ) -> DiaryExportViewController {
+        return DiaryExportViewController(
+            viewModel: DiaryExportViewModel(),
+            diContainer: self,
+            diaryId: diaryId,
+            data: data,
+            topic: topic
+        )
+    }
+
     public func makeRecommendedExpressionViewController(diaryId: Int) -> RecommendedExpressionViewController {
 //        return VocaViewController(viewModel: makeVocaViewModel(diaryId: diaryId), diContainer: self)
         let viewModel = RecommendedExpressionViewModel(
@@ -232,16 +250,11 @@ extension AppDIContainer {
 
 extension AppDIContainer {
 
-    private func makeAppleLoginService() -> AppleLoginService {
-        DefaultAppleLoginService()
-    }
-
-    private func makeAppleLoginRepository() -> AppleLoginRepository {
-        DefaultAppleLoginRepository(service: makeAppleLoginService())
-    }
-
-    private func makeAppleLoginUseCase() -> AppleLoginUseCase {
-        DefaultAppleLoginUseCase(repository: makeAppleLoginRepository())
+    private func makeSocialCredentialRepository() -> SocialCredentialRepository {
+        DefaultSocialCredentialRepository(
+            appleLoginService: DefaultAppleLoginService(),
+            googleLoginService: DefaultGoogleLoginService()
+        )
     }
 
     private func makeTokenStoreUseCase() -> TokenStoreUseCase {
@@ -274,7 +287,7 @@ extension AppDIContainer {
 
     private func makeSocialLoginUseCase() -> SocialLoginUseCase {
         DefaultSocialLoginUseCase(
-            appleLoginUseCase: makeAppleLoginUseCase(),
+            credentialRepository: makeSocialCredentialRepository(),
             authRepository: makeAuthRepository()
         )
     }
@@ -489,7 +502,7 @@ extension AppDIContainer {
         return DefaultLocalPushRepository()
     }
 
-    private func makeLocalPushUseCase() -> LocalPushUseCase {
+    func makeLocalPushUseCase() -> LocalPushUseCase {
         return DefaultLocalPushUseCase(repository: makeLocalPushRepository())
     }
 
@@ -522,8 +535,57 @@ extension AppDIContainer {
             useCase: makeHomeUseCase(),
             fetchTemporaryDiaryUseCase: makeFetchTemporaryDiaryUseCase(),
             localPushUseCase: makeLocalPushUseCase(),
-            homeAdWatchUseCase: makeHomeAdWatchUseCase()
+            homeAdWatchUseCase: makeHomeAdWatchUseCase(),
+            diaryReminderUseCase: makeDiaryReminderUseCase(),
+            diaryAdWatchUseCase: makeDiaryAdWatchUseCase()
         )
+    }
+}
+
+// MARK: - WrapUpDIContainer
+
+extension AppDIContainer {
+    private func makeWrapUpService() -> WrapUpService {
+        return DefaultWrapUpService()
+    }
+
+    private func makeWrapUpRepository() -> WrapUpRepository {
+        return DefaultWrapUpRepository(service: makeWrapUpService())
+    }
+
+    private func makeWrapUpUseCase() -> WrapUpUseCase {
+        return DefaultWrapUpUseCase(repository: makeWrapUpRepository())
+    }
+
+    public func makeWrapUpViewController() async throws -> WrapUpViewController {
+        let useCase = makeWrapUpUseCase()
+        let wrapUp = try await useCase.fetchWrapUp()
+        let viewModel = WrapUpViewModel(wrapUp: wrapUp, useCase: useCase)
+        await viewModel.loadDiaryImages()
+        return WrapUpViewController(viewModel: viewModel)
+    }
+}
+
+// MARK: - WidgetDIContainer
+
+extension AppDIContainer {
+    private func makeWidgetTopicService() -> WidgetTopicService {
+        return DefaultWidgetTopicService()
+    }
+
+    private func makeWidgetStreakService() -> WidgetStreakService {
+        return DefaultWidgetStreakService()
+    }
+
+    private func makeWidgetRepository() -> WidgetRepository {
+        return DefaultWidgetRepository(
+            topicService: makeWidgetTopicService(),
+            streakService: makeWidgetStreakService()
+        )
+    }
+
+    private func makeWidgetUseCase() -> WidgetUseCase {
+        return DefaultWidgetUseCase(repository: makeWidgetRepository())
     }
 }
 
@@ -534,7 +596,8 @@ extension AppDIContainer {
         return LoadingViewModel(
             diaryWritingUseCase: makeDiaryWritingUseCase(),
             uploadImageUseCase: makeUploadImageUseCase(),
-            diaryAdWatchUseCase: makeDiaryAdWatchUseCase()
+            diaryAdWatchUseCase: makeDiaryAdWatchUseCase(),
+            diaryReminderUseCase: makeDiaryReminderUseCase()
         )
     }
 }
@@ -608,17 +671,48 @@ extension AppDIContainer {
     private func makeNotificationSettingService() -> DefaultNotificationSettingService {
         return DefaultNotificationSettingService()
     }
-
+    
     private func makeNotificationSettingRepository() -> AlarmSettingRepository {
         return DefaultAlarmSettingRepository(service: makeNotificationSettingService())
     }
-
+    
     private func makeNotificationUseCase() -> AlarmSettingUseCase {
         return DefaultAlarmSettingUseCase(repository: makeNotificationSettingRepository())
     }
-
+    
+    private func makeDiaryReminderLocalDataSource() -> DiaryReminderLocalDataSource {
+        return DiaryReminderLocalDataSource()
+    }
+    
+    private func makeDiaryReminderRepository() -> DiaryReminderRepository {
+        return DefaultDiaryReminderRepository(localDataSource: makeDiaryReminderLocalDataSource())
+    }
+    
+    func makeDiaryReminderUseCase() -> DiaryReminderUseCase {
+        return DefaultDiaryReminderUseCase(repository: makeDiaryReminderRepository())
+    }
+    
     private func makeNotificationSettingViewModel() -> NotificationSettingViewModel {
-        return NotificationSettingViewModel(useCase: makeNotificationUseCase())
+        return NotificationSettingViewModel(
+            useCase: makeNotificationUseCase(),
+            diaryReminderUseCase: makeDiaryReminderUseCase()
+        )
+    }
+}
+
+// MARK: - ReminderTimeDIContainer
+
+extension AppDIContainer {
+
+    private func makeReminderTimeSettingViewModel() -> ReminderTimeSettingViewModel {
+        return ReminderTimeSettingViewModel(diaryReminderUseCase: makeDiaryReminderUseCase())
+    }
+
+    func makeReminderTimeSettingViewController() -> ReminderTimeSettingViewController {
+        return ReminderTimeSettingViewController(
+            viewModel: makeReminderTimeSettingViewModel(),
+            diContainer: self
+        )
     }
 }
 

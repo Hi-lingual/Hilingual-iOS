@@ -15,12 +15,18 @@ public protocol ViewControllerFactory {
     func makeLoginOnBoardingViewController() -> LoginOnBoardingViewController
     func makeOnboardingViewController() -> OnBoardingViewController
     func makeHomeViewController() -> HomeViewController
+    func makeWrapUpViewController() async throws -> WrapUpViewController
     func makeMypageViewController() -> MypageViewController
     func makeLoadingViewController() -> LoadingViewController
     func makeWordBookViewController() -> WordBookViewController
     func makeWordBookStudyViewController(words: [PhraseData]) -> WordBookStudyViewController
     func makeDiaryDetailViewController(diaryId: Int) -> DiaryDetailViewController
     func makeFeedbackViewController(diaryId: Int) -> FeedbackViewController
+    func makeDiaryExportViewController(
+        diaryId: Int,
+        data: DiaryViewData,
+        topic: String
+    ) -> DiaryExportViewController
     func makeRecommendedExpressionViewController(diaryId: Int) -> RecommendedExpressionViewController
     func makeDiaryWritingViewController(
         topicData: (String, String)?,
@@ -46,4 +52,5 @@ public protocol ViewControllerFactory {
     func makeNicknameEditViewController(currentNickname: String) -> NicknameEditViewController
     func makeBlockUserViewController() -> BlockUserViewController
     func makeNotificationSettingViewController() -> NotificationSettingViewController
+    func makeReminderTimeSettingViewController() -> ReminderTimeSettingViewController
 }

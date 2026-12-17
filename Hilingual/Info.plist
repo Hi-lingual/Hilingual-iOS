@@ -2,18 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 	<key>AD_BANNER_UNIT_ID</key>
 	<string>$(AD_BANNER_UNIT_ID)</string>
 	<key>AD_FEEDBACK_UNIT_ID</key>
 	<string>$(AD_FEEDBACK_UNIT_ID)</string>
 	<key>AD_INTERSTITIAL_UNIT_ID</key>
 	<string>$(AD_INTERSTITIAL_UNIT_ID)</string>
-	<key>AD_RECOVERY_UNIT_ID</key>
-	<string>$(AD_RECOVERY_UNIT_ID)</string>
 	<key>AD_NATIVE_UNIT_ID</key>
 	<string>$(AD_NATIVE_UNIT_ID)</string>
+	<key>AD_RECOVERY_UNIT_ID</key>
+	<string>$(AD_RECOVERY_UNIT_ID)</string>
 	<key>AMPLITUDE_API_KEY</key>
 	<string>$(AMPLITUDE_API_KEY)</string>
 	<key>BASE_URL</key>
@@ -21,6 +19,29 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ko</string>
+	</array>
+	<key>GIDClientID</key>
+	<string>$(GID_IOS_CLIENT_KEY).apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>$(GID_SERVER_CLIENT_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>hilingual</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>GoogleSignIn</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.$(GID_IOS_CLIENT_KEY)</string>
+			</array>
+		</dict>
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>$(GAD_APPLICATION_IDENTIFIER)</string>
@@ -31,6 +52,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>카드를 이미지로 저장하기 위해 사진 추가 권한이 필요해요.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
