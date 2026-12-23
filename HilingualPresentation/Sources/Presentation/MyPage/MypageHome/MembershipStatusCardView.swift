@@ -30,24 +30,14 @@ final class MembershipStatusCardView: BaseUIView {
         return label
     }()
 
-    private let statusBadgeLabel: UILabel = {
-        let label = UILabel()
-        label.text = "이용 중"
-        label.font = .pretendard(.body_m_12)
-        label.textColor = .hilingualBlue
-        label.textAlignment = .center
-        label.backgroundColor = .hilingualBlue50
-        label.layer.cornerRadius = 12
-        label.clipsToBounds = true
-        return label
-    }()
-    
+    private let statusChip = MembershipStatusChip(style: .inUse)
+
     let manageButton = MembershipButton(title: "멤버십 관리")
-    
+
     override func setUI() {
         backgroundColor = .white
         layer.cornerRadius = 8
-        addSubviews(titleLabel, planLabel, statusBadgeLabel, manageButton)
+        addSubviews(titleLabel, planLabel, statusChip, manageButton)
     }
 
     override func setLayout() {
@@ -61,11 +51,9 @@ final class MembershipStatusCardView: BaseUIView {
             $0.leading.equalTo(titleLabel)
         }
 
-        statusBadgeLabel.snp.makeConstraints {
+        statusChip.snp.makeConstraints {
             $0.top.equalToSuperview().inset(16)
             $0.trailing.equalToSuperview().inset(12)
-            $0.width.equalTo(55)
-            $0.height.equalTo(24)
         }
 
         manageButton.snp.makeConstraints {
