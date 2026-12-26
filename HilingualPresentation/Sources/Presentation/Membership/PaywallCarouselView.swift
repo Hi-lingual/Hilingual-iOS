@@ -19,7 +19,7 @@ final class PaywallCarouselView: BaseUIView {
     private enum Metric {
         static let horizontalInset: CGFloat = 16
         static let imageRatio: CGFloat = 288 / 475
-        static let autoScrollSeconds: UInt64 = 3
+        static let autoScrollSeconds: Double = 3
     }
 
     private let items: [Item] = [
@@ -143,7 +143,7 @@ final class PaywallCarouselView: BaseUIView {
 
         autoScrollTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: Metric.autoScrollSeconds * 1_000_000_000)
+                try? await Task.sleep(for: .seconds(Metric.autoScrollSeconds))
                 guard !Task.isCancelled, let self else { return }
                 self.scrollToNextPage()
             }
