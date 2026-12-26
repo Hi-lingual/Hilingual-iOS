@@ -12,13 +12,6 @@ import HilingualDomain
 
 public final class PaywallViewController: BaseUIViewController<PaywallViewModel> {
 
-    // MARK: - Link
-
-    private enum Link {
-        static let terms = "https://app.notion.com/p/22ca178ee9bd8006b1c2cfd47cea3932?source=copy_link"
-        static let privacy = "https://app.notion.com/p/22da178ee9bd805c819aee9b2e455d10?source=copy_link"
-    }
-
     // MARK: - Properties
 
     private let paywallView = PaywallView()
@@ -106,18 +99,18 @@ public final class PaywallViewController: BaseUIViewController<PaywallViewModel>
 
     @objc
     private func termsButtonTapped() {
-        presentSafari(Link.terms)
+        presentSafari(ExternalLink.membershipTermsOfService)
     }
 
     @objc
     private func privacyButtonTapped() {
-        presentSafari(Link.privacy)
+        presentSafari(ExternalLink.membershipPrivacyPolicy)
     }
 
     // MARK: - Private Methods
 
-    private func presentSafari(_ urlString: String) {
-        guard let url = URL(string: urlString) else { return }
+    private func presentSafari(_ url: URL?) {
+        guard let url else { return }
         let safariVC = SFSafariViewController(url: url)
         present(safariVC, animated: true)
     }
