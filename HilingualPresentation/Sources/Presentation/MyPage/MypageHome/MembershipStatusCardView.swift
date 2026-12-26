@@ -7,11 +7,7 @@
 
 import UIKit
 import SnapKit
-
-enum MembershipStatus: Equatable {
-    case free
-    case subscribed(plan: MembershipPlan)
-}
+import HilingualDomain
 
 final class MembershipStatusCardView: BaseUIView {
 

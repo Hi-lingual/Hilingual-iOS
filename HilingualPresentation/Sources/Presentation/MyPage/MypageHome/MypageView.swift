@@ -9,6 +9,7 @@ import UIKit
 import SnapKit
 import Kingfisher
 import GoogleMobileAds
+import HilingualDomain
 
 final class MypageView: BaseUIView {
 

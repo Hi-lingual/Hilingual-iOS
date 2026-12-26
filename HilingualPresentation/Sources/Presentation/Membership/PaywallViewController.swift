@@ -8,6 +8,7 @@
 import Combine
 import SafariServices
 import UIKit
+import HilingualDomain
 
 public final class PaywallViewController: BaseUIViewController<PaywallViewModel> {
 

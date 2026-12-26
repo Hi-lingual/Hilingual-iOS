@@ -7,11 +7,7 @@
 
 import Combine
 import Foundation
-
-enum MembershipPlan {
-    case annual
-    case monthly
-}
+import HilingualDomain
 
 public final class PaywallViewModel: BaseViewModel {
 

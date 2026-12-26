@@ -7,6 +7,7 @@
 
 import UIKit
 import SnapKit
+import HilingualDomain
 
 final class PaywallView: BaseUIView {
 
