@@ -157,7 +157,7 @@ final class PaywallCarouselView: BaseUIView {
 
     private func scrollToNextPage() {
         let width = collectionView.bounds.width
-        guard width > 0, !UIAccessibility.isVoiceOverRunning else { return }
+        guard width > 0 else { return }
 
         normalizeOffset()
         collectionView.setContentOffset(
