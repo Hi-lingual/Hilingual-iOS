@@ -13,6 +13,7 @@ final class WrapUpChapterProgressView: BaseUIView {
 
     // MARK: - Properties
 
+    private let totalChapters: Int
     private var currentChapter: Int
 
     private let progressStackView: UIStackView = {
@@ -27,7 +28,8 @@ final class WrapUpChapterProgressView: BaseUIView {
 
     // MARK: - Life Cycle
 
-    init(currentChapter: Int = 1) {
+    init(totalChapters: Int = 6, currentChapter: Int = 1) {
+        self.totalChapters = totalChapters
         self.currentChapter = currentChapter
         super.init(frame: .zero)
     }
@@ -40,7 +42,7 @@ final class WrapUpChapterProgressView: BaseUIView {
     // MARK: - Setup Methods
 
     override func setUI() {
-        for index in 1...6 {
+        for _ in 1...totalChapters {
             let progressView = UIView()
             progressView.layer.cornerRadius = 2
 

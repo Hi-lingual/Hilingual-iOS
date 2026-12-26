@@ -94,7 +94,7 @@ public final class VerificationCodeViewController: BaseUIViewController<Verifica
         viewModel?.submit(code: code)
     }
     @objc private func policyButtonTapped() {
-        guard let url = URL(string: "http://pf.kakao.com/_kNTvn/chat") else { return }
+        guard let url = ExternalLink.support else { return }
         let safariVC = SFSafariViewController(url: url)
         self.present(safariVC, animated: true, completion: nil)
     }

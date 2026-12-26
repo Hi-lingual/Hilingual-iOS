@@ -20,6 +20,7 @@ final class FullPageErrorView: UIView {
         let buttonTitle: String
         let placement: ButtonPlacement
         let fullWidthButton: Bool
+        let showsSupportLink: Bool
     }
 
     enum ButtonPlacement {
@@ -31,6 +32,7 @@ final class FullPageErrorView: UIView {
 
     private var onButtonTap: (() -> Void)?
     private var onBackTap: (() -> Void)?
+    private var onSupportLinkTap: (() -> Void)?
 
     // MARK: - UI Components
 
@@ -52,7 +54,7 @@ final class FullPageErrorView: UIView {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.font = .pretendard(.head_sb_18)
+        label.font = .pretendard(.head_sb_20)
         label.textColor = .gray850
         label.textAlignment = .center
         label.numberOfLines = 0
@@ -61,8 +63,8 @@ final class FullPageErrorView: UIView {
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.font = .pretendard(.body_r_14)
-        label.textColor = .gray500
+        label.font = .pretendard(.head_r_18)
+        label.textColor = .gray400
         label.textAlignment = .center
         label.numberOfLines = 0
         return label
@@ -76,6 +78,21 @@ final class FullPageErrorView: UIView {
         button.layer.cornerRadius = 8
         button.clipsToBounds = true
         button.contentEdgeInsets = UIEdgeInsets(top: 12, left: 20, bottom: 12, right: 20)
+        return button
+    }()
+
+    private let supportLinkButton: UIButton = {
+        let button = UIButton(type: .system)
+        let title = NSAttributedString(
+            string: "고객센터 문의",
+            attributes: [
+                .font: UIFont.pretendard(.head_r_18),
+                .foregroundColor: UIColor.gray500,
+                .underlineStyle: NSUnderlineStyle.single.rawValue
+            ]
+        )
+        button.setAttributedTitle(title, for: .normal)
+        button.isHidden = true
         return button
     }()
 
@@ -104,8 +121,9 @@ final class FullPageErrorView: UIView {
 
     private func setUI() {
         addSubviews(centerStackView, backButton)
-        centerStackView.addArrangedSubviews(imageView, titleLabel, subtitleLabel)
-        centerStackView.setCustomSpacing(20, after: imageView)
+        centerStackView.addArrangedSubviews(imageView, titleLabel, subtitleLabel, supportLinkButton)
+        centerStackView.setCustomSpacing(16, after: imageView)
+        centerStackView.setCustomSpacing(12, after: titleLabel)
 
         imageView.snp.makeConstraints {
             $0.width.equalTo(200)
@@ -128,6 +146,10 @@ final class FullPageErrorView: UIView {
             UIAction { [weak self] _ in self?.onBackTap?() },
             for: .touchUpInside
         )
+        supportLinkButton.addAction(
+            UIAction { [weak self] _ in self?.onSupportLinkTap?() },
+            for: .touchUpInside
+        )
     }
 
     func configureBackButton(onTap: (() -> Void)?) {
@@ -137,8 +159,14 @@ final class FullPageErrorView: UIView {
 
     // MARK: - Configure
 
-    func configure(with content: Content, hasTabBar: Bool = false, onButtonTap: @escaping () -> Void) {
+    func configure(
+        with content: Content,
+        hasTabBar: Bool = false,
+        onButtonTap: @escaping () -> Void,
+        onSupportLinkTap: (() -> Void)? = nil
+    ) {
         self.onButtonTap = onButtonTap
+        self.onSupportLinkTap = onSupportLinkTap
 
         imageView.image = content.image
         imageView.isHidden = (content.image == nil)
@@ -146,6 +174,11 @@ final class FullPageErrorView: UIView {
         subtitleLabel.text = content.subtitle
         subtitleLabel.isHidden = (content.subtitle == nil)
         actionButton.setTitle(content.buttonTitle, for: .normal)
+        supportLinkButton.isHidden = !content.showsSupportLink
+
+        if content.showsSupportLink {
+            centerStackView.setCustomSpacing(16, after: subtitleLabel)
+        }
 
         layoutButton(placement: content.placement, fullWidth: content.fullWidthButton, hasTabBar: hasTabBar)
     }

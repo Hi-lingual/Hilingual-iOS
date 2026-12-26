@@ -43,7 +43,7 @@ public final class LoginViewController: BaseUIViewController<LoginViewModel> {
 
     @objc
     private func policyButtonTapped() {
-        guard let url = URL(string: "https://hilingual.notion.site/230829677ebf8104b52ce74c65c27607") else { return }
+        guard let url = ExternalLink.privacyPolicy else { return }
         let safariVC = SFSafariViewController(url: url)
         self.present(safariVC, animated: true, completion: nil)
     }

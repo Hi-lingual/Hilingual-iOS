@@ -72,7 +72,7 @@ public class BaseService<API: TargetType> {
     }
 
     // MARK: - Request (Decodable Response)
-    
+
     public func request<T: Decodable>(_ target: API, as type: T.Type) -> AnyPublisher<T, HilingualError> {
         #if DEBUG
         if let forced = NetworkDebug.forcedError(for: target.path) {
@@ -119,8 +119,13 @@ public class BaseService<API: TargetType> {
 
                 case .failure(let error):
                     switch error {
-                    case .underlying(let err, _):
-                        promise(.failure(Self.transportError(from: err)))
+                    case .underlying(let err, let response):
+                        if let response,
+                           let serverError = try? JSONDecoder().decode(ServerError.self, from: response.data) {
+                            promise(.failure(.serverError(serverError)))
+                        } else {
+                            promise(.failure(Self.transportError(from: err)))
+                        }
                     default:
                         promise(.failure(.unknown))
                     }
@@ -177,8 +182,13 @@ public class BaseService<API: TargetType> {
                     }
 
                 case .failure(let error):
-                    if case let .underlying(err, _) = error {
-                        promise(.failure(Self.transportError(from: err)))
+                    if case let .underlying(err, response) = error {
+                        if let response,
+                           let serverError = try? JSONDecoder().decode(ServerError.self, from: response.data) {
+                            promise(.failure(.serverError(serverError)))
+                        } else {
+                            promise(.failure(Self.transportError(from: err)))
+                        }
                     } else {
                         promise(.failure(.networkFail))
                     }

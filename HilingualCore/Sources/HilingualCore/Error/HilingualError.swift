@@ -10,10 +10,10 @@ import Foundation
 public enum HilingualError: Error, Equatable {
     case dataNotFound
     case network
-    case server
+    case server(code: Int? = nil)
     case unauthorized
 
     public static func from(_ error: Error) -> HilingualError {
-        (error as? HilingualError) ?? .server
+        (error as? HilingualError) ?? .server()
     }
 }

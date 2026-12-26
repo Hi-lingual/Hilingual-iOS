@@ -598,7 +598,7 @@ extension WrapUpPageFiveView {
         let format = UIGraphicsImageRendererFormat()
         format.scale = scale
 
-        return UIGraphicsImageRenderer(
+        let image = UIGraphicsImageRenderer(
             size: size,
             format: format
         ).image { renderer in
@@ -624,5 +624,7 @@ extension WrapUpPageFiveView {
 
             context.restoreGState()
         }
+
+        return image.convertedToDisplayP3()
     }
 }
