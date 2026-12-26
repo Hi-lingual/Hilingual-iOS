@@ -1,5 +1,5 @@
 //
-//  MembershipManageButton.swift
+//  MembershipButton.swift
 //  HilingualPresentation
 //
 //  Created by 신혜연 on 12/15/26.
