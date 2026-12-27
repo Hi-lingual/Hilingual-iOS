@@ -9,6 +9,7 @@ import Combine
 import Foundation
 import SafariServices
 import GoogleMobileAds
+import HilingualCore
 
 public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     
@@ -16,6 +17,7 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     
     private let mypageView = MypageView()
     private let logoutTappedSubject = PassthroughSubject<Void, Never>()
+    private let wordBookTabIndex = 1
     private var hasReceivedBannerOnce = false
     private var didLoadBannerAd = false
     private var bannerRetryCount = 0
@@ -52,6 +54,12 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
         if let value = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
             mypageView.versionValueLabel.text = "\(value)"
         }
+
+        mypageView.membershipBannerView.configure(monthlyPrice: "4,900원")
+
+        #if DEBUG
+        mypageView.updateActivity(diaryCount: 192, learningDays: 281, savedWordCount: 142, feedCount: 12)
+        #endif
     }
     
     public override func setLayout() {
@@ -61,7 +69,9 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
     public override func addTarget() {
         mypageView.logoutButton.addTarget(self, action: #selector(presentLogoutDialog), for: .touchUpInside)
         mypageView.editButton.addTarget(self, action: #selector(editButtonTapped), for: .touchUpInside)
-        mypageView.feedButton.addTarget(self, action: #selector(myFeedProfileButtonTapped), for: .touchUpInside)
+        mypageView.membershipBannerView.addTarget(self, action: #selector(membershipBannerTapped), for: .touchUpInside)
+        mypageView.savedWordCardView.addTarget(self, action: #selector(savedWordCardTapped), for: .touchUpInside)
+        mypageView.myFeedCardView.addTarget(self, action: #selector(myFeedCardTapped), for: .touchUpInside)
 
         mypageView.onEditProfileTap = { [weak self] in
             self?.editButtonTapped()
@@ -144,6 +154,13 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
                 }
             }
             .store(in: &cancellables)
+
+        output.membershipStatus
+            .receive(on: RunLoop.main)
+            .sink { [weak self] status in
+                self?.mypageView.updateMembershipStatus(status)
+            }
+            .store(in: &cancellables)
     }
     
     // MARK: - Private Methods
@@ -182,9 +199,23 @@ public final class MypageViewController: BaseUIViewController<MypageViewModel> {
         editProfileVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(editProfileVC, animated: true)
     }
+
+    @objc
+    private func membershipBannerTapped() {
+        AmplitudeManager.shared.send(.clickMypageMembershipUnsubscribeBanner)
+
+        let paywallVC = self.diContainer.makePaywallViewController()
+        paywallVC.hidesBottomBarWhenPushed = true
+        navigationController?.pushViewController(paywallVC, animated: true)
+    }
+
+    @objc
+    private func savedWordCardTapped() {
+        customTabBarController?.selectedIndex = wordBookTabIndex
+    }
     
     @objc
-    private func myFeedProfileButtonTapped() {
+    private func myFeedCardTapped() {
         let myFeedProfileVC = self.diContainer.makeMyFeedProfileViewController()
         myFeedProfileVC.hidesBottomBarWhenPushed = true
         navigationController?.pushViewController(myFeedProfileVC, animated: true)

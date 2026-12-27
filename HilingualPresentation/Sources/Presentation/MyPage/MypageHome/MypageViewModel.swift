@@ -25,6 +25,7 @@ public final class MypageViewModel: BaseViewModel {
         let logoutError: AnyPublisher<Error, Never>
         let userProfile: AnyPublisher<UserProfileEntity?, Never>
         let loadError: AnyPublisher<Error, Never>
+        let membershipStatus: AnyPublisher<MembershipStatus, Never>
     }
 
     // MARK: - Properties
@@ -36,6 +37,7 @@ public final class MypageViewModel: BaseViewModel {
     private let logoutErrorSubject = PassthroughSubject<Error, Never>()
     private let userProfileSubject = PassthroughSubject<UserProfileEntity?, Never>()
     private let loadErrorSubject = PassthroughSubject<Error, Never>()
+    private let membershipStatusSubject = CurrentValueSubject<MembershipStatus, Never>(.free)
 
     // MARK: - Init
 
@@ -73,7 +75,8 @@ public final class MypageViewModel: BaseViewModel {
             logoutCompleted: logoutCompletedSubject.eraseToAnyPublisher(),
             logoutError: logoutErrorSubject.eraseToAnyPublisher(),
             userProfile: userProfileSubject.eraseToAnyPublisher(),
-            loadError: loadErrorSubject.eraseToAnyPublisher()
+            loadError: loadErrorSubject.eraseToAnyPublisher(),
+            membershipStatus: membershipStatusSubject.removeDuplicates().eraseToAnyPublisher()
         )
     }
 

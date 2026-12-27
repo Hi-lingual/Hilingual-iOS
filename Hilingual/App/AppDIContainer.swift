@@ -643,6 +643,19 @@ extension AppDIContainer {
     }
 }
 
+// MARK: - PaywallDIContainer
+
+extension AppDIContainer {
+
+    private func makePaywallViewModel() -> PaywallViewModel {
+        return PaywallViewModel()
+    }
+
+    public func makePaywallViewController() -> PaywallViewController {
+        return PaywallViewController(viewModel: makePaywallViewModel(), diContainer: self)
+    }
+}
+
 //MARK: - BlockUserDIContainer
 
 extension AppDIContainer {

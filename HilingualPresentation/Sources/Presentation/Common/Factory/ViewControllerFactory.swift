@@ -53,4 +53,5 @@ public protocol ViewControllerFactory {
     func makeBlockUserViewController() -> BlockUserViewController
     func makeNotificationSettingViewController() -> NotificationSettingViewController
     func makeReminderTimeSettingViewController() -> ReminderTimeSettingViewController
+    func makePaywallViewController() -> PaywallViewController
 }

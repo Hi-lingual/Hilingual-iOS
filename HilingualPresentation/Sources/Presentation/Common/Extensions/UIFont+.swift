@@ -74,6 +74,7 @@ extension UIFont {
     enum PretendardStyle {
         case head_eb_90
         case head_b_36
+        case head_b_26
         case head_sb_20
         case head_m_20
         case head_r_20
@@ -89,6 +90,7 @@ extension UIFont {
         case wrapup_body_m_15
         case body_r_15
         case body_sb_14
+        case body_sb_16
         case body_m_14
         case body_r_14
         case body_m_12
@@ -103,6 +105,7 @@ extension UIFont {
         switch style {
         case .head_eb_90: return .pretendard(weight: .ExtraBold, size: 90)
         case .head_b_36: return .pretendard(weight: .Bold, size: 36)
+        case .head_b_26: return .pretendard(weight: .Bold, size: 26)
         case .head_sb_20: return .pretendard(weight: .SemiBold, size: 20)
         case .head_m_20: return .pretendard(weight: .Medium, size: 20)
         case .head_r_20: return .pretendard(weight: .Regular, size: 20)
@@ -118,6 +121,7 @@ extension UIFont {
         case .wrapup_body_m_15: return .pretendard(weight: .Medium, size: 15)
         case .body_r_15: return .pretendard(weight: .Regular, size: 15)
         case .body_sb_14: return .pretendard(weight: .SemiBold, size: 14)
+        case .body_sb_16: return .pretendard(weight: .SemiBold, size: 16)
         case .body_m_14: return .pretendard(weight: .Medium, size: 14)
         case .body_r_14: return .pretendard(weight: .Regular, size: 14)
         case .body_m_12: return .pretendard(weight: .Medium, size: 12)
